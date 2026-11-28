@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cars · Istanbul Car Rental</title>
+</head>
+<body>
+  <h1>Cars in Istanbul</h1>
+  <ul>
+    {% for car in cars %}
+      <li>
+        <h2>{{ car.name }}</h2>
+        <p>{{ car.transmission }} · {{ car.seats }} seats</p>
+        <ul>
+          <li>Deposit: {{ car.deposit_display }}</li>
+          <li>Fuel: {{ car.fuel_policy }}</li>
+          <li>Mileage: {{ car.mileage_limit }}</li>
+          <li>Included: {{ car.included }}</li>
+        </ul>
+      </li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

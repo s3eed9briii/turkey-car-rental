@@ -1,0 +1,7 @@
+# Python virtual environment (each computer makes its own)
+.venv/
+# Local database file: it holds test bookings, never commit it
+db.sqlite3
+# Python's compiled files
+__pycache__/
+*.pyc

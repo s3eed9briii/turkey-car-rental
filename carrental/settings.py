@@ -10,23 +10,68 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from decimal import Decimal
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# ---- Development vs. the live site (story 11) ----
+# On your PC nothing needs setting: debug is on and the development key is used.
+# On PythonAnywhere, the WSGI file sets these three environment variables (see DEPLOY.md):
+#   DJANGO_DEBUG=False
+#   DJANGO_SECRET_KEY=<a long random key, never committed>
+#   DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com
+# https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-_05!oi48j%9yluaf9$!r67hjl2(w9w-h2bg##9lfkaaup!yeau'
+# Only for development. It's in git (and so public), so it must never run the live site.
+DEVELOPMENT_SECRET_KEY = 'django-insecure-_05!oi48j%9yluaf9$!r67hjl2(w9w-h2bg##9lfkaaup!yeau'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', DEVELOPMENT_SECRET_KEY)
 
-ALLOWED_HOSTS = []
+# Debug shows detailed error pages: useful on your PC, dangerous on the internet.
+# It is on by default only when no live secret key is given, so a missing
+# DJANGO_DEBUG line on the live site still means debug OFF.
+_debug_default = 'True' if 'DJANGO_SECRET_KEY' not in os.environ else 'False'
+DEBUG = os.environ.get('DJANGO_DEBUG', _debug_default).lower() in ('true', '1', 'yes')
+
+
+def _looks_like_a_real_key(key):
+    """Long, varied, and not the development key or the DEPLOY.md placeholder."""
+    return (
+        len(key) >= 50
+        and len(set(key)) >= 5
+        and not key.startswith('django-insecure-')
+        and 'PASTE' not in key
+    )
+
+
+if not DEBUG and not _looks_like_a_real_key(SECRET_KEY):
+    raise ImproperlyConfigured(
+        'DJANGO_DEBUG is off but DJANGO_SECRET_KEY is missing, too short or still the '
+        'placeholder. Set a long random secret key for the live site (see DEPLOY.md).'
+    )
+
+# Which web addresses this site answers to. Comma-separated on the live site.
+# Empty on your PC: with debug on, Django then allows localhost, 127.0.0.1 and [::1].
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+    if host.strip()
+]
+
+# On the live site (HTTPS), only send login and form cookies over HTTPS.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+# PythonAnywhere handles HTTPS in front of Django, so Django may see plain HTTP.
+# Trusting the live https:// address lets booking and admin forms pass the
+# form-safety (CSRF) check instead of failing with "403 Forbidden".
+CSRF_TRUSTED_ORIGINS = [] if DEBUG else [f'https://{host}' for host in ALLOWED_HOSTS]
 
 
 # Application definition
@@ -129,16 +174,21 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+# Where `collectstatic` gathers every static file for the live site to serve.
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
+# The site sends no email in v1. On your PC any email would print to the console;
+# the live site keeps Django's normal (SMTP) backend, which v1 never uses.
+if DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.console.EmailBackend',
+        },
+    }
 
 # How many Turkish lira make one US dollar. USD prices are calculated from
 # TRY with this rate. Sample starting value: change it here, in one place (R5).

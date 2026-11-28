@@ -6,3 +6,10 @@ db.sqlite3
 __pycache__/
 *.pyc
 test_db.sqlite3
+# Collected static files for the live site (made by collectstatic)
+staticfiles/
+# BMad and Claude Code tooling: local only, never published
+.agents/
+.claude/
+_bmad/
+skills-lock.json

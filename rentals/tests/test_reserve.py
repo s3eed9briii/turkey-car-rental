@@ -143,3 +143,32 @@ class BookingFormTests(PinnedTodayMixin, TestCase):
         response = strict.post(self.url, {"name": "Anna", "email": "anna@example.com"})
         self.assertEqual(response.status_code, 403)
         self.assertEqual(Reservation.objects.count(), 0)
+
+    @override_settings(
+        ALLOWED_HOSTS=["saeed.pythonanywhere.com"],
+        CSRF_TRUSTED_ORIGINS=["https://saeed.pythonanywhere.com"],
+    )
+    def test_booking_from_the_live_https_address_passes_the_form_check(self):
+        # Like PythonAnywhere: the browser is on https://, Django only sees plain http.
+        browser = Client(enforce_csrf_checks=True, HTTP_HOST="saeed.pythonanywhere.com")
+        browser.get(self.url)  # sets the CSRF cookie
+        token = browser.cookies["csrftoken"].value
+        response = browser.post(
+            self.url,
+            {"name": "Anna", "email": "anna@example.com", "csrfmiddlewaretoken": token},
+            HTTP_ORIGIN="https://saeed.pythonanywhere.com",
+        )
+        self.assertRedirects(response, reverse("confirmation"), fetch_redirect_response=False)
+        self.assertEqual(Reservation.objects.count(), 1)
+
+    @override_settings(ALLOWED_HOSTS=["saeed.pythonanywhere.com"], CSRF_TRUSTED_ORIGINS=[])
+    def test_without_the_trusted_origin_the_live_form_would_be_refused(self):
+        browser = Client(enforce_csrf_checks=True, HTTP_HOST="saeed.pythonanywhere.com")
+        browser.get(self.url)
+        token = browser.cookies["csrftoken"].value
+        response = browser.post(
+            self.url,
+            {"name": "Anna", "email": "anna@example.com", "csrfmiddlewaretoken": token},
+            HTTP_ORIGIN="https://saeed.pythonanywhere.com",
+        )
+        self.assertEqual(response.status_code, 403)  # why CSRF_TRUSTED_ORIGINS is set

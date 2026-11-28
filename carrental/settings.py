@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+from decimal import Decimal
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -78,6 +79,17 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {
+            # Take the write lock as soon as a transaction starts, so two
+            # simultaneous bookings can't both pass the overlap check (story 2).
+            'transaction_mode': 'IMMEDIATE',
+            # Seconds a waiting booking may wait for that lock.
+            'timeout': 20,
+        },
+        'TEST': {
+            # Tests use a real file (not memory) so threads lock like the real site.
+            'NAME': BASE_DIR / 'test_db.sqlite3',
+        },
     }
 }
 
@@ -127,3 +139,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# How many Turkish lira make one US dollar. USD prices are calculated from
+# TRY with this rate. Sample starting value: change it here, in one place (R5).
+TRY_PER_USD = Decimal('43')

@@ -24,3 +24,24 @@ class Car(models.Model):
     def deposit_display(self):
         """Deposit with a thousands separator, e.g. "5,000 TRY"."""
         return f"{self.deposit_try:,} TRY"
+
+
+class Reservation(models.Model):
+    """One saved booking request. Totals are stored as shown at booking time (R9)."""
+
+    # PROTECT: a car that has bookings can't be deleted by accident.
+    car = models.ForeignKey(Car, on_delete=models.PROTECT, related_name="reservations")
+    pickup_date = models.DateField()
+    return_date = models.DateField()
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    # Whole numbers: lira and whole US dollars, fixed when the booking was made.
+    total_try = models.PositiveIntegerField()
+    total_usd = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pickup_date", "id"]
+
+    def __str__(self):
+        return f"{self.car.name}, {self.pickup_date} → {self.return_date}"

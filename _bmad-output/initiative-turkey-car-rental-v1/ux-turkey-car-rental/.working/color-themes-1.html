@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color Themes Round 1</title>
+<style>
+/* Turkey Car Rental - color theme options, round 1. Light mode only (dark mode out of scope by user choice).
+   Five variations, numbered 1-5, none recommended. Contrast ratios computed with the WCAG 2.x relative-luminance formula. */
+*{box-sizing:border-box}
+body{margin:0;background:#E9EAEC;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+.intro{max-width:1500px;margin:0 auto;padding:24px 16px 8px}
+.intro h1{margin:0 0 4px;font-size:22px}
+.intro p{margin:0;color:#4a4a4a;font-size:14px}
+.grid{max-width:1500px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:20px;align-items:start}
+@media (max-width:440px){.grid{grid-template-columns:1fr}}
+.theme{background:var(--bg);color:var(--text);border-radius:14px;padding:16px;border:1px solid #d0d2d6}
+.th{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-weight:700}
+.th h2{margin:0;font-size:18px}
+.reg{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--raised);border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px}
+.sw{flex:none;width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.12)}
+.cn{flex:1;color:var(--text)}
+.ch{font-family:ui-monospace,Consolas,monospace;color:var(--muted)}
+.phone{max-width:380px;margin:0 auto;background:var(--bg);border:1px solid var(--border);border-radius:22px;padding:14px 12px;display:flex;flex-direction:column;gap:12px}
+.banner{background:var(--success-bg);color:var(--success);border-radius:10px;padding:10px 12px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--success);color:#fff;font-size:12px}
+.card{background:var(--raised);border:1px solid var(--border);border-radius:14px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.img{height:88px;border-radius:10px;background:linear-gradient(135deg,var(--border),var(--bg));margin-bottom:10px}
+.card h3{margin:0;font-size:17px}
+.spec{margin:2px 0 8px;color:var(--muted);font-size:14px}
+.price{margin:0;font-size:15px}
+.price strong{color:var(--primary);font-size:18px}
+.usd{color:var(--muted)}
+.total{margin:4px 0 2px;font-size:14px}
+.note{margin:0 0 10px;color:var(--muted);font-size:12.5px}
+.terms{list-style:none;margin:0 0 12px;padding:8px 0 0;border-top:1px solid var(--border);font-size:13.5px}
+.terms li{display:flex;justify-content:space-between;padding:3px 0}
+.terms li span:first-child{color:var(--muted)}
+.btn{width:100%;min-height:46px;border:0;border-radius:10px;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:600;font-size:16px}
+.card.off{background:var(--dis-card);color:var(--dis-text);box-shadow:none}
+.card.off .img{opacity:.55}
+.card.off .spec,.card.off .usd{color:var(--dis-text)}
+.card.off .price strong{color:var(--dis-text)}
+.na{margin:8px 0 12px;color:var(--danger);font-weight:600;font-size:14.5px}
+.btn:disabled{background:var(--dis-btn);color:var(--dis-btn-text);cursor:not-allowed}
+.cr{margin-top:12px;font-size:12px;color:var(--muted)}
+.cr summary{cursor:pointer}
+.cr ul{list-style:none;padding:0;margin:6px 0 0}
+.cr li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed var(--border)}
+.cr b{color:var(--text)}
+
+/* ===== Theme 1: Bosphorus Blue (light) =====
+   primary        #1F5FA6   (Reserve button)
+   primary-on     #FFFFFF
+   surface        #F4F7FB   (page background)
+   surface-raised #FFFFFF   (car card)
+   text           #1B2430
+   text-muted     #566273
+   border         #D6DEE8
+   success        #1E6B3A  on success-bg #E6F4EA
+   danger         #B3261E   ("Not available for these dates")
+   disabled       card #ECEFF3 / card text #4F5966 / button #D3D9E1 with label #5E6875
+   WCAG contrast (AA = 4.5:1 normal text):
+     primary-on on primary (Reserve label): #FFFFFF on #1F5FA6 = 6.47:1 (AA pass)
+     text on surface: #1B2430 on #F4F7FB = 14.57:1 (AA pass)
+     text on surface-raised: #1B2430 on #FFFFFF = 15.65:1 (AA pass)
+     text-muted on surface-raised: #566273 on #FFFFFF = 6.19:1 (AA pass)
+     text-muted on surface: #566273 on #F4F7FB = 5.76:1 (AA pass)
+     primary (price) on surface-raised: #1F5FA6 on #FFFFFF = 6.47:1 (AA pass)
+     success on success-bg: #1E6B3A on #E6F4EA = 5.74:1 (AA pass)
+     danger on disabled card: #B3261E on #ECEFF3 = 5.67:1 (AA pass)
+     disabled-text on disabled card: #4F5966 on #ECEFF3 = 6.17:1 (AA pass)
+     disabled Reserve label on disabled btn (exempt; aim 3:1): #5E6875 on #D3D9E1 = 3.98:1 (>=3:1, disabled controls are exempt)
+*/
+.t1{--primary:#1F5FA6;--on-primary:#FFFFFF;--bg:#F4F7FB;--raised:#FFFFFF;--text:#1B2430;--muted:#566273;--border:#D6DEE8;--success:#1E6B3A;--success-bg:#E6F4EA;--danger:#B3261E;--dis-card:#ECEFF3;--dis-text:#4F5966;--dis-btn:#D3D9E1;--dis-btn-text:#5E6875;}
+
+/* ===== Theme 2: Sea Glass (light) =====
+   primary        #0E7268   (Reserve button)
+   primary-on     #FFFFFF
+   surface        #F2F8F7   (page background)
+   surface-raised #FFFFFF   (car card)
+   text           #16302D
+   text-muted     #4F6663
+   border         #CFE2DF
+   success        #17663A  on success-bg #E3F3E8
+   danger         #B42318   ("Not available for these dates")
+   disabled       card #EAEFEE / card text #4C5E5B / button #D0DAD8 with label #5A6967
+   WCAG contrast (AA = 4.5:1 normal text):
+     primary-on on primary (Reserve label): #FFFFFF on #0E7268 = 5.79:1 (AA pass)
+     text on surface: #16302D on #F2F8F7 = 13.08:1 (AA pass)
+     text on surface-raised: #16302D on #FFFFFF = 14.05:1 (AA pass)
+     text-muted on surface-raised: #4F6663 on #FFFFFF = 6.15:1 (AA pass)
+     text-muted on surface: #4F6663 on #F2F8F7 = 5.73:1 (AA pass)
+     primary (price) on surface-raised: #0E7268 on #FFFFFF = 5.79:1 (AA pass)
+     success on success-bg: #17663A on #E3F3E8 = 6.09:1 (AA pass)
+     danger on disabled card: #B42318 on #EAEFEE = 5.66:1 (AA pass)
+     disabled-text on disabled card: #4C5E5B on #EAEFEE = 5.91:1 (AA pass)
+     disabled Reserve label on disabled btn (exempt; aim 3:1): #5A6967 on #D0DAD8 = 4.03:1 (>=3:1, disabled controls are exempt)
+*/
+.t2{--primary:#0E7268;--on-primary:#FFFFFF;--bg:#F2F8F7;--raised:#FFFFFF;--text:#16302D;--muted:#4F6663;--border:#CFE2DF;--success:#17663A;--success-bg:#E3F3E8;--danger:#B42318;--dis-card:#EAEFEE;--dis-text:#4C5E5B;--dis-btn:#D0DAD8;--dis-btn-text:#5A6967;}
+
+/* ===== Theme 3: Warm Welcome (light) =====
+   primary        #A94A22   (Reserve button)
+   primary-on     #FFFFFF
+   surface        #FBF7F2   (page background)
+   surface-raised #FFFFFF   (car card)
+   text           #2B211B
+   text-muted     #6A5A4F
+   border         #E8DDD2
+   success        #2F6A2E  on success-bg #E8F2E3
+   danger         #B0201E   ("Not available for these dates")
+   disabled       card #F0ECE7 / card text #5C5048 / button #DDD5CC with label #6A5E55
+   WCAG contrast (AA = 4.5:1 normal text):
+     primary-on on primary (Reserve label): #FFFFFF on #A94A22 = 5.69:1 (AA pass)
+     text on surface: #2B211B on #FBF7F2 = 14.74:1 (AA pass)
+     text on surface-raised: #2B211B on #FFFFFF = 15.72:1 (AA pass)
+     text-muted on surface-raised: #6A5A4F on #FFFFFF = 6.59:1 (AA pass)
+     text-muted on surface: #6A5A4F on #FBF7F2 = 6.18:1 (AA pass)
+     primary (price) on surface-raised: #A94A22 on #FFFFFF = 5.69:1 (AA pass)
+     success on success-bg: #2F6A2E on #E8F2E3 = 5.66:1 (AA pass)
+     danger on disabled card: #B0201E on #F0ECE7 = 5.81:1 (AA pass)
+     disabled-text on disabled card: #5C5048 on #F0ECE7 = 6.62:1 (AA pass)
+     disabled Reserve label on disabled btn (exempt; aim 3:1): #6A5E55 on #DDD5CC = 4.32:1 (>=3:1, disabled controls are exempt)
+*/
+.t3{--primary:#A94A22;--on-primary:#FFFFFF;--bg:#FBF7F2;--raised:#FFFFFF;--text:#2B211B;--muted:#6A5A4F;--border:#E8DDD2;--success:#2F6A2E;--success-bg:#E8F2E3;--danger:#B0201E;--dis-card:#F0ECE7;--dis-text:#5C5048;--dis-btn:#DDD5CC;--dis-btn-text:#6A5E55;}
+
+/* ===== Theme 4: Olive Grove (light) =====
+   primary        #3E6A45   (Reserve button)
+   primary-on     #FFFFFF
+   surface        #F5F6F0   (page background)
+   surface-raised #FFFFFF   (car card)
+   text           #20271F
+   text-muted     #5A6357
+   border         #DADFD2
+   success        #2C6B34  on success-bg #E5F1E3
+   danger         #B3261E   ("Not available for these dates")
+   disabled       card #EDEEE8 / card text #535B51 / button #D6D9CF with label #61695E
+   WCAG contrast (AA = 4.5:1 normal text):
+     primary-on on primary (Reserve label): #FFFFFF on #3E6A45 = 6.26:1 (AA pass)
+     text on surface: #20271F on #F5F6F0 = 14.09:1 (AA pass)
+     text on surface-raised: #20271F on #FFFFFF = 15.31:1 (AA pass)
+     text-muted on surface-raised: #5A6357 on #FFFFFF = 6.26:1 (AA pass)
+     text-muted on surface: #5A6357 on #F5F6F0 = 5.76:1 (AA pass)
+     primary (price) on surface-raised: #3E6A45 on #FFFFFF = 6.26:1 (AA pass)
+     success on success-bg: #2C6B34 on #E5F1E3 = 5.53:1 (AA pass)
+     danger on disabled card: #B3261E on #EDEEE8 = 5.60:1 (AA pass)
+     disabled-text on disabled card: #535B51 on #EDEEE8 = 6.03:1 (AA pass)
+     disabled Reserve label on disabled btn (exempt; aim 3:1): #61695E on #D6D9CF = 3.98:1 (>=3:1, disabled controls are exempt)
+*/
+.t4{--primary:#3E6A45;--on-primary:#FFFFFF;--bg:#F5F6F0;--raised:#FFFFFF;--text:#20271F;--muted:#5A6357;--border:#DADFD2;--success:#2C6B34;--success-bg:#E5F1E3;--danger:#B3261E;--dis-card:#EDEEE8;--dis-text:#535B51;--dis-btn:#D6D9CF;--dis-btn-text:#61695E;}
+
+/* ===== Theme 5: Soft Indigo (light) =====
+   primary        #4A4FB3   (Reserve button)
+   primary-on     #FFFFFF
+   surface        #F6F6FB   (page background)
+   surface-raised #FFFFFF   (car card)
+   text           #1F2033
+   text-muted     #5B5D74
+   border         #DCDDEB
+   success        #1D6B45  on success-bg #E4F3EB
+   danger         #B3261E   ("Not available for these dates")
+   disabled       card #EDEDF3 / card text #53556A / button #D6D7E3 with label #62647A
+   WCAG contrast (AA = 4.5:1 normal text):
+     primary-on on primary (Reserve label): #FFFFFF on #4A4FB3 = 6.86:1 (AA pass)
+     text on surface: #1F2033 on #F6F6FB = 14.85:1 (AA pass)
+     text on surface-raised: #1F2033 on #FFFFFF = 16.00:1 (AA pass)
+     text-muted on surface-raised: #5B5D74 on #FFFFFF = 6.44:1 (AA pass)
+     text-muted on surface: #5B5D74 on #F6F6FB = 5.97:1 (AA pass)
+     primary (price) on surface-raised: #4A4FB3 on #FFFFFF = 6.86:1 (AA pass)
+     success on success-bg: #1D6B45 on #E4F3EB = 5.65:1 (AA pass)
+     danger on disabled card: #B3261E on #EDEDF3 = 5.61:1 (AA pass)
+     disabled-text on disabled card: #53556A on #EDEDF3 = 6.26:1 (AA pass)
+     disabled Reserve label on disabled btn (exempt; aim 3:1): #62647A on #D6D7E3 = 4.05:1 (>=3:1, disabled controls are exempt)
+*/
+.t5{--primary:#4A4FB3;--on-primary:#FFFFFF;--bg:#F6F6FB;--raised:#FFFFFF;--text:#1F2033;--muted:#5B5D74;--border:#DCDDEB;--success:#1D6B45;--success-bg:#E4F3EB;--danger:#B3261E;--dis-card:#EDEDF3;--dis-text:#53556A;--dis-btn:#D6D7E3;--dis-btn-text:#62647A;}
+
+</style></head>
+<body>
+<div class="intro"><h1>Color themes, round 1</h1><p>Five light-mode options for the car rental site. Same content in each; only the colors change. Pick the one that feels right, or mix parts of two.</p></div>
+<main class="grid">
+<section class="theme t1">
+ <header class="th"><span class="num">1</span><div><h2>Bosphorus Blue</h2><p class="reg">Steady and dependable: the familiar, reassuring blue of a trusted booking site.</p></div></header>
+ <div class="chips"><div class="chip"><span class="sw" style="background:#1F5FA6"></span><span class="cn">primary</span><span class="ch">#1F5FA6</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">primary-on</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#F4F7FB"></span><span class="cn">surface</span><span class="ch">#F4F7FB</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">surface-raised</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#1B2430"></span><span class="cn">text</span><span class="ch">#1B2430</span></div><div class="chip"><span class="sw" style="background:#566273"></span><span class="cn">text-muted</span><span class="ch">#566273</span></div><div class="chip"><span class="sw" style="background:#D6DEE8"></span><span class="cn">border</span><span class="ch">#D6DEE8</span></div><div class="chip"><span class="sw" style="background:#1E6B3A"></span><span class="cn">success</span><span class="ch">#1E6B3A</span></div><div class="chip"><span class="sw" style="background:#B3261E"></span><span class="cn">danger</span><span class="ch">#B3261E</span></div><div class="chip"><span class="sw" style="background:#ECEFF3"></span><span class="cn">disabled</span><span class="ch">#ECEFF3</span></div></div>
+ <div class="phone">
+  <div class="banner" role="status"><span class="tick">&#10003;</span> Your reservation is saved</div>
+  <article class="card">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Toyota Corolla</h3>
+   <p class="spec">Automatic · 5 seats</p>
+   <p class="price"><strong>1,450 TRY</strong> / day <span class="usd">· ≈ $42</span></p>
+   <p class="total">Total for 3 days: <strong>4,350 TRY</strong> · ≈ $127</p>
+   <p class="note">Prices in USD are approximate.</p>
+   <ul class="terms">
+    <li><span>Deposit</span><span>5,000 TRY</span></li>
+    <li><span>Fuel</span><span>Full-to-full</span></li>
+    <li><span>Mileage</span><span>Unlimited</span></li>
+    <li><span>Included</span><span>Basic insurance</span></li>
+   </ul>
+   <button class="btn">Reserve</button>
+  </article>
+  <article class="card off">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Renault Clio</h3>
+   <p class="spec">Manual · 5 seats</p>
+   <p class="price"><strong>1,200 TRY</strong> / day <span class="usd">· ≈ $35</span></p>
+   <p class="na">Not available for these dates</p>
+   <button class="btn" disabled>Reserve</button>
+  </article>
+ </div>
+ <details class="cr"><summary>Contrast checks (WCAG AA)</summary><ul><li><span>primary-on on primary (Reserve label)</span><b>6.5:1</b></li><li><span>text on surface</span><b>14.6:1</b></li><li><span>text on surface-raised</span><b>15.7:1</b></li><li><span>text-muted on surface-raised</span><b>6.2:1</b></li><li><span>text-muted on surface</span><b>5.8:1</b></li><li><span>primary (price) on surface-raised</span><b>6.5:1</b></li><li><span>success on success-bg</span><b>5.7:1</b></li><li><span>danger on disabled card</span><b>5.7:1</b></li><li><span>disabled-text on disabled card</span><b>6.2:1</b></li><li><span>disabled Reserve label on disabled btn (exempt; aim 3:1)</span><b>4.0:1</b></li></ul></details>
+</section>
+<section class="theme t2">
+ <header class="th"><span class="num">2</span><div><h2>Sea Glass</h2><p class="reg">Fresh and airy: a breezy teal that feels like a relaxed seaside holiday.</p></div></header>
+ <div class="chips"><div class="chip"><span class="sw" style="background:#0E7268"></span><span class="cn">primary</span><span class="ch">#0E7268</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">primary-on</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#F2F8F7"></span><span class="cn">surface</span><span class="ch">#F2F8F7</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">surface-raised</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#16302D"></span><span class="cn">text</span><span class="ch">#16302D</span></div><div class="chip"><span class="sw" style="background:#4F6663"></span><span class="cn">text-muted</span><span class="ch">#4F6663</span></div><div class="chip"><span class="sw" style="background:#CFE2DF"></span><span class="cn">border</span><span class="ch">#CFE2DF</span></div><div class="chip"><span class="sw" style="background:#17663A"></span><span class="cn">success</span><span class="ch">#17663A</span></div><div class="chip"><span class="sw" style="background:#B42318"></span><span class="cn">danger</span><span class="ch">#B42318</span></div><div class="chip"><span class="sw" style="background:#EAEFEE"></span><span class="cn">disabled</span><span class="ch">#EAEFEE</span></div></div>
+ <div class="phone">
+  <div class="banner" role="status"><span class="tick">&#10003;</span> Your reservation is saved</div>
+  <article class="card">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Toyota Corolla</h3>
+   <p class="spec">Automatic · 5 seats</p>
+   <p class="price"><strong>1,450 TRY</strong> / day <span class="usd">· ≈ $42</span></p>
+   <p class="total">Total for 3 days: <strong>4,350 TRY</strong> · ≈ $127</p>
+   <p class="note">Prices in USD are approximate.</p>
+   <ul class="terms">
+    <li><span>Deposit</span><span>5,000 TRY</span></li>
+    <li><span>Fuel</span><span>Full-to-full</span></li>
+    <li><span>Mileage</span><span>Unlimited</span></li>
+    <li><span>Included</span><span>Basic insurance</span></li>
+   </ul>
+   <button class="btn">Reserve</button>
+  </article>
+  <article class="card off">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Renault Clio</h3>
+   <p class="spec">Manual · 5 seats</p>
+   <p class="price"><strong>1,200 TRY</strong> / day <span class="usd">· ≈ $35</span></p>
+   <p class="na">Not available for these dates</p>
+   <button class="btn" disabled>Reserve</button>
+  </article>
+ </div>
+ <details class="cr"><summary>Contrast checks (WCAG AA)</summary><ul><li><span>primary-on on primary (Reserve label)</span><b>5.8:1</b></li><li><span>text on surface</span><b>13.1:1</b></li><li><span>text on surface-raised</span><b>14.0:1</b></li><li><span>text-muted on surface-raised</span><b>6.2:1</b></li><li><span>text-muted on surface</span><b>5.7:1</b></li><li><span>primary (price) on surface-raised</span><b>5.8:1</b></li><li><span>success on success-bg</span><b>6.1:1</b></li><li><span>danger on disabled card</span><b>5.7:1</b></li><li><span>disabled-text on disabled card</span><b>5.9:1</b></li><li><span>disabled Reserve label on disabled btn (exempt; aim 3:1)</span><b>4.0:1</b></li></ul></details>
+</section>
+<section class="theme t3">
+ <header class="th"><span class="num">3</span><div><h2>Warm Welcome</h2><p class="reg">Hospitable and friendly: soft sand and terracotta, like a host greeting you at the door.</p></div></header>
+ <div class="chips"><div class="chip"><span class="sw" style="background:#A94A22"></span><span class="cn">primary</span><span class="ch">#A94A22</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">primary-on</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#FBF7F2"></span><span class="cn">surface</span><span class="ch">#FBF7F2</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">surface-raised</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#2B211B"></span><span class="cn">text</span><span class="ch">#2B211B</span></div><div class="chip"><span class="sw" style="background:#6A5A4F"></span><span class="cn">text-muted</span><span class="ch">#6A5A4F</span></div><div class="chip"><span class="sw" style="background:#E8DDD2"></span><span class="cn">border</span><span class="ch">#E8DDD2</span></div><div class="chip"><span class="sw" style="background:#2F6A2E"></span><span class="cn">success</span><span class="ch">#2F6A2E</span></div><div class="chip"><span class="sw" style="background:#B0201E"></span><span class="cn">danger</span><span class="ch">#B0201E</span></div><div class="chip"><span class="sw" style="background:#F0ECE7"></span><span class="cn">disabled</span><span class="ch">#F0ECE7</span></div></div>
+ <div class="phone">
+  <div class="banner" role="status"><span class="tick">&#10003;</span> Your reservation is saved</div>
+  <article class="card">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Toyota Corolla</h3>
+   <p class="spec">Automatic · 5 seats</p>
+   <p class="price"><strong>1,450 TRY</strong> / day <span class="usd">· ≈ $42</span></p>
+   <p class="total">Total for 3 days: <strong>4,350 TRY</strong> · ≈ $127</p>
+   <p class="note">Prices in USD are approximate.</p>
+   <ul class="terms">
+    <li><span>Deposit</span><span>5,000 TRY</span></li>
+    <li><span>Fuel</span><span>Full-to-full</span></li>
+    <li><span>Mileage</span><span>Unlimited</span></li>
+    <li><span>Included</span><span>Basic insurance</span></li>
+   </ul>
+   <button class="btn">Reserve</button>
+  </article>
+  <article class="card off">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Renault Clio</h3>
+   <p class="spec">Manual · 5 seats</p>
+   <p class="price"><strong>1,200 TRY</strong> / day <span class="usd">· ≈ $35</span></p>
+   <p class="na">Not available for these dates</p>
+   <button class="btn" disabled>Reserve</button>
+  </article>
+ </div>
+ <details class="cr"><summary>Contrast checks (WCAG AA)</summary><ul><li><span>primary-on on primary (Reserve label)</span><b>5.7:1</b></li><li><span>text on surface</span><b>14.7:1</b></li><li><span>text on surface-raised</span><b>15.7:1</b></li><li><span>text-muted on surface-raised</span><b>6.6:1</b></li><li><span>text-muted on surface</span><b>6.2:1</b></li><li><span>primary (price) on surface-raised</span><b>5.7:1</b></li><li><span>success on success-bg</span><b>5.7:1</b></li><li><span>danger on disabled card</span><b>5.8:1</b></li><li><span>disabled-text on disabled card</span><b>6.6:1</b></li><li><span>disabled Reserve label on disabled btn (exempt; aim 3:1)</span><b>4.3:1</b></li></ul></details>
+</section>
+<section class="theme t4">
+ <header class="th"><span class="num">4</span><div><h2>Olive Grove</h2><p class="reg">Grounded and natural: quiet sage greens with an unhurried, honest feel.</p></div></header>
+ <div class="chips"><div class="chip"><span class="sw" style="background:#3E6A45"></span><span class="cn">primary</span><span class="ch">#3E6A45</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">primary-on</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#F5F6F0"></span><span class="cn">surface</span><span class="ch">#F5F6F0</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">surface-raised</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#20271F"></span><span class="cn">text</span><span class="ch">#20271F</span></div><div class="chip"><span class="sw" style="background:#5A6357"></span><span class="cn">text-muted</span><span class="ch">#5A6357</span></div><div class="chip"><span class="sw" style="background:#DADFD2"></span><span class="cn">border</span><span class="ch">#DADFD2</span></div><div class="chip"><span class="sw" style="background:#2C6B34"></span><span class="cn">success</span><span class="ch">#2C6B34</span></div><div class="chip"><span class="sw" style="background:#B3261E"></span><span class="cn">danger</span><span class="ch">#B3261E</span></div><div class="chip"><span class="sw" style="background:#EDEEE8"></span><span class="cn">disabled</span><span class="ch">#EDEEE8</span></div></div>
+ <div class="phone">
+  <div class="banner" role="status"><span class="tick">&#10003;</span> Your reservation is saved</div>
+  <article class="card">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Toyota Corolla</h3>
+   <p class="spec">Automatic · 5 seats</p>
+   <p class="price"><strong>1,450 TRY</strong> / day <span class="usd">· ≈ $42</span></p>
+   <p class="total">Total for 3 days: <strong>4,350 TRY</strong> · ≈ $127</p>
+   <p class="note">Prices in USD are approximate.</p>
+   <ul class="terms">
+    <li><span>Deposit</span><span>5,000 TRY</span></li>
+    <li><span>Fuel</span><span>Full-to-full</span></li>
+    <li><span>Mileage</span><span>Unlimited</span></li>
+    <li><span>Included</span><span>Basic insurance</span></li>
+   </ul>
+   <button class="btn">Reserve</button>
+  </article>
+  <article class="card off">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Renault Clio</h3>
+   <p class="spec">Manual · 5 seats</p>
+   <p class="price"><strong>1,200 TRY</strong> / day <span class="usd">· ≈ $35</span></p>
+   <p class="na">Not available for these dates</p>
+   <button class="btn" disabled>Reserve</button>
+  </article>
+ </div>
+ <details class="cr"><summary>Contrast checks (WCAG AA)</summary><ul><li><span>primary-on on primary (Reserve label)</span><b>6.3:1</b></li><li><span>text on surface</span><b>14.1:1</b></li><li><span>text on surface-raised</span><b>15.3:1</b></li><li><span>text-muted on surface-raised</span><b>6.3:1</b></li><li><span>text-muted on surface</span><b>5.8:1</b></li><li><span>primary (price) on surface-raised</span><b>6.3:1</b></li><li><span>success on success-bg</span><b>5.5:1</b></li><li><span>danger on disabled card</span><b>5.6:1</b></li><li><span>disabled-text on disabled card</span><b>6.0:1</b></li><li><span>disabled Reserve label on disabled btn (exempt; aim 3:1)</span><b>4.0:1</b></li></ul></details>
+</section>
+<section class="theme t5">
+ <header class="th"><span class="num">5</span><div><h2>Soft Indigo</h2><p class="reg">Quietly modern: a gentle indigo on cool white, tidy and precise without feeling cold.</p></div></header>
+ <div class="chips"><div class="chip"><span class="sw" style="background:#4A4FB3"></span><span class="cn">primary</span><span class="ch">#4A4FB3</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">primary-on</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#F6F6FB"></span><span class="cn">surface</span><span class="ch">#F6F6FB</span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="cn">surface-raised</span><span class="ch">#FFFFFF</span></div><div class="chip"><span class="sw" style="background:#1F2033"></span><span class="cn">text</span><span class="ch">#1F2033</span></div><div class="chip"><span class="sw" style="background:#5B5D74"></span><span class="cn">text-muted</span><span class="ch">#5B5D74</span></div><div class="chip"><span class="sw" style="background:#DCDDEB"></span><span class="cn">border</span><span class="ch">#DCDDEB</span></div><div class="chip"><span class="sw" style="background:#1D6B45"></span><span class="cn">success</span><span class="ch">#1D6B45</span></div><div class="chip"><span class="sw" style="background:#B3261E"></span><span class="cn">danger</span><span class="ch">#B3261E</span></div><div class="chip"><span class="sw" style="background:#EDEDF3"></span><span class="cn">disabled</span><span class="ch">#EDEDF3</span></div></div>
+ <div class="phone">
+  <div class="banner" role="status"><span class="tick">&#10003;</span> Your reservation is saved</div>
+  <article class="card">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Toyota Corolla</h3>
+   <p class="spec">Automatic · 5 seats</p>
+   <p class="price"><strong>1,450 TRY</strong> / day <span class="usd">· ≈ $42</span></p>
+   <p class="total">Total for 3 days: <strong>4,350 TRY</strong> · ≈ $127</p>
+   <p class="note">Prices in USD are approximate.</p>
+   <ul class="terms">
+    <li><span>Deposit</span><span>5,000 TRY</span></li>
+    <li><span>Fuel</span><span>Full-to-full</span></li>
+    <li><span>Mileage</span><span>Unlimited</span></li>
+    <li><span>Included</span><span>Basic insurance</span></li>
+   </ul>
+   <button class="btn">Reserve</button>
+  </article>
+  <article class="card off">
+   <div class="img" aria-hidden="true"></div>
+   <h3>Renault Clio</h3>
+   <p class="spec">Manual · 5 seats</p>
+   <p class="price"><strong>1,200 TRY</strong> / day <span class="usd">· ≈ $35</span></p>
+   <p class="na">Not available for these dates</p>
+   <button class="btn" disabled>Reserve</button>
+  </article>
+ </div>
+ <details class="cr"><summary>Contrast checks (WCAG AA)</summary><ul><li><span>primary-on on primary (Reserve label)</span><b>6.9:1</b></li><li><span>text on surface</span><b>14.9:1</b></li><li><span>text on surface-raised</span><b>16.0:1</b></li><li><span>text-muted on surface-raised</span><b>6.4:1</b></li><li><span>text-muted on surface</span><b>6.0:1</b></li><li><span>primary (price) on surface-raised</span><b>6.9:1</b></li><li><span>success on success-bg</span><b>5.7:1</b></li><li><span>danger on disabled card</span><b>5.6:1</b></li><li><span>disabled-text on disabled card</span><b>6.3:1</b></li><li><span>disabled Reserve label on disabled btn (exempt; aim 3:1)</span><b>4.1:1</b></li></ul></details>
+</section>
+</main>
+</body></html>

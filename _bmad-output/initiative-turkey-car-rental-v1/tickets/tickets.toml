@@ -1,0 +1,8 @@
+# Epics of initiative-turkey-car-rental-v1, in build order.
+
+[[epic]]
+id = 1
+slug = "epic-booking-site"
+title = "Tourists reserve a car on the live site"
+description = "A tourist searches Istanbul by dates, compares the 5 cars with TRY and USD prices, reserves one on the live PythonAnywhere site, and the owner sees it in the admin."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"]

@@ -1,0 +1,123 @@
+# Stories of epic-booking-site, in build order. One lane: stories 4-8 touch the same pages.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Tracer: a Django project lists the 5 sample cars"
+description = "Stands up the Django 6.1 project with SQLite, a Car model with its four terms, the 5 seeded sample cars, and one unstyled page listing them."
+verify = "Running the dev server, localhost shows all 5 cars with deposit, fuel, mileage and included lines; the tests pass."
+covers = ["R7"]
+after = []
+hitl = true # Saeed installs Python and runs django-admin startproject
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The booking rule refuses overlapping reservations"
+description = "Adds the Reservation model, the pricing function (days × TRY rate, USD at the rate setting in whole dollars), and the one place that saves a reservation: overlap check and save in one transaction with SQLite IMMEDIATE, storing the TRY and USD totals. Stories 6 and 7 use this pricing function and save path."
+verify = "Tests show an overlapping booking refused and nothing saved, a back-to-back booking allowed, and of two simultaneous overlapping submissions exactly one saved."
+covers = ["R10", "R9"]
+after = [1]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Every page uses the Taxi Signal base design"
+description = "Adds the base template and stylesheet from DESIGN.md: colour, type, spacing and shape tokens, the header with the wordmark and static pixel car mark, the focus ring and the primary and disabled buttons."
+verify = "The car list page renders in the base design on a phone-width and a laptop-width window, matching the mockup's header, colours and type."
+covers = []
+after = [1]
+hitl = false
+risk = "low"
+references = ["ux-turkey-car-rental/DESIGN.md", "ux-turkey-car-rental/mockups/key-screens-taxi-signal.html"]
+
+[[entry]]
+id = 4
+type = "story"
+title = "A tourist can search Istanbul by dates"
+description = "Adds the Search page with Istanbul preselected and pickup and return dates in Istanbul time, leading to the car list for those dates."
+verify = "A valid search opens the car list for those dates; a past pickup or a return on or before pickup re-renders Search with the friendly field error and the dates kept."
+covers = ["R1", "R2"]
+after = [3]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The car list shows which cars are free for the dates"
+description = "Lists all 5 cars for the searched dates with the date summary, days tag and Change dates control; a car with an overlapping reservation shows the unavailable card."
+verify = "With a reservation seeded for one car, that car is greyed with the dashed border, red 'Not available for these dates' and a disabled Reserve, and the other 4 show Available."
+covers = ["R3"]
+after = [2, 4]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Car cards show prices, terms and photo slots"
+description = "Fills each card with the price block from story 2's pricing function (TRY and whole-dollar USD at the rate setting), the USD note, the four terms and the grey 16:9 photo slot."
+verify = "For Fri to Sun a 1,450 TRY car shows '1,450 TRY / day', '≈ $' daily and total amounts at the configured rate, and 2,900 TRY total; changing the rate setting changes the USD shown."
+covers = ["R4", "R5", "R6", "R7"]
+after = [5]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 7
+type = "story"
+title = "A tourist can fill in the booking form"
+description = "Adds the booking form page for one car and the chosen dates: summary, name and email, friendly errors, and the just-booked conflict that keeps the tourist on the form."
+verify = "Missing name or a bad email re-renders with the friendly error and values kept; a conflicting booking shows 'These dates aren't available' with the link 'See other cars for these dates' and saves nothing."
+covers = ["R8", "R10"]
+after = [2, 6]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The confirmation page shows the saved booking"
+description = "After a successful booking, redirects to the confirmation page with the stored details and totals, the small photo slot and the pixel checkmark stamp that plays once."
+verify = "After booking, the page shows car, dates, name, email and the stored TRY and USD totals; reloading books nothing twice; a later rate change leaves these totals unchanged; reduced motion shows the final stamp frame."
+covers = ["R9", "R5"]
+after = [7]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 9
+type = "story"
+title = "The owner sees all reservations in the admin"
+description = "Registers reservations in the Django admin behind the single owner login, listing car, dates, name, email and both totals; deleting one frees its dates."
+verify = "Logged out, /admin/ shows only the login page; logged in as the owner, the list shows every reservation's fields; after deleting a reservation the car is free for those dates on the car list."
+covers = ["R11"]
+after = [2, 5] # its check needs the car list to show the freed dates
+hitl = true # Saeed creates the owner superuser
+risk = "low"
+
+[[entry]]
+id = 10
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scoped at its start from what earlier plans and reviews deferred; scope pushed out of another story is a new story."
+verify = "All tests pass and the full Search to Confirmation flow still works after the cleanup."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 11
+type = "story"
+title = "The site runs live on PythonAnywhere"
+description = "Deploys the finished app to the PythonAnywhere free plan with its SQLite file, static files and owner login, and notes the monthly extend."
+verify = "A friend who has never seen the app reserves a car on the live link in under 2 minutes without help, and the booking appears in the live admin."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"]
+after = [10]
+hitl = true # Saeed creates the PythonAnywhere account and extends it monthly
+risk = "medium"

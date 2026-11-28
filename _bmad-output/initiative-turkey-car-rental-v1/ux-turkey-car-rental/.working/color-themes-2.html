@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Industrial Colour Themes</title>
+<style>
+/* Round 2 colour themes, light mode only. Ratios are WCAG 2.x contrast ratios. AA = 4.5:1 normal text, 3:1 large text and UI shapes. */
+:root{--page:#F6F6F4;--ink:#1E1E1E;--ink2:#555555;--rule:#D6D6D2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:2200px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}
+.intro{color:var(--ink2);max-width:900px;margin:0 0 24px}
+code,.lbl{font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(410px,1fr));gap:22px;align-items:start}
+.pal{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:18px}
+.pal header h2{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:4px;background:var(--primary);color:var(--on);border:1px solid var(--btnborder);font:700 15px ui-monospace,Consolas,monospace}
+.reg{margin:4px 0 12px;color:var(--ink2);font-style:italic}
+.why h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px;color:var(--ink2)}
+.why p{margin:0 0 8px;font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0 16px}
+.chip{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.3}
+.chip .sw{width:30px;height:30px;border-radius:4px;border:1px solid rgba(0,0,0,.18);flex:none}
+.chip code{color:var(--ink2)}
+.phone{width:380px;max-width:100%;margin:0 auto;border:8px solid #2a2a2a;border-radius:26px;overflow:hidden}
+.screen{background:var(--bg);color:var(--text);padding:14px 14px 18px}
+.crumb{margin:0 0 10px;font-size:12px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px}
+.card.accented{border-top:4px solid var(--accent)}
+.lbl{display:block;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.lbl-row{display:flex;justify-content:space-between;align-items:center}
+.lbl-row .lbl{margin:0}
+.status{font-size:12px;font-weight:600;color:var(--success);display:flex;align-items:center;gap:5px}
+.status .dot{width:8px;height:8px;background:var(--success);display:inline-block}
+.accented .status{background:var(--accent);color:var(--text);padding:1px 6px;border-radius:2px}
+.accented .status .dot{background:var(--text)}
+.card h4{margin:6px 0 10px;font-size:20px}
+.specs{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:10px}
+.specs>div{padding:7px 0;font-size:14px}
+.specs>div+div{border-left:1px solid var(--line);padding-left:10px}
+.price{border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+.price p{margin:0;font-size:14px}
+.price .big{font-size:17px;font-weight:700;font-family:ui-monospace,Consolas,monospace}
+.usd{color:var(--muted);font-weight:400}
+.price .note{color:var(--muted);font-size:12px;margin-top:4px}
+.terms{margin:0 0 12px;font-size:13.5px}
+.terms div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
+.terms dt{color:var(--muted)}.terms dd{margin:0;font-weight:600}
+.btn{width:100%;padding:12px;font:700 16px system-ui,sans-serif;background:var(--primary);color:var(--on);border:1px solid var(--btnborder);border-radius:5px}
+.btn:disabled{background:var(--disabled);color:var(--distext);border-color:var(--disabled)}
+.card.off{background:var(--grey)}
+.na{margin:0 0 12px;color:var(--danger);font-weight:700;font-size:14px}
+.banner{display:flex;align-items:center;gap:8px;background:var(--successbg);color:var(--text);border-left:4px solid var(--success);padding:10px 12px;border-radius:4px;font-weight:600;font-size:14px}
+.banner svg{color:var(--success);flex:none}
+/* Palette 1 - Hi-Vis Workshop
+   primary #E8650F | primary-on #1C1A17 | background #F1EFEB | surface #FFFFFF
+   text #2A2622 | text-muted #615A52 | line #D4CEC5 | success #2E6B3A (tint #E6F0E6)
+   danger #B02A1E | greyed card #ECEAE6 | disabled #DEDAD4 (disabled text #6F6961)
+   WCAG contrast:
+     primary-on on primary: #1C1A17 / #E8650F = 5.21:1
+     text on background: #2A2622 / #F1EFEB = 13.07:1
+     text on surface: #2A2622 / #FFFFFF = 15.01:1
+     text-muted on background: #615A52 / #F1EFEB = 5.91:1
+     text-muted on surface: #615A52 / #FFFFFF = 6.79:1
+     text-muted on greyed card: #615A52 / #ECEAE6 = 5.65:1
+     text on greyed card: #2A2622 / #ECEAE6 = 12.50:1
+     danger on greyed card: #B02A1E / #ECEAE6 = 5.47:1
+     success on surface: #2E6B3A / #FFFFFF = 6.40:1
+     success on success-tint: #2E6B3A / #E6F0E6 = 5.48:1
+     text on success-tint: #2A2622 / #E6F0E6 = 12.85:1
+     primary vs surface (non-text, button shape; AA 3:1): #E8650F / #FFFFFF = 3.33:1
+     disabled text on disabled (exempt from AA; for reference): #6F6961 / #DEDAD4 = 3.90:1
+*/
+.p1{--primary:#E8650F;--on:#1C1A17;--bg:#F1EFEB;--surface:#FFFFFF;--text:#2A2622;--muted:#615A52;--line:#D4CEC5;--success:#2E6B3A;--successbg:#E6F0E6;--danger:#B02A1E;--grey:#ECEAE6;--disabled:#DEDAD4;--distext:#6F6961;--accent:#D4CEC5;--btnborder:#E8650F;}
+/* Palette 2 - Taxi Signal
+   primary #F4C400 | primary-on #1D1F22 | background #F8F7F3 | surface #FFFFFF
+   text #1F2226 | text-muted #565B61 | line #D8D8D2 | success #2B6A3F (tint #E5EFE6)
+   danger #B3261E | greyed card #EEEEEA | disabled #E0E0DB (disabled text #6A6E72)
+   WCAG contrast:
+     primary-on on primary: #1D1F22 / #F4C400 = 10.02:1
+     text on background: #1F2226 / #F8F7F3 = 14.90:1
+     text on surface: #1F2226 / #FFFFFF = 15.97:1
+     text-muted on background: #565B61 / #F8F7F3 = 6.39:1
+     text-muted on surface: #565B61 / #FFFFFF = 6.85:1
+     text-muted on greyed card: #565B61 / #EEEEEA = 5.89:1
+     text on greyed card: #1F2226 / #EEEEEA = 13.73:1
+     danger on greyed card: #B3261E / #EEEEEA = 5.62:1
+     success on surface: #2B6A3F / #FFFFFF = 6.49:1
+     success on success-tint: #2B6A3F / #E5EFE6 = 5.51:1
+     text on success-tint: #1F2226 / #E5EFE6 = 13.55:1
+     primary vs surface (non-text, button shape; AA 3:1): #F4C400 / #FFFFFF = 1.65:1
+     button outline vs surface (non-text): #1D1F22 / #FFFFFF = 16.52:1
+     disabled text on disabled (exempt from AA; for reference): #6A6E72 / #E0E0DB = 3.88:1
+*/
+.p2{--primary:#F4C400;--on:#1D1F22;--bg:#F8F7F3;--surface:#FFFFFF;--text:#1F2226;--muted:#565B61;--line:#D8D8D2;--success:#2B6A3F;--successbg:#E5EFE6;--danger:#B3261E;--grey:#EEEEEA;--disabled:#E0E0DB;--distext:#6A6E72;--accent:#D8D8D2;--btnborder:#1D1F22;}
+/* Palette 3 - Engine Enamel
+   primary #B4231C | primary-on #FFFFFF | background #EDF0F3 | surface #FFFFFF
+   text #1C232A | text-muted #535E69 | line #C9D1D9 | success #256B47 (tint #E3EFE8)
+   danger #8E1B2C | greyed card #E7EAEE | disabled #D9DEE3 (disabled text #5F6973)
+   WCAG contrast:
+     primary-on on primary: #FFFFFF / #B4231C = 6.57:1
+     text on background: #1C232A / #EDF0F3 = 13.87:1
+     text on surface: #1C232A / #FFFFFF = 15.87:1
+     text-muted on background: #535E69 / #EDF0F3 = 5.79:1
+     text-muted on surface: #535E69 / #FFFFFF = 6.62:1
+     text-muted on greyed card: #535E69 / #E7EAEE = 5.48:1
+     text on greyed card: #1C232A / #E7EAEE = 13.15:1
+     danger on greyed card: #8E1B2C / #E7EAEE = 7.43:1
+     success on surface: #256B47 / #FFFFFF = 6.42:1
+     success on success-tint: #256B47 / #E3EFE8 = 5.43:1
+     text on success-tint: #1C232A / #E3EFE8 = 13.44:1
+     primary vs surface (non-text, button shape; AA 3:1): #B4231C / #FFFFFF = 6.57:1
+     disabled text on disabled (exempt from AA; for reference): #5F6973 / #D9DEE3 = 4.13:1
+*/
+.p3{--primary:#B4231C;--on:#FFFFFF;--bg:#EDF0F3;--surface:#FFFFFF;--text:#1C232A;--muted:#535E69;--line:#C9D1D9;--success:#256B47;--successbg:#E3EFE8;--danger:#8E1B2C;--grey:#E7EAEE;--disabled:#D9DEE3;--distext:#5F6973;--accent:#C9D1D9;--btnborder:#B4231C;}
+/* Palette 4 - Lathe Green
+   primary #3D6658 | primary-on #FFFFFF | background #ECEEEB | surface #FFFFFF
+   text #1F2622 | text-muted #56605A | line #CDD3CE | success #2C6B3B (tint #E4EFE5)
+   danger #B0261F | greyed card #E6E8E5 | disabled #D9DDD9 (disabled text #636B66)
+   WCAG contrast:
+     primary-on on primary: #FFFFFF / #3D6658 = 6.48:1
+     text on background: #1F2622 / #ECEEEB = 13.25:1
+     text on surface: #1F2622 / #FFFFFF = 15.46:1
+     text-muted on background: #56605A / #ECEEEB = 5.59:1
+     text-muted on surface: #56605A / #FFFFFF = 6.53:1
+     text-muted on greyed card: #56605A / #E6E8E5 = 5.30:1
+     text on greyed card: #1F2622 / #E6E8E5 = 12.54:1
+     danger on greyed card: #B0261F / #E6E8E5 = 5.42:1
+     success on surface: #2C6B3B / #FFFFFF = 6.42:1
+     success on success-tint: #2C6B3B / #E4EFE5 = 5.43:1
+     text on success-tint: #1F2622 / #E4EFE5 = 13.08:1
+     primary vs surface (non-text, button shape; AA 3:1): #3D6658 / #FFFFFF = 6.48:1
+     disabled text on disabled (exempt from AA; for reference): #636B66 / #D9DDD9 = 4.00:1
+*/
+.p4{--primary:#3D6658;--on:#FFFFFF;--bg:#ECEEEB;--surface:#FFFFFF;--text:#1F2622;--muted:#56605A;--line:#CDD3CE;--success:#2C6B3B;--successbg:#E4EFE5;--danger:#B0261F;--grey:#E6E8E5;--disabled:#D9DDD9;--distext:#636B66;--accent:#CDD3CE;--btnborder:#3D6658;}
+/* Palette 5 - Graphite & Aluminium
+   primary #2B2F34 | primary-on #FFFFFF | background #F1F2F3 | surface #FFFFFF
+   text #1E2124 | text-muted #555B61 | line #CDD1D5 | success #2A6A40 (tint #E5EFE7)
+   danger #B0261F | greyed card #E9EAEC | disabled #DCDFE2 (disabled text #666C72)
+   accent #C8E000 (graphite text only)
+   WCAG contrast:
+     primary-on on primary: #FFFFFF / #2B2F34 = 13.47:1
+     text on background: #1E2124 / #F1F2F3 = 14.43:1
+     text on surface: #1E2124 / #FFFFFF = 16.18:1
+     text-muted on background: #555B61 / #F1F2F3 = 6.13:1
+     text-muted on surface: #555B61 / #FFFFFF = 6.87:1
+     text-muted on greyed card: #555B61 / #E9EAEC = 5.71:1
+     text on greyed card: #1E2124 / #E9EAEC = 13.44:1
+     danger on greyed card: #B0261F / #E9EAEC = 5.55:1
+     success on surface: #2A6A40 / #FFFFFF = 6.49:1
+     success on success-tint: #2A6A40 / #E5EFE7 = 5.51:1
+     text on success-tint: #1E2124 / #E5EFE7 = 13.74:1
+     primary vs surface (non-text, button shape; AA 3:1): #2B2F34 / #FFFFFF = 13.47:1
+     text on accent lime: #1E2124 / #C8E000 = 10.87:1
+     disabled text on disabled (exempt from AA; for reference): #666C72 / #DCDFE2 = 3.97:1
+*/
+.p5{--primary:#2B2F34;--on:#FFFFFF;--bg:#F1F2F3;--surface:#FFFFFF;--text:#1E2124;--muted:#555B61;--line:#CDD1D5;--success:#2A6A40;--successbg:#E5EFE7;--danger:#B0261F;--grey:#E9EAEC;--disabled:#DCDFE2;--distext:#666C72;--accent:#C8E000;--btnborder:#2B2F34;}
+
+/* ---------- Part 2: pixel animations. Palette 1 tokens; swap these vars to recolour with any palette ---------- */
+.anim{--a-primary:#E8650F;--a-surface:#FFFFFF;--a-text:#2A2622;--a-line:#D4CEC5;--a-success:#2E6B3A;--a-successbg:#E6F0E6;--a-bg:#F1EFEB;--a-muted:#615A52}
+.anim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.demo{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:16px}
+.demo h3{margin:0 0 10px;font-size:16px}
+.stage{background:var(--a-bg);border:1px solid var(--a-line);border-radius:6px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--a-text)}
+.use{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
+/* (a) car: 2.4 s per pass, 24 chunky steps */
+.track{position:relative;width:240px;height:30px;border-bottom:2px dashed var(--a-muted)}
+.car{position:absolute;left:0;bottom:4px;width:48px;height:20px;transform:translateX(96px);animation:drive 2.4s steps(24,end) infinite}
+.car-px{width:4px;height:4px;box-shadow:12px 0px 0 0 var(--a-primary), 16px 0px 0 0 var(--a-primary), 20px 0px 0 0 var(--a-primary), 24px 0px 0 0 var(--a-primary), 28px 0px 0 0 var(--a-primary), 32px 0px 0 0 var(--a-primary), 8px 4px 0 0 var(--a-primary), 12px 4px 0 0 var(--a-surface), 16px 4px 0 0 var(--a-surface), 20px 4px 0 0 var(--a-primary), 24px 4px 0 0 var(--a-surface), 28px 4px 0 0 var(--a-surface), 32px 4px 0 0 var(--a-surface), 36px 4px 0 0 var(--a-primary), 0px 8px 0 0 var(--a-primary), 4px 8px 0 0 var(--a-primary), 8px 8px 0 0 var(--a-primary), 12px 8px 0 0 var(--a-primary), 16px 8px 0 0 var(--a-primary), 20px 8px 0 0 var(--a-primary), 24px 8px 0 0 var(--a-primary), 28px 8px 0 0 var(--a-primary), 32px 8px 0 0 var(--a-primary), 36px 8px 0 0 var(--a-primary), 40px 8px 0 0 var(--a-primary), 44px 8px 0 0 var(--a-line), 0px 12px 0 0 var(--a-primary), 4px 12px 0 0 var(--a-primary), 8px 12px 0 0 var(--a-primary), 12px 12px 0 0 var(--a-primary), 16px 12px 0 0 var(--a-primary), 20px 12px 0 0 var(--a-primary), 24px 12px 0 0 var(--a-primary), 28px 12px 0 0 var(--a-primary), 32px 12px 0 0 var(--a-primary), 36px 12px 0 0 var(--a-primary), 40px 12px 0 0 var(--a-primary), 44px 12px 0 0 var(--a-primary), 8px 16px 0 0 var(--a-text), 12px 16px 0 0 var(--a-text), 32px 16px 0 0 var(--a-text), 36px 16px 0 0 var(--a-text);animation:bob .5s steps(2,end) infinite}
+@keyframes drive{from{transform:translateX(0)}to{transform:translateX(192px)}}
+@keyframes bob{0%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.loading{font-size:13px;color:var(--a-muted)}
+/* (b) stamp: lands in 3 stepped frames (~0.4 s); demo repeats every 4 s */
+.confirm{display:flex;align-items:center;gap:12px;background:var(--a-successbg);border-left:4px solid var(--a-success);padding:12px 16px;border-radius:4px;font-weight:600}
+.stamp{width:28px;height:24px;animation:stamp 4s infinite}
+.chk-px{width:4px;height:4px;box-shadow:24px 0px 0 0 var(--a-success), 20px 4px 0 0 var(--a-success), 24px 4px 0 0 var(--a-success), 0px 8px 0 0 var(--a-success), 16px 8px 0 0 var(--a-success), 20px 8px 0 0 var(--a-success), 0px 12px 0 0 var(--a-success), 4px 12px 0 0 var(--a-success), 12px 12px 0 0 var(--a-success), 16px 12px 0 0 var(--a-success), 4px 16px 0 0 var(--a-success), 8px 16px 0 0 var(--a-success), 12px 16px 0 0 var(--a-success), 8px 20px 0 0 var(--a-success)}
+@keyframes stamp{
+ 0%{transform:scale(2.2);opacity:0;animation-timing-function:steps(1,end)}
+ 4%{transform:scale(1.6);opacity:.5;animation-timing-function:steps(1,end)}
+ 8%{transform:scale(.85);opacity:1;animation-timing-function:steps(1,end)}
+ 11%,94%{transform:scale(1);opacity:1;animation-timing-function:steps(1,end)}
+ 100%{transform:scale(1);opacity:0}}
+/* (c) status light: one soft dim every 2 s = 0.5 per second */
+.avail{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--a-success);font-size:15px}
+.light{width:9px;height:9px;background:var(--a-success);box-shadow:0 0 0 3px var(--a-successbg);animation:blink 2s steps(1,end) infinite}
+@keyframes blink{0%{opacity:1}70%{opacity:.3}}
+.rm{background:#FFF8E6;border:1px solid #E6D49A;border-radius:6px;padding:8px 12px;font-size:13.5px;margin:0 0 16px;max-width:900px}
+/* Reduced motion: all animations stop on a still frame (car mid-track, check fully stamped, light steady on) */
+@media (prefers-reduced-motion: reduce){.anim *{animation:none!important}}
+</style></head><body><div class="wrap">
+<h1>Colour themes, round 2: industrial and garage</h1>
+<p class="intro">Five light-mode palettes taken from real workshop, road and machine colours. Each shows the same simple car card (small uppercase labels, thin rules), so you compare only the colour. All text meets WCAG AA. Exact hex values and contrast ratios are in a comment in this file's &lt;style&gt; block. No palette is recommended over the others.</p>
+<div class="grid">
+<section class="pal p1">
+<header><h2><span class="num">1</span>Hi-Vis Workshop</h2><p class="reg">Alert but friendly, like a tidy, well-run service bay.</p></header>
+<div class="why"><h3>What makes it feel industrial</h3><p>Safety orange is the colour of hi-vis vests, forklifts, crane hooks and traffic cones. On a work floor it means "look here". Here it sits on the warm grey of a swept concrete garage floor.</p><p>It stays calm because orange appears in only one place, the Reserve button, and everything else is quiet warm grey with thin rules. White text fails on this orange (about 3.3:1), so the button uses near-black text (5.2:1), as real safety signs do.</p></div>
+<div class="chips"><div class="chip"><span class="sw" style="background:#E8650F"></span><span><b>primary (Reserve)</b><br><code>#E8650F</code></span></div><div class="chip"><span class="sw" style="background:#1C1A17"></span><span><b>primary-on</b><br><code>#1C1A17</code></span></div><div class="chip"><span class="sw" style="background:#F1EFEB"></span><span><b>background</b><br><code>#F1EFEB</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>surface (card)</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#2A2622"></span><span><b>text</b><br><code>#2A2622</code></span></div><div class="chip"><span class="sw" style="background:#615A52"></span><span><b>text-muted</b><br><code>#615A52</code></span></div><div class="chip"><span class="sw" style="background:#D4CEC5"></span><span><b>line / border</b><br><code>#D4CEC5</code></span></div><div class="chip"><span class="sw" style="background:#2E6B3A"></span><span><b>success</b><br><code>#2E6B3A</code></span></div><div class="chip"><span class="sw" style="background:#B02A1E"></span><span><b>danger</b><br><code>#B02A1E</code></span></div><div class="chip"><span class="sw" style="background:#DEDAD4"></span><span><b>disabled</b><br><code>#DEDAD4</code></span></div></div>
+<div class="phone"><div class="screen">
+<p class="crumb">2 days &middot; pickup &rarr; return</p>
+<article class="card">
+<div class="lbl-row"><span class="lbl">Car 01 &middot; Compact</span><span class="status"><i class="dot"></i>Available</span></div>
+<h4>Toyota Corolla</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Automatic</div><div><span class="lbl">Seats</span>5</div></div>
+<div class="price"><span class="lbl">Price</span><p class="big">1,450 TRY / day <span class="usd">&middot; &asymp; $42</span></p><p>Total for 2 days: <b>2,900 TRY</b> <span class="usd">&middot; &asymp; $85</span></p><p class="note">Prices in USD are approximate.</p></div>
+<span class="lbl">Terms</span><dl class="terms"><div><dt>Deposit</dt><dd>5,000 TRY</dd></div><div><dt>Fuel</dt><dd>full-to-full</dd></div><div><dt>Mileage</dt><dd>unlimited</dd></div><div><dt>Included</dt><dd>basic insurance</dd></div></dl>
+<button class="btn">Reserve</button>
+</article>
+<article class="card off">
+<div class="lbl-row"><span class="lbl">Car 02 &middot; sample</span></div>
+<h4>Renault Clio</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Manual</div><div><span class="lbl">Seats</span>5</div></div>
+<p class="na">Not available for these dates</p>
+<button class="btn" disabled>Reserve</button>
+</article>
+<div class="banner"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Your reservation is saved</span></div>
+</div></div>
+</section>
+<section class="pal p2">
+<header><h2><span class="num">2</span>Taxi Signal</h2><p class="reg">Bright, direct and street-smart, with a wink to Istanbul.</p></header>
+<div class="why"><h3>What makes it feel industrial</h3><p>Signal yellow comes from Istanbul's yellow taxis, road markings and the caution stripes on workshop lifts. Graphite is asphalt and tyre rubber. Together they read as "road and machinery" at a glance.</p><p>It stays calm because the page is soft off-white and yellow is kept to the button. Yellow needs dark graphite text (10:1). Yellow on white is too faint as a shape (1.65:1), so the button also gets a 1px graphite outline.</p></div>
+<div class="chips"><div class="chip"><span class="sw" style="background:#F4C400"></span><span><b>primary (Reserve)</b><br><code>#F4C400</code></span></div><div class="chip"><span class="sw" style="background:#1D1F22"></span><span><b>primary-on</b><br><code>#1D1F22</code></span></div><div class="chip"><span class="sw" style="background:#F8F7F3"></span><span><b>background</b><br><code>#F8F7F3</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>surface (card)</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#1F2226"></span><span><b>text</b><br><code>#1F2226</code></span></div><div class="chip"><span class="sw" style="background:#565B61"></span><span><b>text-muted</b><br><code>#565B61</code></span></div><div class="chip"><span class="sw" style="background:#D8D8D2"></span><span><b>line / border</b><br><code>#D8D8D2</code></span></div><div class="chip"><span class="sw" style="background:#2B6A3F"></span><span><b>success</b><br><code>#2B6A3F</code></span></div><div class="chip"><span class="sw" style="background:#B3261E"></span><span><b>danger</b><br><code>#B3261E</code></span></div><div class="chip"><span class="sw" style="background:#E0E0DB"></span><span><b>disabled</b><br><code>#E0E0DB</code></span></div></div>
+<div class="phone"><div class="screen">
+<p class="crumb">2 days &middot; pickup &rarr; return</p>
+<article class="card">
+<div class="lbl-row"><span class="lbl">Car 01 &middot; Compact</span><span class="status"><i class="dot"></i>Available</span></div>
+<h4>Toyota Corolla</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Automatic</div><div><span class="lbl">Seats</span>5</div></div>
+<div class="price"><span class="lbl">Price</span><p class="big">1,450 TRY / day <span class="usd">&middot; &asymp; $42</span></p><p>Total for 2 days: <b>2,900 TRY</b> <span class="usd">&middot; &asymp; $85</span></p><p class="note">Prices in USD are approximate.</p></div>
+<span class="lbl">Terms</span><dl class="terms"><div><dt>Deposit</dt><dd>5,000 TRY</dd></div><div><dt>Fuel</dt><dd>full-to-full</dd></div><div><dt>Mileage</dt><dd>unlimited</dd></div><div><dt>Included</dt><dd>basic insurance</dd></div></dl>
+<button class="btn">Reserve</button>
+</article>
+<article class="card off">
+<div class="lbl-row"><span class="lbl">Car 02 &middot; sample</span></div>
+<h4>Renault Clio</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Manual</div><div><span class="lbl">Seats</span>5</div></div>
+<p class="na">Not available for these dates</p>
+<button class="btn" disabled>Reserve</button>
+</article>
+<div class="banner"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Your reservation is saved</span></div>
+</div></div>
+</section>
+<section class="pal p3">
+<header><h2><span class="num">3</span>Engine Enamel</h2><p class="reg">Confident and precise, a little sporty, never shouty.</p></header>
+<div class="why"><h3>What makes it feel industrial</h3><p>Deep red is the baked enamel on engine blocks, valve covers, racing cars and fire equipment. Here it sits on cool brushed-steel grey, like a clean workbench. It signals performance and care.</p><p>It stays calm because cool steel grey does most of the work and the red is deep, not neon. Danger uses a darker crimson on a greyed card and is always written out in words, so "Not available" never looks like Reserve.</p></div>
+<div class="chips"><div class="chip"><span class="sw" style="background:#B4231C"></span><span><b>primary (Reserve)</b><br><code>#B4231C</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>primary-on</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#EDF0F3"></span><span><b>background</b><br><code>#EDF0F3</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>surface (card)</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#1C232A"></span><span><b>text</b><br><code>#1C232A</code></span></div><div class="chip"><span class="sw" style="background:#535E69"></span><span><b>text-muted</b><br><code>#535E69</code></span></div><div class="chip"><span class="sw" style="background:#C9D1D9"></span><span><b>line / border</b><br><code>#C9D1D9</code></span></div><div class="chip"><span class="sw" style="background:#256B47"></span><span><b>success</b><br><code>#256B47</code></span></div><div class="chip"><span class="sw" style="background:#8E1B2C"></span><span><b>danger</b><br><code>#8E1B2C</code></span></div><div class="chip"><span class="sw" style="background:#D9DEE3"></span><span><b>disabled</b><br><code>#D9DEE3</code></span></div></div>
+<div class="phone"><div class="screen">
+<p class="crumb">2 days &middot; pickup &rarr; return</p>
+<article class="card">
+<div class="lbl-row"><span class="lbl">Car 01 &middot; Compact</span><span class="status"><i class="dot"></i>Available</span></div>
+<h4>Toyota Corolla</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Automatic</div><div><span class="lbl">Seats</span>5</div></div>
+<div class="price"><span class="lbl">Price</span><p class="big">1,450 TRY / day <span class="usd">&middot; &asymp; $42</span></p><p>Total for 2 days: <b>2,900 TRY</b> <span class="usd">&middot; &asymp; $85</span></p><p class="note">Prices in USD are approximate.</p></div>
+<span class="lbl">Terms</span><dl class="terms"><div><dt>Deposit</dt><dd>5,000 TRY</dd></div><div><dt>Fuel</dt><dd>full-to-full</dd></div><div><dt>Mileage</dt><dd>unlimited</dd></div><div><dt>Included</dt><dd>basic insurance</dd></div></dl>
+<button class="btn">Reserve</button>
+</article>
+<article class="card off">
+<div class="lbl-row"><span class="lbl">Car 02 &middot; sample</span></div>
+<h4>Renault Clio</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Manual</div><div><span class="lbl">Seats</span>5</div></div>
+<p class="na">Not available for these dates</p>
+<button class="btn" disabled>Reserve</button>
+</article>
+<div class="banner"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Your reservation is saved</span></div>
+</div></div>
+</section>
+<section class="pal p4">
+<header><h2><span class="num">4</span>Lathe Green</h2><p class="reg">Steady and dependable, like old-school engineering.</p></header>
+<div class="why"><h3>What makes it feel industrial</h3><p>This is machine-tool green, the grey-green paint on classic lathes, milling machines and drill presses. Factories chose it because it is easy on the eyes during long shifts. It says "built properly, looked after carefully".</p><p>It is the calmest of the five: low saturation, a pale grey floor and white cards. It is bluer and greyer than the olive you turned down, so it reads as machine paint, not nature.</p></div>
+<div class="chips"><div class="chip"><span class="sw" style="background:#3D6658"></span><span><b>primary (Reserve)</b><br><code>#3D6658</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>primary-on</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#ECEEEB"></span><span><b>background</b><br><code>#ECEEEB</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>surface (card)</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#1F2622"></span><span><b>text</b><br><code>#1F2622</code></span></div><div class="chip"><span class="sw" style="background:#56605A"></span><span><b>text-muted</b><br><code>#56605A</code></span></div><div class="chip"><span class="sw" style="background:#CDD3CE"></span><span><b>line / border</b><br><code>#CDD3CE</code></span></div><div class="chip"><span class="sw" style="background:#2C6B3B"></span><span><b>success</b><br><code>#2C6B3B</code></span></div><div class="chip"><span class="sw" style="background:#B0261F"></span><span><b>danger</b><br><code>#B0261F</code></span></div><div class="chip"><span class="sw" style="background:#D9DDD9"></span><span><b>disabled</b><br><code>#D9DDD9</code></span></div></div>
+<div class="phone"><div class="screen">
+<p class="crumb">2 days &middot; pickup &rarr; return</p>
+<article class="card">
+<div class="lbl-row"><span class="lbl">Car 01 &middot; Compact</span><span class="status"><i class="dot"></i>Available</span></div>
+<h4>Toyota Corolla</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Automatic</div><div><span class="lbl">Seats</span>5</div></div>
+<div class="price"><span class="lbl">Price</span><p class="big">1,450 TRY / day <span class="usd">&middot; &asymp; $42</span></p><p>Total for 2 days: <b>2,900 TRY</b> <span class="usd">&middot; &asymp; $85</span></p><p class="note">Prices in USD are approximate.</p></div>
+<span class="lbl">Terms</span><dl class="terms"><div><dt>Deposit</dt><dd>5,000 TRY</dd></div><div><dt>Fuel</dt><dd>full-to-full</dd></div><div><dt>Mileage</dt><dd>unlimited</dd></div><div><dt>Included</dt><dd>basic insurance</dd></div></dl>
+<button class="btn">Reserve</button>
+</article>
+<article class="card off">
+<div class="lbl-row"><span class="lbl">Car 02 &middot; sample</span></div>
+<h4>Renault Clio</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Manual</div><div><span class="lbl">Seats</span>5</div></div>
+<p class="na">Not available for these dates</p>
+<button class="btn" disabled>Reserve</button>
+</article>
+<div class="banner"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Your reservation is saved</span></div>
+</div></div>
+</section>
+<section class="pal p5">
+<header><h2><span class="num">5</span>Graphite & Aluminium</h2><p class="reg">Modern and technical, quietly premium.</p></header>
+<div class="why"><h3>What makes it feel industrial</h3><p>Brushed aluminium, anodised parts and graphite tool handles make the neutrals. The one hi-vis lime accent is like a calibration sticker or the paint mark a mechanic puts on a checked bolt. It feels like a precision instrument.</p><p>It stays calm because it is almost monochrome. The Reserve button is solid graphite with white text. Lime appears only as a thin top stripe and the "Available" tag, always with graphite text on it (10.9:1), never as text on white.</p></div>
+<div class="chips"><div class="chip"><span class="sw" style="background:#2B2F34"></span><span><b>primary (Reserve)</b><br><code>#2B2F34</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>primary-on</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#F1F2F3"></span><span><b>background</b><br><code>#F1F2F3</code></span></div><div class="chip"><span class="sw" style="background:#FFFFFF"></span><span><b>surface (card)</b><br><code>#FFFFFF</code></span></div><div class="chip"><span class="sw" style="background:#1E2124"></span><span><b>text</b><br><code>#1E2124</code></span></div><div class="chip"><span class="sw" style="background:#555B61"></span><span><b>text-muted</b><br><code>#555B61</code></span></div><div class="chip"><span class="sw" style="background:#CDD1D5"></span><span><b>line / border</b><br><code>#CDD1D5</code></span></div><div class="chip"><span class="sw" style="background:#2A6A40"></span><span><b>success</b><br><code>#2A6A40</code></span></div><div class="chip"><span class="sw" style="background:#B0261F"></span><span><b>danger</b><br><code>#B0261F</code></span></div><div class="chip"><span class="sw" style="background:#DCDFE2"></span><span><b>disabled</b><br><code>#DCDFE2</code></span></div><div class="chip"><span class="sw" style="background:#C8E000"></span><span><b>accent (stripe/tag)</b><br><code>#C8E000</code></span></div></div>
+<div class="phone"><div class="screen">
+<p class="crumb">2 days &middot; pickup &rarr; return</p>
+<article class="card accented">
+<div class="lbl-row"><span class="lbl">Car 01 &middot; Compact</span><span class="status"><i class="dot"></i>Available</span></div>
+<h4>Toyota Corolla</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Automatic</div><div><span class="lbl">Seats</span>5</div></div>
+<div class="price"><span class="lbl">Price</span><p class="big">1,450 TRY / day <span class="usd">&middot; &asymp; $42</span></p><p>Total for 2 days: <b>2,900 TRY</b> <span class="usd">&middot; &asymp; $85</span></p><p class="note">Prices in USD are approximate.</p></div>
+<span class="lbl">Terms</span><dl class="terms"><div><dt>Deposit</dt><dd>5,000 TRY</dd></div><div><dt>Fuel</dt><dd>full-to-full</dd></div><div><dt>Mileage</dt><dd>unlimited</dd></div><div><dt>Included</dt><dd>basic insurance</dd></div></dl>
+<button class="btn">Reserve</button>
+</article>
+<article class="card off">
+<div class="lbl-row"><span class="lbl">Car 02 &middot; sample</span></div>
+<h4>Renault Clio</h4>
+<div class="specs"><div><span class="lbl">Transmission</span>Manual</div><div><span class="lbl">Seats</span>5</div></div>
+<p class="na">Not available for these dates</p>
+<button class="btn" disabled>Reserve</button>
+</article>
+<div class="banner"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span>Your reservation is saved</span></div>
+</div></div>
+</section>
+</div>
+<h2 style="margin:40px 0 6px">Pixel animation samples</h2>
+<p class="intro" style="margin-bottom:12px">Made only with CSS: box-shadow pixels and stepped keyframes for a chunky pixel feel. Shown in palette 1 colours; they take on the colours of whichever palette you choose.</p>
+<p class="rm"><b>Motion safety:</b> nothing flashes faster than once every 2 seconds (well under 3 per second). If your device is set to reduce motion, each animation shows a still frame instead.</p>
+<div class="anim anim-grid">
+<div class="demo"><h3>(a) Car driving while the car list loads</h3><div class="stage"><div class="track"><div class="car"><div class="car-px"></div></div></div><span class="loading">Finding cars for your dates&hellip;</span></div>
+<p class="use">Used on the car list after picking dates, until the 5 cars appear. It loops only while loading (usually under 2 s); one pass takes 2.4 s.</p></div>
+<div class="demo"><h3>(b) Checkmark stamping in on confirmation</h3><div class="stage"><div class="confirm"><div class="stamp"><div class="chk-px"></div></div><span>Your reservation is saved</span></div></div>
+<p class="use">Used once at the top of the confirmation page. In the product it plays one time for about 0.4 s, then stays still (here it repeats every 4 s for the demo).</p></div>
+<div class="demo"><h3>(c) Status light next to "Available"</h3><div class="stage"><div class="avail"><i class="light"></i>Available</div></div>
+<p class="use">Used on each available car card, like a "machine ready" lamp. It dims softly once every 2 s (0.5 per second) for as long as the card is shown.</p></div>
+</div>
+</div></body></html>

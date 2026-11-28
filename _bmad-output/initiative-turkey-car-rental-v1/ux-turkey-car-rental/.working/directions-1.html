@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design Directions Round 1</title>
+<style>
+/* Istanbul Car Rental - design directions, round 1.
+   Base palette: Bosphorus Blue (theme 1). Primary #1F5FA6 kept in every direction.
+   Light mode only. System fonts only. No JS, no images, no network.
+   Contrast ratios computed with the WCAG 2.x relative-luminance formula.
+   Disabled controls are exempt from 1.4.3; we still aim for >= 3:1 on their labels.
+   Decorative lines, grids and stripes carry no text and are not contrast-tested. */
+
+*{box-sizing:border-box}
+body{margin:0;background:#E4E6EA;color:#1B2430;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.4}
+.intro{max-width:1720px;margin:0 auto;padding:24px 16px 8px}
+.intro h1{margin:0 0 6px;font-size:22px}
+.intro p{margin:0;color:#4F5966;font-size:14px;max-width:760px}
+.grid{max-width:1720px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.dir{width:400px;max-width:100%}
+.dir>h2{margin:0 0 4px;font-size:18px}
+.dir>.why{margin:0 0 14px;font-size:13.5px;color:#3D4652;min-height:96px}
+.cap{font-size:12px;color:#4F5966;margin:14px 0 6px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.phone{width:380px;max-width:100%;margin:0 auto;border:9px solid #2A2E35;border-radius:34px;overflow:hidden;background:#fff}
+.sb{height:22px;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-weight:600}
+.screen{padding:0 0 18px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.cond{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed}
+button{font:inherit;cursor:pointer}
+button[disabled]{cursor:not-allowed}
+
+/* =====================================================================
+   A. BLUEPRINT  (technical drawing)
+   page bg        #F4F7FB  with grid lines #DCE6F2 (16px) and #C9D7E8 (80px), decorative
+   card           #FFFFFF  border 1.5px #1F5FA6, square corners, corner ticks
+   text           #1B2430
+   label / rules  #1F5FA6  monospace uppercase 10.5px
+   muted          #566273
+   danger         #B3261E
+   disabled card  #ECEFF3 / text #4F5966 / btn #D3D9E1 label #5E6875
+   Contrast:
+     #1B2430 on #FFFFFF 15.65  | #1B2430 on #F4F7FB 14.57
+     #1F5FA6 on #FFFFFF 6.47   | #1F5FA6 on #F4F7FB 6.02  (labels on grid paper)
+     #566273 on #FFFFFF 6.19   | #566273 on #F4F7FB 5.76
+     #FFFFFF on #1F5FA6 6.47   (Reserve)
+     #B3261E on #ECEFF3 5.67   | #4F5966 on #ECEFF3 6.17
+     #5E6875 on #D3D9E1 3.98   (disabled, exempt)
+     #1E6B3A on #FFFFFF 6.52   (confirmation stamp)
+   ===================================================================== */
+.a .screen{background-color:#F4F7FB;background-image:linear-gradient(#C9D7E8 1px,transparent 1px),linear-gradient(90deg,#C9D7E8 1px,transparent 1px),linear-gradient(#DCE6F2 1px,transparent 1px),linear-gradient(90deg,#DCE6F2 1px,transparent 1px);background-size:80px 80px,80px 80px,16px 16px,16px 16px;color:#1B2430}
+.a .sb{background:#F4F7FB;color:#1B2430}
+.a .lbl{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#1F5FA6}
+.a .top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1.5px solid #1F5FA6;background:#F4F7FB}
+.a .wm{font-weight:700;font-size:16px;letter-spacing:.02em}
+.a .wm small{display:block;font-weight:400}
+.a .dates{margin:14px 16px 4px;background:#fff;border:1.5px solid #1F5FA6;padding:10px 12px}
+.a .dates .row{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.a .dim{display:block;width:100%;height:22px;margin-top:4px}
+.a .count{margin:10px 16px 8px;display:flex;justify-content:space-between;align-items:baseline}
+.a .card{position:relative;margin:0 16px 14px;background:#fff;border:1.5px solid #1F5FA6;padding:14px}
+.a .card:before,.a .card:after{content:"";position:absolute;width:10px;height:10px;border-color:#1F5FA6;border-style:solid}
+.a .card:before{top:-6px;left:-6px;border-width:0 1.5px 1.5px 0}
+.a .card:after{bottom:-6px;right:-6px;border-width:1.5px 0 0 1.5px}
+.a .head{display:flex;justify-content:space-between;align-items:flex-start}
+.a h3{margin:2px 0 2px;font-size:20px;font-weight:700}
+.a .spec{font-size:13px;color:#566273}
+.a .car{display:block;width:100%;height:70px;margin:8px 0 4px}
+.a .price{font-size:18px;font-weight:700;color:#1F5FA6}
+.a .price span{font-weight:400;color:#566273;font-size:14px}
+.a .total{font-size:15px;font-weight:600;margin-top:2px}
+.a .note{font-size:12px;color:#566273;margin:2px 0 10px}
+.a .tb{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #1F5FA6;border-left:1px solid #1F5FA6;margin-bottom:12px}
+.a .tb div{border-right:1px solid #1F5FA6;border-bottom:1px solid #1F5FA6;padding:6px 8px;font-size:13px;font-weight:600}
+.a .tb .lbl{display:block;font-weight:400;font-size:9.5px}
+.a .btn{width:100%;padding:13px;border:0;background:#1F5FA6;color:#fff;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:14px;border-radius:0}
+.a .off{background:#ECEFF3;border-style:dashed;border-color:#4F5966;color:#4F5966}
+.a .off:before,.a .off:after{border-color:#4F5966}
+.a .off h3,.a .off .spec,.a .off .price,.a .off .price span{color:#4F5966}
+.a .na{color:#B3261E;font-weight:700;font-size:14px;margin:8px 0 10px}
+.a .off .btn{background:#D3D9E1;color:#5E6875}
+.a .conf{margin:16px;background:#fff;border:1.5px solid #1F5FA6;padding:18px 16px}
+.a .stamp{display:flex;align-items:center;gap:10px;color:#1E6B3A;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.a .stamp svg{flex:none}
+.a .conf h3{font-size:22px;margin:12px 0 4px}
+.a .reassure{font-size:14px;color:#566273;margin:0 0 14px}
+
+/* =====================================================================
+   B. SPEC SHEET  (service manual)
+   page bg        #FFFFFF
+   header band    #1B2430 with #FFFFFF text
+   text           #14181F
+   muted          #4F5966
+   primary        #1F5FA6  (4px section rule, numbers, button)
+   hairlines      #14181F 1px (tables), #D6DEE8 1px (row dividers, decorative)
+   danger         #B3261E
+   disabled card  #ECEFF3 / text #4F5966 / btn #D3D9E1 label #5E6875
+   Contrast:
+     #FFFFFF on #1B2430 15.65  (header band)
+     #14181F on #FFFFFF 17.79  | #4F5966 on #FFFFFF 7.11
+     #1F5FA6 on #FFFFFF 6.47   | #FFFFFF on #1F5FA6 6.47 (Reserve)
+     #B3261E on #ECEFF3 5.67   | #4F5966 on #ECEFF3 6.17
+     #5E6875 on #D3D9E1 3.98   (disabled, exempt)
+     #1E6B3A on #E6F4EA 5.74   (saved badge)
+   ===================================================================== */
+.b .screen{background:#FFFFFF;color:#14181F}
+.b .sb{background:#1B2430;color:#fff}
+.b .top{background:#1B2430;color:#fff;padding:10px 16px 14px;display:flex;justify-content:space-between;align-items:flex-end}
+.b .wm{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;font-weight:800;font-size:19px;text-transform:uppercase;letter-spacing:.01em;line-height:1}
+.b .doc{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.b .sec{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#4F5966;font-weight:600}
+.b .num{color:#1F5FA6;font-weight:800}
+.b .dates{padding:14px 16px 12px;border-bottom:1px solid #14181F}
+.b .dates .big{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;font-weight:800;font-size:26px;text-transform:uppercase;line-height:1.05;margin-top:4px}
+.b .dates .big em{font-style:normal;color:#1F5FA6}
+.b .dates .sub{font-size:13px;color:#4F5966;margin-top:2px}
+.b .count{padding:12px 16px 6px}
+.b .card{margin:4px 16px 18px;border-left:4px solid #1F5FA6;padding:2px 0 0 12px}
+.b h3{font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;font-weight:800;font-size:30px;text-transform:uppercase;line-height:1;margin:4px 0 4px;letter-spacing:-.005em}
+.b .spec{font-size:13px;color:#4F5966;margin-bottom:10px}
+.b .spec b{color:#14181F}
+.b table{width:100%;border-collapse:collapse;font-size:13.5px}
+.b .pt{border-top:2px solid #14181F;border-bottom:1px solid #14181F;margin-bottom:4px}
+.b .pt td{padding:7px 0}
+.b .pt td:last-child{text-align:right;font-weight:700}
+.b .pt tr+tr td{border-top:1px solid #D6DEE8}
+.b .pt .big td:last-child{font-size:17px;color:#1F5FA6}
+.b .note{font-size:12px;color:#4F5966;margin:4px 0 12px}
+.b .terms td{padding:6px 0;border-bottom:1px solid #D6DEE8}
+.b .terms td:first-child{width:28px;color:#1F5FA6;font-weight:800;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:12px}
+.b .terms td:nth-child(2){color:#4F5966;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;font-weight:600;width:96px}
+.b .terms td:last-child{font-weight:600}
+.b .terms tr:first-child td{border-top:1px solid #14181F}
+.b .terms tr:last-child td{border-bottom:1px solid #14181F}
+.b .btn{margin-top:14px;width:100%;padding:13px;border:0;border-radius:4px;background:#1F5FA6;color:#fff;font-family:"Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;font-stretch:condensed;font-weight:800;font-size:18px;letter-spacing:.06em;text-transform:uppercase}
+.b .off{background:#ECEFF3;border-left-color:#4F5966;padding:10px 12px 12px;margin-right:16px}
+.b .off h3,.b .off .spec,.b .off .spec b{color:#4F5966}
+.b .na{color:#B3261E;font-weight:700;font-size:14px;margin:2px 0 0}
+.b .off .btn{background:#D3D9E1;color:#5E6875;margin-top:10px}
+.b .conf{padding:18px 16px}
+.b .badge{display:inline-block;background:#E6F4EA;color:#1E6B3A;font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:3px}
+.b .conf h3{font-size:34px;margin:10px 0 6px}
+.b .reassure{font-size:14px;color:#4F5966;margin:0 0 14px}
+
+/* =====================================================================
+   C. GARAGE SIGNAGE  (workshop wall)
+   page bg        #E7E6E2  warm light concrete
+   card           #F7F6F3  border 3px #1E1F21, radius 10px
+   header         #1E1F21 with #FFFFFF text; hazard stripe #F2B705 / #1E1F21 (decorative)
+   bay tag        #F2B705 with #1E1F21 text
+   text           #1E1F21
+   muted          #55565A
+   primary        #1F5FA6  (Reserve block, price)
+   danger         #B3261E
+   disabled card  #DEDDD8 / text #4A4B4F / btn #CFCEC9 label #5C5D60
+   Contrast:
+     #FFFFFF on #1E1F21 16.49  (header, dark tags)
+     #1E1F21 on #F2B705 9.07   (bay tag)
+     #1E1F21 on #E7E6E2 13.21  | #55565A on #E7E6E2 5.87
+     #1E1F21 on #F7F6F3 15.26  | #55565A on #F7F6F3 6.78
+     #1F5FA6 on #F7F6F3 5.99   | #FFFFFF on #1F5FA6 6.47 (Reserve)
+     #B3261E on #DEDDD8 4.81   | #4A4B4F on #DEDDD8 6.41
+     #5C5D60 on #CFCEC9 4.18   (disabled, exempt)
+     #1E6B3A on #F7F6F3 6.04 (Available label)
+     #FFFFFF on #4A4B4F 8.71 (disabled bay tag) | #55565A on #DEDDD8 5.39
+   ===================================================================== */
+.c .screen{background:#E7E6E2;color:#1E1F21}
+.c .sb{background:#1E1F21;color:#fff}
+.c .top{background:#1E1F21;color:#fff;padding:10px 16px 12px}
+.c .wm{font-family:"Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif;font-weight:900;font-size:17px;text-transform:uppercase;letter-spacing:.06em}
+.c .haz{height:8px;background:repeating-linear-gradient(-45deg,#F2B705 0 10px,#1E1F21 10px 20px)}
+.c .stn{font-family:"Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.16em;font-size:11px}
+.c .dates{margin:14px 16px 6px;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:stretch}
+.c .dbox{background:#F7F6F3;border:3px solid #1E1F21;border-radius:10px;padding:8px 10px}
+.c .dbox b{display:block;font-size:17px;font-family:"Arial Black","Segoe UI Black",Arial,sans-serif;font-weight:900}
+.c .dbox .stn{color:#55565A;font-size:10px}
+.c .days{align-self:center;background:#1E1F21;color:#fff;border-radius:999px;padding:6px 10px;font-size:10px}
+.c .count{margin:10px 16px 8px;color:#55565A}
+.c .card{margin:0 16px 14px;background:#F7F6F3;border:3px solid #1E1F21;border-radius:10px;overflow:hidden}
+.c .ch{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 0}
+.c .tag{background:#F2B705;color:#1E1F21;padding:4px 8px;border-radius:4px;font-size:10px}
+.c .avail{color:#1E6B3A;font-size:10px}
+.c .body{padding:6px 12px 12px}
+.c h3{margin:2px 0 4px;font-family:"Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif;font-weight:900;font-size:22px;line-height:1.1}
+.c .chips{display:flex;gap:6px;margin-bottom:10px}
+.c .chip{border:2px solid #1E1F21;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700}
+.c .price{font-family:"Arial Black","Segoe UI Black",Arial,sans-serif;font-weight:900;font-size:22px;color:#1F5FA6}
+.c .price span{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:600;font-size:14px;color:#55565A}
+.c .total{font-weight:700;font-size:15px}
+.c .note{font-size:12px;color:#55565A;margin:2px 0 10px}
+.c .terms{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.c .terms div{background:#E7E6E2;border-radius:6px;padding:6px 8px;font-size:13px;font-weight:700}
+.c .terms .stn{display:block;font-size:9.5px;color:#55565A;letter-spacing:.12em}
+.c .btn{width:100%;padding:14px;border:3px solid #1E1F21;border-radius:8px;background:#1F5FA6;color:#fff;font-family:"Arial Black","Segoe UI Black",Arial,sans-serif;font-weight:900;font-size:16px;letter-spacing:.14em;text-transform:uppercase}
+.c .off{background:#DEDDD8;border-color:#4A4B4F;border-style:dashed}
+.c .off h3,.c .off .chip,.c .off .price,.c .off .price span{color:#4A4B4F;border-color:#4A4B4F}
+.c .off .tag{background:#4A4B4F;color:#fff}
+.c .na{color:#B3261E;font-weight:800;font-size:14px;margin:6px 0 10px}
+.c .off .btn{background:#CFCEC9;color:#5C5D60;border-color:#5C5D60}
+.c .conf{margin:16px;background:#F7F6F3;border:3px solid #1E1F21;border-radius:10px;overflow:hidden}
+.c .ok{background:#1F5FA6;color:#fff;padding:16px 14px;display:flex;align-items:center;gap:12px}
+.c .ok h3{color:#fff;margin:0;font-size:21px}
+.c .ticket{padding:12px 14px 14px;border-top:3px dashed #1E1F21}
+.c .ticket .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:2px solid #E7E6E2;font-weight:700;font-size:14px}
+.c .ticket .r .stn{color:#55565A;font-size:10px;align-self:center}
+.c .reassure{font-size:14px;color:#55565A;margin:12px 0 12px;font-weight:600}
+
+/* =====================================================================
+   D. DASHBOARD INSTRUMENT  (gauge cluster)
+   page bg        #EEF2F7
+   panel          #FFFFFF  radius 16px, bezel ring #D6DEE8 + inner ring #EEF2F7 (decorative)
+   text           #1B2430
+   muted          #566273
+   primary        #1F5FA6  (needle, digits, Reserve pill)
+   ticks          #9AA8BA / #1B2430 (decorative)
+   ok LED         #1E6B3A  | danger #B3261E
+   disabled panel #ECEFF3 / text #4F5966 / btn #D3D9E1 label #5E6875
+   Contrast:
+     #1B2430 on #FFFFFF 15.65  | #1B2430 on #EEF2F7 13.92
+     #566273 on #FFFFFF 6.19   | #566273 on #EEF2F7 5.51
+     #1F5FA6 on #FFFFFF 6.47   | #1F5FA6 on #E8F0FA 5.63 (digit windows)
+     #1B2430 on #E8F0FA 13.62
+     #FFFFFF on #1F5FA6 6.47   (Reserve)
+     #1E6B3A on #FFFFFF 6.52   (AVAILABLE / SAVED)
+     #566273 on #ECEFF3 5.37   (labels on disabled panel)
+     #B3261E on #ECEFF3 5.67   | #4F5966 on #ECEFF3 6.17
+     #5E6875 on #D3D9E1 3.98   (disabled, exempt)
+   ===================================================================== */
+.d .screen{background:#EEF2F7;color:#1B2430}
+.d .sb{background:#EEF2F7;color:#1B2430}
+.d .lbl{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#566273;font-weight:600}
+.d .top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.d .wm{font-weight:800;font-size:16px}
+.d .pnl{background:#fff;border-radius:16px;box-shadow:0 0 0 1px #D6DEE8,inset 0 0 0 4px #fff,inset 0 0 0 5px #EEF2F7}
+.d .dates{margin:4px 16px 10px;padding:12px 14px}
+.d .dates .row{display:flex;justify-content:space-between;align-items:flex-end}
+.d .dates b{font-size:16px}
+.d .ruler{height:12px;margin:8px 0 4px;background:repeating-linear-gradient(90deg,#1B2430 0 1.5px,transparent 1.5px 40px),repeating-linear-gradient(90deg,#9AA8BA 0 1px,transparent 1px 8px);background-size:100% 12px,100% 6px;background-repeat:no-repeat;background-position:0 0,0 100%;border-bottom:1.5px solid #1B2430}
+.d .odo{display:inline-flex;gap:3px;vertical-align:middle}
+.d .odo span{background:#E8F0FA;color:#1F5FA6;font-weight:700;padding:1px 5px;border-radius:4px;font-size:14px}
+.d .count{margin:4px 16px 8px;display:flex;justify-content:space-between}
+.d .card{margin:0 16px 14px;padding:14px}
+.d .ch{display:flex;justify-content:space-between;align-items:center}
+.d .led{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#1E6B3A}
+.d .led:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #E6F4EA}
+.d h3{margin:4px 0 2px;font-size:20px;font-weight:700}
+.d .spec{font-size:13px;color:#566273}
+.d .meter{display:grid;grid-template-columns:132px 1fr;gap:12px;align-items:center;margin:10px 0 6px}
+.d .gauge{display:block;width:132px;height:80px}
+.d .read .p{font-size:22px;font-weight:700;color:#1F5FA6;line-height:1.1}
+.d .read .p small{font-size:12px;color:#566273;font-weight:600}
+.d .read .u{font-size:13px;color:#566273}
+.d .totline{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #D6DEE8;border-bottom:1px solid #D6DEE8;padding:8px 0;margin-top:4px}
+.d .totline .v{font-weight:700;font-size:16px}
+.d .totline .v small{color:#566273;font-weight:600;font-size:13px}
+.d .note{font-size:12px;color:#566273;margin:4px 0 10px}
+.d .terms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.d .terms div{border:1px solid #D6DEE8;border-radius:10px;padding:6px 9px;font-size:13px;font-weight:600}
+.d .terms .lbl{display:block;font-size:9.5px}
+.d .btn{width:100%;padding:13px;border:0;border-radius:999px;background:#1F5FA6;color:#fff;font-weight:700;font-size:16px;box-shadow:inset 0 -3px 0 #174A82}
+.d .off{background:#ECEFF3}
+.d .off h3,.d .off .spec,.d .off .p,.d .off .p small{color:#4F5966}
+.d .off .led{color:#B3261E}
+.d .off .led:before{box-shadow:0 0 0 3px #F6DEDC}
+.d .na{color:#B3261E;font-weight:700;font-size:14px;margin:8px 0 10px}
+.d .off .btn{background:#D3D9E1;color:#5E6875;box-shadow:none}
+.d .conf{margin:12px 16px;padding:18px 16px;text-align:center}
+.d .conf h3{font-size:22px;margin:6px 0 4px}
+.d .bigg{display:block;width:170px;height:104px;margin:0 auto}
+.d .rows{text-align:left;margin:12px 0}
+.d .rows .r{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #D6DEE8;font-size:14px}
+.d .rows .r b{font-weight:700}
+.d .reassure{font-size:14px;color:#566273;margin:0 0 14px}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Istanbul Car Rental &middot; design directions, round 1</h1>
+  <p>Four ways to make the site feel like cars and mechanical engineering while staying calm, light and easy. All use Bosphorus Blue (#1F5FA6). Each shows the car list for your dates (one available car, one not available) and the confirmation page. No direction is recommended; pick the one that feels right, or mix parts.</p>
+</div>
+
+<div class="grid">
+
+<!-- ============================ A. BLUEPRINT ============================ -->
+<section class="dir a">
+  <h2>A. Blueprint</h2>
+  <p class="why">The page is drawing paper: a faint blue grid, thin 1.5px blue outlines, square corners and small monospace labels like the notes on an engineering drawing. The dates are joined by a dimension line, and each car has a line-drawn side view. It feels precise and honest, while white cards and plenty of space keep it calm.</p>
+
+  <div class="cap">Screen 1 &middot; Car list (dates chosen)</div>
+  <div class="phone"><div class="sb"><span>9:41</span><span>5G &#9646;</span></div>
+  <div class="screen">
+    <div class="top"><div class="wm">Istanbul Car Rental<small class="lbl">Sheet 01 &middot; Cars</small></div><span class="lbl">Change dates</span></div>
+    <div class="dates">
+      <div class="row"><span><span class="lbl">Pickup</span><br>Fri 5 Dec</span><span style="text-align:right"><span class="lbl">Return</span><br>Sun 7 Dec</span></div>
+      <svg class="dim" viewBox="0 0 320 22" aria-label="2 days">
+        <line x1="1" y1="2" x2="1" y2="20" stroke="#1F5FA6" stroke-width="1"/><line x1="319" y1="2" x2="319" y2="20" stroke="#1F5FA6" stroke-width="1"/>
+        <line x1="4" y1="11" x2="128" y2="11" stroke="#1F5FA6"/><line x1="192" y1="11" x2="316" y2="11" stroke="#1F5FA6"/>
+        <path d="M2 11 l8 -4 v8 z M318 11 l-8 -4 v8 z" fill="#1F5FA6"/>
+        <text x="160" y="15" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="11" letter-spacing="1.5" fill="#1F5FA6">2 DAYS</text>
+      </svg>
+    </div>
+    <div class="count"><span class="lbl">Istanbul &middot; 5 cars</span><span class="lbl">Sort: price</span></div>
+
+    <div class="card">
+      <div class="head"><div><span class="lbl">Item 01 &middot; Available</span><h3>Toyota Corolla</h3><div class="spec">Automatic &middot; 5 seats</div></div></div>
+      <svg class="car" viewBox="0 0 320 70" aria-hidden="true" fill="none" stroke="#1F5FA6" stroke-width="1.5">
+        <path d="M30 50 H18 V40 Q20 34 40 32 L92 28 Q118 12 150 12 H196 Q222 12 246 30 L290 34 Q302 36 302 44 V50 H284"/>
+        <path d="M108 50 H222"/>
+        <path d="M100 30 L128 16 H170 V30 Z M178 16 H198 Q216 18 232 30 H178 Z" stroke-width="1"/>
+        <circle cx="70" cy="50" r="15"/><circle cx="70" cy="50" r="5" stroke-width="1"/>
+        <circle cx="252" cy="50" r="15"/><circle cx="252" cy="50" r="5" stroke-width="1"/>
+        <line x1="10" y1="66" x2="310" y2="66" stroke-width=".75" stroke-dasharray="4 3"/>
+        <line x1="70" y1="62" x2="70" y2="69" stroke-width=".75"/><line x1="252" y1="62" x2="252" y2="69" stroke-width=".75"/>
+      </svg>
+      <div class="price">1,450 TRY / day <span>&middot; &asymp; $42</span></div>
+      <div class="total">Total for 2 days: 2,900 TRY &middot; &asymp; $85</div>
+      <div class="note">Prices in USD are approximate.</div>
+      <div class="tb">
+        <div><span class="lbl">Deposit</span>5,000 TRY</div>
+        <div><span class="lbl">Fuel</span>Full-to-full</div>
+        <div><span class="lbl">Mileage</span>Unlimited</div>
+        <div><span class="lbl">Included</span>Basic insurance</div>
+      </div>
+      <button class="btn">Reserve</button>
+    </div>
+
+    <div class="card off">
+      <span class="lbl" style="color:#4F5966">Item 02</span><h3>Fiat Egea</h3><div class="spec">Manual &middot; 5 seats</div>
+      <div class="price" style="font-size:16px;margin-top:6px">1,200 TRY / day <span>&middot; &asymp; $35</span></div>
+      <div class="na">Not available for these dates</div>
+      <button class="btn" disabled>Reserve</button>
+    </div>
+  </div></div>
+
+  <div class="cap">Screen 2 &middot; Confirmation</div>
+  <div class="phone"><div class="sb"><span>9:42</span><span>5G &#9646;</span></div>
+  <div class="screen" style="padding-bottom:8px">
+    <div class="top"><div class="wm">Istanbul Car Rental<small class="lbl">Sheet 02 &middot; Confirmation</small></div></div>
+    <div class="conf">
+      <div class="stamp"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="#1E6B3A" stroke-width="2"/><circle cx="17" cy="17" r="11.5" fill="none" stroke="#1E6B3A" stroke-width=".75"/><path d="M11 17.5 l4 4 l8 -9" fill="none" stroke="#1E6B3A" stroke-width="2.5"/></svg>Saved &middot; checked</div>
+      <h3>Your reservation is saved</h3>
+      <p class="reassure">You don't pay anything now. Your car will be ready for you on Fri 5 Dec.</p>
+      <div class="tb">
+        <div style="grid-column:1/3"><span class="lbl">Car</span>Toyota Corolla &middot; Automatic &middot; 5 seats</div>
+        <div><span class="lbl">Pickup</span>Fri 5 Dec</div>
+        <div><span class="lbl">Return</span>Sun 7 Dec</div>
+        <div style="grid-column:1/3"><span class="lbl">Total &middot; 2 days</span><span style="color:#1F5FA6;font-size:17px">2,900 TRY</span> &middot; &asymp; $85</div>
+      </div>
+      <div class="note" style="margin:0">Prices in USD are approximate.</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================ B. SPEC SHEET ============================ -->
+<section class="dir b">
+  <h2>B. Spec sheet</h2>
+  <p class="why">Like a page from a service manual: a dark header band, big bold condensed uppercase car names, and the terms as numbered spec rows between black hairlines. A single thick blue rule marks each car. Strong contrast and a clear reading order make it feel serious and dependable, without decoration.</p>
+
+  <div class="cap">Screen 1 &middot; Car list (dates chosen)</div>
+  <div class="phone"><div class="sb"><span>9:41</span><span>5G &#9646;</span></div>
+  <div class="screen">
+    <div class="top"><div class="wm">Istanbul<br>Car Rental</div><div class="doc">Section 1 &middot; Cars</div></div>
+    <div class="dates">
+      <div class="sec"><span class="num">1.1</span> &nbsp;Your dates</div>
+      <div class="big">Fri 5 Dec <em>&rarr;</em> Sun 7 Dec</div>
+      <div class="sub">2 days &middot; Istanbul &middot; <u>Change</u></div>
+    </div>
+    <div class="count sec"><span class="num">1.2</span> &nbsp;5 cars found</div>
+
+    <div class="card">
+      <div class="sec"><span class="num">Car 01</span> &middot; Available</div>
+      <h3>Toyota Corolla</h3>
+      <div class="spec"><b>Automatic</b> &nbsp;|&nbsp; <b>5 seats</b></div>
+      <table class="pt">
+        <tr><td>Per day</td><td>1,450 TRY &middot; &asymp; $42</td></tr>
+        <tr class="big"><td>Total for 2 days</td><td>2,900 TRY &middot; &asymp; $85</td></tr>
+      </table>
+      <div class="note">Prices in USD are approximate.</div>
+      <table class="terms">
+        <tr><td>01</td><td>Deposit</td><td>5,000 TRY</td></tr>
+        <tr><td>02</td><td>Fuel</td><td>Full-to-full</td></tr>
+        <tr><td>03</td><td>Mileage</td><td>Unlimited</td></tr>
+        <tr><td>04</td><td>Included</td><td>Basic insurance</td></tr>
+      </table>
+      <button class="btn">Reserve</button>
+    </div>
+
+    <div class="card off">
+      <div class="sec">Car 02</div>
+      <h3>Fiat Egea</h3>
+      <div class="spec"><b>Manual</b> &nbsp;|&nbsp; <b>5 seats</b> &nbsp;|&nbsp; 1,200 TRY / day &middot; &asymp; $35</div>
+      <div class="na">Not available for these dates</div>
+      <button class="btn" disabled>Reserve</button>
+    </div>
+  </div></div>
+
+  <div class="cap">Screen 2 &middot; Confirmation</div>
+  <div class="phone"><div class="sb"><span>9:42</span><span>5G &#9646;</span></div>
+  <div class="screen" style="padding-bottom:8px">
+    <div class="top"><div class="wm">Istanbul<br>Car Rental</div><div class="doc">Section 2 &middot; Done</div></div>
+    <div class="conf">
+      <span class="badge">&#10003; Saved</span>
+      <h3>Your reservation is saved</h3>
+      <p class="reassure">You don't pay anything now. We'll have your car ready on Fri 5 Dec.</p>
+      <table class="terms">
+        <tr><td>01</td><td>Car</td><td>Toyota Corolla, Automatic</td></tr>
+        <tr><td>02</td><td>Pickup</td><td>Fri 5 Dec</td></tr>
+        <tr><td>03</td><td>Return</td><td>Sun 7 Dec &middot; 2 days</td></tr>
+        <tr><td>04</td><td>Total</td><td><span style="color:#1F5FA6;font-weight:800">2,900 TRY</span> &middot; &asymp; $85</td></tr>
+      </table>
+      <div class="note" style="margin-top:8px">Prices in USD are approximate.</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================ C. GARAGE SIGNAGE ============================ -->
+<section class="dir c">
+  <h2>C. Garage signage</h2>
+  <p class="why">A clean, friendly workshop: warm light concrete greys, chunky cards with thick dark outlines and rounded corners, and heavy wide-spaced uppercase labels like painted wall signs. Each car sits in a numbered yellow "bay" tag, with one thin hazard stripe under the header. Bold but warm, and big touch targets make it easy on a phone.</p>
+
+  <div class="cap">Screen 1 &middot; Car list (dates chosen)</div>
+  <div class="phone"><div class="sb"><span>9:41</span><span>5G &#9646;</span></div>
+  <div class="screen">
+    <div class="top"><div class="wm">Istanbul Car Rental</div></div>
+    <div class="haz" aria-hidden="true"></div>
+    <div class="dates">
+      <div class="dbox"><span class="stn">Pickup</span><b>Fri 5 Dec</b></div>
+      <span class="days stn">2 days</span>
+      <div class="dbox"><span class="stn">Return</span><b>Sun 7 Dec</b></div>
+    </div>
+    <div class="count stn">Istanbul &middot; 5 cars in the garage</div>
+
+    <div class="card">
+      <div class="ch"><span class="tag stn">Bay 01</span><span class="avail stn">&#9679; Available</span></div>
+      <div class="body">
+        <h3>Toyota Corolla</h3>
+        <div class="chips"><span class="chip">Automatic</span><span class="chip">5 seats</span></div>
+        <div class="price">1,450 TRY <span>/ day &middot; &asymp; $42</span></div>
+        <div class="total">Total for 2 days: 2,900 TRY &middot; &asymp; $85</div>
+        <div class="note">Prices in USD are approximate.</div>
+        <div class="terms">
+          <div><span class="stn">Deposit</span>5,000 TRY</div>
+          <div><span class="stn">Fuel</span>Full-to-full</div>
+          <div><span class="stn">Mileage</span>Unlimited</div>
+          <div><span class="stn">Included</span>Basic insurance</div>
+        </div>
+        <button class="btn">Reserve</button>
+      </div>
+    </div>
+
+    <div class="card off">
+      <div class="ch"><span class="tag stn">Bay 02</span></div>
+      <div class="body">
+        <h3>Fiat Egea</h3>
+        <div class="chips"><span class="chip">Manual</span><span class="chip">5 seats</span></div>
+        <div class="price" style="font-size:18px">1,200 TRY <span>/ day &middot; &asymp; $35</span></div>
+        <div class="na">Not available for these dates</div>
+        <button class="btn" disabled>Reserve</button>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="cap">Screen 2 &middot; Confirmation</div>
+  <div class="phone"><div class="sb"><span>9:42</span><span>5G &#9646;</span></div>
+  <div class="screen" style="padding-bottom:8px">
+    <div class="top"><div class="wm">Istanbul Car Rental</div></div>
+    <div class="haz" aria-hidden="true"></div>
+    <div class="conf">
+      <div class="ok"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#fff"/><path d="M11 18.5 l5 5 l9 -10" fill="none" stroke="#1F5FA6" stroke-width="3.5" stroke-linecap="round"/></svg><h3>Your reservation is saved</h3></div>
+      <div class="ticket">
+        <div class="r"><span class="stn">Car</span><span>Toyota Corolla</span></div>
+        <div class="r"><span class="stn">Pickup</span><span>Fri 5 Dec</span></div>
+        <div class="r"><span class="stn">Return</span><span>Sun 7 Dec &middot; 2 days</span></div>
+        <div class="r"><span class="stn">Total</span><span><span style="color:#1F5FA6">2,900 TRY</span> &middot; &asymp; $85</span></div>
+        <p class="reassure">Nothing to pay now. Your car will be ready and waiting on Fri 5 Dec.</p>
+        <div class="note" style="margin:0">Prices in USD are approximate.</div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============================ D. DASHBOARD INSTRUMENT ============================ -->
+<section class="dir d">
+  <h2>D. Dashboard instrument</h2>
+  <p class="why">Borrowed from a car's instrument cluster: rounded panels with a soft double bezel, a small gauge for the daily price, tick-mark rulers, odometer-style digit windows and monospace numbers for every price. Status reads like a dashboard light (green Available, red Not available). Friendly, rounded and lively, but still light and uncluttered.</p>
+
+  <div class="cap">Screen 1 &middot; Car list (dates chosen)</div>
+  <div class="phone"><div class="sb"><span>9:41</span><span>5G &#9646;</span></div>
+  <div class="screen">
+    <div class="top"><div class="wm">Istanbul Car Rental</div><span class="lbl">Change</span></div>
+    <div class="dates pnl">
+      <div class="row"><span><span class="lbl">Pickup</span><br><b>Fri 5 Dec</b></span><span class="odo mono" aria-label="2 days"><span>0</span><span>2</span></span><span style="text-align:right"><span class="lbl">Return</span><br><b>Sun 7 Dec</b></span></div>
+      <div class="ruler" aria-hidden="true"></div>
+      <div class="lbl" style="text-align:center">Trip length &middot; 2 days</div>
+    </div>
+    <div class="count"><span class="lbl">Istanbul &middot; 5 cars</span><span class="lbl">Lowest price first</span></div>
+
+    <div class="card pnl">
+      <div class="ch"><span class="lbl">Car 1 of 5</span><span class="led">Available</span></div>
+      <h3>Toyota Corolla</h3>
+      <div class="spec">Automatic &middot; 5 seats</div>
+      <div class="meter">
+        <svg class="gauge" viewBox="0 0 132 80" aria-hidden="true">
+          <path d="M14 70 A52 52 0 0 1 118 70" fill="none" stroke="#E8F0FA" stroke-width="9" stroke-linecap="round"/>
+          <path d="M14 70 A52 52 0 0 1 82 20.5" fill="none" stroke="#1F5FA6" stroke-width="9" stroke-linecap="round"/>
+          <g stroke="#9AA8BA" stroke-width="1.5">
+            <line x1="66" y1="8" x2="66" y2="13"/><line x1="29" y1="33" x2="33" y2="36"/><line x1="103" y1="33" x2="99" y2="36"/>
+            <line x1="5" y1="70" x2="10" y2="70"/><line x1="127" y1="70" x2="122" y2="70"/>
+            <line x1="13" y1="45" x2="18" y2="47"/><line x1="119" y1="45" x2="114" y2="47"/>
+            <line x1="44" y1="15" x2="46" y2="20"/><line x1="88" y1="15" x2="86" y2="20"/>
+          </g>
+          <line x1="66" y1="70" x2="86" y2="32" stroke="#1B2430" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="66" cy="70" r="5" fill="#1B2430"/>
+        </svg>
+        <div class="read">
+          <div class="lbl">Per day</div>
+          <div class="p mono">1,450 <small>TRY</small></div>
+          <div class="u mono">&asymp; $42 / day</div>
+        </div>
+      </div>
+      <div class="totline"><span class="lbl">Total for 2 days</span><span class="v mono">2,900 TRY <small>&middot; &asymp; $85</small></span></div>
+      <div class="note">Prices in USD are approximate.</div>
+      <div class="terms">
+        <div><span class="lbl">Deposit</span><span class="mono">5,000</span> TRY</div>
+        <div><span class="lbl">Fuel</span>Full-to-full</div>
+        <div><span class="lbl">Mileage</span>Unlimited</div>
+        <div><span class="lbl">Included</span>Basic insurance</div>
+      </div>
+      <button class="btn">Reserve</button>
+    </div>
+
+    <div class="card pnl off">
+      <div class="ch"><span class="lbl">Car 2 of 5</span><span class="led">Off</span></div>
+      <h3>Fiat Egea</h3>
+      <div class="spec">Manual &middot; 5 seats &middot; <span class="mono">1,200</span> TRY / day &middot; &asymp; $35</div>
+      <div class="na">Not available for these dates</div>
+      <button class="btn" disabled>Reserve</button>
+    </div>
+  </div></div>
+
+  <div class="cap">Screen 2 &middot; Confirmation</div>
+  <div class="phone"><div class="sb"><span>9:42</span><span>5G &#9646;</span></div>
+  <div class="screen" style="padding-bottom:8px">
+    <div class="top"><div class="wm">Istanbul Car Rental</div></div>
+    <div class="conf pnl">
+      <svg class="bigg" viewBox="0 0 170 104" aria-hidden="true">
+        <path d="M17 92 A68 68 0 0 1 153 92" fill="none" stroke="#1E6B3A" stroke-width="10" stroke-linecap="round"/>
+        <g stroke="#9AA8BA" stroke-width="1.5"><line x1="85" y1="6" x2="85" y2="12"/><line x1="36" y1="27" x2="40" y2="31"/><line x1="134" y1="27" x2="130" y2="31"/><line x1="5" y1="92" x2="10" y2="92"/><line x1="165" y1="92" x2="160" y2="92"/></g>
+        <circle cx="85" cy="74" r="20" fill="#E6F4EA"/>
+        <path d="M75 74.5 l7 7 l13 -14" fill="none" stroke="#1E6B3A" stroke-width="3.5" stroke-linecap="round"/>
+      </svg>
+      <span class="led">Saved</span>
+      <h3>Your reservation is saved</h3>
+      <p class="reassure">You don't pay anything now. Your car will be ready on Fri 5 Dec.</p>
+      <div class="rows">
+        <div class="r"><span class="lbl">Car</span><b>Toyota Corolla &middot; Automatic</b></div>
+        <div class="r"><span class="lbl">Dates</span><b>Fri 5 Dec &rarr; Sun 7 Dec</b></div>
+        <div class="r"><span class="lbl">Total</span><b class="mono" style="color:#1F5FA6">2,900 TRY <span style="color:#566273;font-weight:600">&asymp; $85</span></b></div>
+      </div>
+      <div class="note" style="margin:0">Prices in USD are approximate.</div>
+    </div>
+  </div></div>
+</section>
+
+</div>
+</body>
+</html>

@@ -1,8 +1,35 @@
 {% extends "rentals/base.html" %}
+{% load rentals_extras %}
 
 {% block title %}Reservation saved · Istanbul Car Rental{% endblock %}
 
 {% block content %}
-  {# Story 8 fills in the stamp, details and reassurance. #}
-  <h1>Your reservation is saved</h1>
+<div class="narrow-page">
+  <div class="confirmation">
+    <div class="stamp-row">
+      {# The pixel checkmark stamps in once; it's decoration, the heading says it. #}
+      <div class="stamp-box" aria-hidden="true"><div class="stamp"><div class="stamp-pixels"></div></div></div>
+      <h1>Your reservation is saved</h1>
+    </div>
+    <p class="lead">Here are the details of your booking request.</p>
+
+    {# Grey placeholder until real photos arrive; decorative, so screen readers skip it. #}
+    <div class="photo-slot photo-slot-small" aria-hidden="true"></div>
+
+    {# Everything below comes from the saved booking, so it's exactly what was stored. #}
+    <dl class="summary-rows">
+      <div><dt class="label">Car</dt><dd>{{ reservation.car.name }} · {{ reservation.car.transmission }}</dd></div>
+      <div><dt class="label">Pickup</dt><dd>{{ reservation.pickup_date|date:"D j M" }} · Istanbul</dd></div>
+      <div><dt class="label">Return</dt><dd>{{ reservation.return_date|date:"D j M" }} · Istanbul</dd></div>
+      <div><dt class="label">Name</dt><dd>{{ reservation.name }}</dd></div>
+      <div><dt class="label">Email</dt><dd>{{ reservation.email }}</dd></div>
+      <div><dt class="label">Total · {{ days }} day{{ days|pluralize }}</dt><dd class="total">{{ reservation.total_try|thousands }} TRY · ≈ ${{ reservation.total_usd|thousands }}</dd></div>
+    </dl>
+    <p class="usd-note">Prices in USD are approximate.</p>
+
+    <div class="page-message page-message-success">
+      <p>No payment needed now. We've saved your booking request.</p>
+    </div>
+  </div>
+</div>
 {% endblock %}

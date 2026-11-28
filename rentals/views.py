@@ -135,10 +135,17 @@ def reserve(request, car_id):
 
 
 def confirmation(request):
-    """The visitor's own saved booking (story 8 completes this page)."""
+    """The visitor's own saved booking, from the session only (R9, R11)."""
     reservation_id = request.session.get("reservation_id")
     reservation = Reservation.objects.filter(pk=reservation_id).select_related("car").first()
     if reservation is None:
         # Nothing booked in this browser: nothing to show.
         return redirect("search")
-    return render(request, "rentals/confirmation.html", {"reservation": reservation})
+    return render(
+        request,
+        "rentals/confirmation.html",
+        {
+            "reservation": reservation,
+            "days": rental_days(reservation.pickup_date, reservation.return_date),
+        },
+    )

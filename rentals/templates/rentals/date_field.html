@@ -1,0 +1,16 @@
+{# One date field with its label and, if any, its friendly error under it. #}
+<div class="field">
+  <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <input
+    class="input{% if field.errors %} input-error{% endif %}"
+    type="date"
+    name="{{ field.html_name }}"
+    id="{{ field.id_for_label }}"
+    value="{{ field.value|default_if_none:'' }}"
+    {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}
+    {% if autofocus %}autofocus{% endif %}
+  >
+  {% for error in field.errors %}
+    <p class="field-error" id="{{ field.id_for_label }}-error">{{ error }}</p>
+  {% endfor %}
+</div>

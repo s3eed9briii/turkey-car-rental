@@ -1,0 +1,50 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}Find a car · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<div class="search-page">
+  <h1>Find a car for your trip</h1>
+
+  {# novalidate: we show our own friendly messages instead of the browser's. #}
+  <form method="get" action="{% url 'search' %}" novalidate class="search-form">
+    <div class="field">
+      <label class="label" for="{{ form.city.id_for_label }}">City</label>
+      <div class="select-wrap">
+        <select
+          class="select{% if form.city.errors %} input-error{% endif %}"
+          name="{{ form.city.html_name }}"
+          id="{{ form.city.id_for_label }}"
+          aria-describedby="{% if form.city.errors %}id_city-error{% else %}city-hint{% endif %}"
+        >
+          {% for value, label in form.city.field.choices %}
+            <option value="{{ value }}" selected>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% for error in form.city.errors %}
+        <p class="field-error" id="id_city-error">{{ error }}</p>
+      {% empty %}
+        <p class="hint" id="city-hint">Istanbul is our only city for now.</p>
+      {% endfor %}
+    </div>
+
+    {# Focus goes to the first field with an error: pickup first, else return. #}
+    <div class="field-row">
+      {% include "rentals/date_field.html" with field=form.pickup_date autofocus=form.pickup_date.errors %}
+      {% if form.pickup_date.errors %}
+        {% include "rentals/date_field.html" with field=form.return_date %}
+      {% else %}
+        {% include "rentals/date_field.html" with field=form.return_date autofocus=form.return_date.errors %}
+      {% endif %}
+    </div>
+
+    <button type="submit" class="button">Search cars</button>
+  </form>
+
+  <div class="how">
+    <p class="label">How it works</p>
+    <p>Pick your dates, choose a car, and reserve. No payment is needed to reserve.</p>
+  </div>
+</div>
+{% endblock %}

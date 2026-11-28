@@ -1,0 +1,59 @@
+from django import forms
+from django.utils import timezone
+
+
+class DateInput(forms.DateInput):
+    """A native date picker (the phone's own calendar opens)."""
+
+    input_type = "date"
+
+
+class SearchForm(forms.Form):
+    """City and dates for a search (R1, R2). Used by Search and the car list."""
+
+    city = forms.ChoiceField(
+        choices=[("istanbul", "Istanbul")],  # the only city in v1 (R1)
+        initial="istanbul",
+        required=False,  # the car list URL carries only the dates
+        error_messages={"invalid_choice": "Istanbul is our only city for now."},
+    )
+    # "invalid" covers a date that isn't a real date, e.g. 2026-13-40.
+    pickup_date = forms.DateField(
+        label="Pickup date",
+        widget=DateInput(),
+        error_messages={
+            "required": "Please pick a pickup date",
+            "invalid": "Please pick a pickup date",
+        },
+    )
+    return_date = forms.DateField(
+        label="Return date",
+        widget=DateInput(),
+        error_messages={
+            "required": "Please pick a return date",
+            "invalid": "Please pick a return date",
+        },
+    )
+
+    # The query keys this form reads; any other key (e.g. utm_source) is ignored.
+    KEYS = ("city", "pickup_date", "return_date")
+
+    def clean_city(self):
+        # Istanbul is the only city, so a missing city means Istanbul.
+        return self.cleaned_data["city"] or "istanbul"
+
+    def clean_pickup_date(self):
+        pickup_date = self.cleaned_data["pickup_date"]
+        # localdate() is today in Istanbul, because TIME_ZONE is Europe/Istanbul.
+        if pickup_date < timezone.localdate():
+            raise forms.ValidationError("Please pick a pickup date from today onwards")
+        return pickup_date
+
+    def clean(self):
+        cleaned = super().clean()
+        pickup_date = cleaned.get("pickup_date")
+        return_date = cleaned.get("return_date")
+        # Only compare when both dates are valid on their own.
+        if pickup_date and return_date and return_date <= pickup_date:
+            self.add_error("return_date", "Please pick a return date after the pickup date")
+        return cleaned

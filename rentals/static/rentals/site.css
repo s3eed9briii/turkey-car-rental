@@ -215,6 +215,60 @@ h1 {
   font-size: 13.5px;            /* typography.meta */
 }
 
+/* ---- Form fields (components.date-field, city-select, field-error) ---- */
+.search-form { display: grid; gap: var(--field-gap); margin-bottom: var(--space-7); }
+.field { display: grid; gap: var(--space-3); align-content: start; }
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* pickup and return side by side */
+  gap: var(--space-5);
+}
+.input,
+.select {
+  width: 100%;
+  min-height: 44px;                /* comfortable touch target */
+  padding: var(--space-5);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--rounded-md);
+  font: inherit;
+  font-size: 16px;                 /* 16px so phones don't zoom on focus */
+}
+.input-error { border-color: var(--danger); }
+/* City select with a small CSS-drawn chevron, 18px from the right edge. */
+.select-wrap { position: relative; }
+.select { appearance: none; padding-right: 40px; }
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid var(--text);
+  border-bottom: 1.5px solid var(--text);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+.hint,
+.field-error {
+  margin: 0;
+  font-size: 13px;                 /* typography.small */
+}
+.hint { color: var(--text-muted); }
+.field-error { color: var(--danger); }
+.how {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+.how p { margin: 0; }
+.how .label { margin-bottom: var(--space-2); }
+.how p:not(.label) {
+  font-size: 14px;                 /* as in the mockup */
+  color: var(--text-muted);
+}
+
 /* ---- Laptop (768px and wider) ---- */
 @media (min-width: 768px) {
   .site-header { padding: 16px var(--gutter-laptop); }
@@ -223,6 +277,8 @@ h1 {
     margin: 0 auto;
     padding: var(--space-8) var(--gutter-laptop) var(--space-9);
   }
+  /* Search stays a single centred column, about 480px wide, on laptop (EXPERIENCE.md). */
+  .search-page { max-width: 480px; margin-inline: auto; }
   .car-list {
     grid-template-columns: repeat(auto-fit, minmax(var(--card-min-laptop), 1fr));
     align-items: start;

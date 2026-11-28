@@ -1,0 +1,20 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Istanbul Car Rental{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'rentals/site.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="/">
+      <span class="car-mark" aria-hidden="true"><i></i></span>
+      Istanbul Car Rental
+    </a>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

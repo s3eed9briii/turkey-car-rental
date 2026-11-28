@@ -1,0 +1,230 @@
+/* Istanbul Car Rental: Taxi Signal base design.
+   Every value below comes from DESIGN.md (the spine wins over the mockup).
+   Light mode only. No web fonts, no animation. */
+
+/* ---- Tokens (DESIGN.md frontmatter) ---- */
+:root {
+  /* colors */
+  --primary: #F4C400;          /* taxi yellow: Search / Reserve buttons and small tags only */
+  --on-primary: #1D1F22;       /* graphite: text and 1px outline on yellow, car mark, focus ring */
+  --background: #F8F7F3;       /* off-white page canvas */
+  --surface: #FFFFFF;          /* cards, inputs, panels */
+  --text: #1F2226;
+  --text-muted: #565B61;
+  --line: #D8D8D2;             /* thin decorative rules only */
+  --success: #2B6A3F;
+  --success-tint: #E5EFE6;
+  --danger: #B3261E;
+  --surface-unavailable: #EEEEEA;
+  --disabled: #E0E0DB;
+  --disabled-text: #6A6E72;
+  --photo-backdrop-top: #FBFBF9;
+  --photo-backdrop-mid: #F2F2EF;
+  --photo-backdrop-floor: #E9E9E5;
+  --photo-backdrop-bottom: #E4E4DF;
+
+  /* typography stacks */
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* rounded */
+  --rounded-sm: 2px;
+  --rounded-md: 3px;
+
+  /* spacing scale: spacing.1 ... spacing.9 */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 28px;
+  --space-9: 40px;
+  /* named spacing */
+  --gutter-phone: 16px;
+  --gutter-laptop: 40px;
+  --card-padding: 16px;
+  --card-gap: 14px;
+  --field-gap: 16px;
+  --content-max-laptop: 1080px;
+  --card-min-laptop: 280px;
+  --rule-width: 1px;
+}
+
+/* ---- Page ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;              /* typography.body */
+  line-height: 1.45;
+}
+main {
+  padding: var(--space-7) var(--gutter-phone) var(--space-8);
+}
+
+/* One heading per page (typography.heading). */
+h1 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 4px 0 18px;
+}
+
+/* ---- Header + wordmark (components.header, components.wordmark) ---- */
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--gutter-phone);
+  border-bottom: 1px solid var(--line);
+  background: var(--background);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* ---- Static pixel car mark (components.pixel-car-mark) ----
+   2px pixels on a 9 x 5 grid = 18 x 10px, drawn with box-shadow. Never animated. */
+.car-mark {
+  position: relative;
+  width: 18px;
+  height: 10px;
+  flex: none;
+}
+.car-mark i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 2px;
+  height: 2px;
+  box-shadow:
+    /* roof */
+    8px 2px 0 var(--on-primary), 10px 2px 0 var(--on-primary), 12px 2px 0 var(--on-primary),
+    /* cabin with two taxi-yellow windows */
+    6px 4px 0 var(--on-primary), 8px 4px 0 var(--primary), 10px 4px 0 var(--on-primary),
+    12px 4px 0 var(--primary), 14px 4px 0 var(--on-primary),
+    /* body */
+    2px 6px 0 var(--on-primary), 4px 6px 0 var(--on-primary), 6px 6px 0 var(--on-primary),
+    8px 6px 0 var(--on-primary), 10px 6px 0 var(--on-primary), 12px 6px 0 var(--on-primary),
+    14px 6px 0 var(--on-primary), 16px 6px 0 var(--on-primary), 18px 6px 0 var(--on-primary),
+    2px 8px 0 var(--on-primary), 4px 8px 0 var(--on-primary), 6px 8px 0 var(--on-primary),
+    8px 8px 0 var(--on-primary), 10px 8px 0 var(--on-primary), 12px 8px 0 var(--on-primary),
+    14px 8px 0 var(--on-primary), 16px 8px 0 var(--on-primary), 18px 8px 0 var(--on-primary),
+    /* wheels */
+    4px 10px 0 var(--on-primary), 6px 10px 0 var(--on-primary),
+    14px 10px 0 var(--on-primary), 16px 10px 0 var(--on-primary);
+}
+
+/* ---- Focus ring (components.focus-ring), on every focusable element ---- */
+:focus-visible {
+  outline: 2px solid var(--on-primary);
+  outline-offset: 2px;
+}
+
+/* ---- Small uppercase monospace label (typography.label) ---- */
+.label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---- Buttons (components.button-primary, components.button-disabled) ---- */
+.button {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--on-primary);  /* yellow on white is only 1.65:1, so it always gets an outline */
+  border-radius: var(--rounded-md);
+  cursor: pointer;
+}
+.button[disabled] {
+  background: var(--disabled);
+  color: var(--disabled-text);
+  border-color: var(--disabled);
+  cursor: not-allowed;
+}
+
+/* ---- Tag (components.tag) ---- */
+.tag {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--primary);
+  color: var(--on-primary);
+  border: 1px solid var(--on-primary);
+  border-radius: var(--rounded-sm);
+}
+
+/* ---- Car card shell (components.car-card). Prices, terms and photo come in stories 5-6. ---- */
+.car-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--card-gap);
+}
+.car-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--rounded-md);
+  padding: var(--card-padding);
+}
+.car-card h2 {
+  font-size: 19px;              /* typography.card-title */
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 0;
+}
+.car-card .spec {
+  margin: 3px 0 0;              /* as in the mockup */
+  font-size: 13.5px;            /* typography.meta */
+  color: var(--text-muted);
+}
+/* Plain lines for now; story 6 styles the terms list and adds the price block. */
+.car-card .terms {
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  font-size: 13.5px;            /* typography.meta */
+}
+
+/* ---- Laptop (768px and wider) ---- */
+@media (min-width: 768px) {
+  .site-header { padding: 16px var(--gutter-laptop); }
+  main {
+    max-width: var(--content-max-laptop);
+    margin: 0 auto;
+    padding: var(--space-8) var(--gutter-laptop) var(--space-9);
+  }
+  .car-list {
+    grid-template-columns: repeat(auto-fit, minmax(var(--card-min-laptop), 1fr));
+    align-items: start;
+  }
+}

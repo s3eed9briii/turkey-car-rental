@@ -1,12 +1,25 @@
 from urllib.parse import urlencode
 
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .booking import overlapping
-from .forms import SearchForm
-from .models import Car
+from .booking import BookingUnavailable, create_reservation, overlapping
+from .forms import ReservationForm, SearchForm
+from .models import Car, Reservation
 from .pricing import rental_days, trip_total_try, try_to_usd
+
+
+def dates_query(pickup_date, return_date):
+    """The two dates as a URL query, e.g. "pickup_date=2026-12-04&return_date=2026-12-06"."""
+    return urlencode({"pickup_date": pickup_date.isoformat(), "return_date": return_date.isoformat()})
+
+
+def add_prices(car, pickup_date, return_date):
+    """Attach the prices from the one pricing module (story 2) to a car."""
+    car.daily_usd = try_to_usd(car.daily_rate_try)
+    car.total_try = trip_total_try(car, pickup_date, return_date)
+    car.total_usd = try_to_usd(car.total_try)
+    return car
 
 
 def search(request):
@@ -25,11 +38,8 @@ def search(request):
 
     form = SearchForm(request.GET)
     if form.is_valid():
-        dates = {
-            "pickup_date": form.cleaned_data["pickup_date"].isoformat(),
-            "return_date": form.cleaned_data["return_date"].isoformat(),
-        }
-        return redirect(f"{reverse('car_list')}?{urlencode(dates)}")
+        query = dates_query(form.cleaned_data["pickup_date"], form.cleaned_data["return_date"])
+        return redirect(f"{reverse('car_list')}?{query}")
     # Show the page again with the friendly errors and the dates kept.
     return render(request, "rentals/search.html", {"form": form})
 
@@ -44,24 +54,18 @@ def car_list(request):
 
     pickup_date = form.cleaned_data["pickup_date"]
     return_date = form.cleaned_data["return_date"]
+    query = dates_query(pickup_date, return_date)
 
     # Each car with a flag. The same overlap rule the booking uses (story 2),
     # so the list and the booking can never disagree.
     cars = []
     for car in Car.objects.all():
         car.available = not overlapping(car, pickup_date, return_date).exists()
-        # Prices from the one pricing module (story 2), so the card shows
-        # exactly what a booking would store.
-        car.daily_usd = try_to_usd(car.daily_rate_try)
-        car.total_try = trip_total_try(car, pickup_date, return_date)
-        car.total_usd = try_to_usd(car.total_try)
+        add_prices(car, pickup_date, return_date)
+        car.reserve_url = f"{reverse('reserve', args=[car.id])}?{query}"
         cars.append(car)
 
-    change_dates_url = reverse("search") + "?" + urlencode({
-        "change": "1",
-        "pickup_date": pickup_date.isoformat(),
-        "return_date": return_date.isoformat(),
-    })
+    change_dates_url = f"{reverse('search')}?change=1&{query}"
     return render(
         request,
         "rentals/car_list.html",
@@ -73,3 +77,68 @@ def car_list(request):
             "change_dates_url": change_dates_url,
         },
     )
+
+
+def reserve(request, car_id):
+    """The booking form for one car and the chosen dates (R8, R10)."""
+    car = get_object_or_404(Car, pk=car_id)
+    dates = SearchForm(request.GET)
+    if not dates.is_valid():
+        # The dates are part of the address; without valid ones start again at Search,
+        # which shows why (e.g. the pickup day passed at midnight while the form was open).
+        query = request.GET.urlencode()
+        return redirect(f"{reverse('search')}?{query}" if query else reverse("search"))
+    pickup_date = dates.cleaned_data["pickup_date"]
+    return_date = dates.cleaned_data["return_date"]
+    add_prices(car, pickup_date, return_date)
+
+    unavailable = False
+    if request.method == "POST":
+        form = ReservationForm(request.POST)
+        if form.is_valid():
+            try:
+                reservation = create_reservation(
+                    car, pickup_date, return_date,
+                    form.cleaned_data["name"], form.cleaned_data["email"],
+                )
+            except BookingUnavailable:
+                # Someone else booked it first: stay here, keep the details, save nothing.
+                unavailable = True
+            else:
+                # Remember the booking in this visitor's session only, then
+                # redirect so a reload never books twice.
+                request.session["reservation_id"] = reservation.id
+                return redirect("confirmation")
+        else:
+            # A field error: also say if the car is taken, so Anna isn't sent to fix a form that can't succeed.
+            unavailable = overlapping(car, pickup_date, return_date).exists()
+    else:
+        form = ReservationForm()
+        # Opened for a car that's already taken (e.g. an old link): show the same message.
+        unavailable = overlapping(car, pickup_date, return_date).exists()
+
+    query = dates_query(pickup_date, return_date)
+    return render(
+        request,
+        "rentals/reserve.html",
+        {
+            "car": car,
+            "form": form,
+            "pickup_date": pickup_date,
+            "return_date": return_date,
+            "days": rental_days(pickup_date, return_date),
+            "unavailable": unavailable,
+            "form_action": f"{reverse('reserve', args=[car.id])}?{query}",
+            "car_list_url": f"{reverse('car_list')}?{query}",
+        },
+    )
+
+
+def confirmation(request):
+    """The visitor's own saved booking (story 8 completes this page)."""
+    reservation_id = request.session.get("reservation_id")
+    reservation = Reservation.objects.filter(pk=reservation_id).select_related("car").first()
+    if reservation is None:
+        # Nothing booked in this browser: nothing to show.
+        return redirect("search")
+    return render(request, "rentals/confirmation.html", {"reservation": reservation})

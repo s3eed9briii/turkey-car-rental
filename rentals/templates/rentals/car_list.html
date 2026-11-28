@@ -18,8 +18,7 @@
       {% if car.available %}
         <li class="car-card">
           {% include "rentals/car_card_body.html" %}
-          {# The booking form arrives in story 7; until then Reserve has no action. #}
-          <button type="button" class="button">Reserve</button>
+          <a class="button" href="{{ car.reserve_url }}">Reserve</a>
         </li>
       {% else %}
         <li class="car-card car-card-unavailable" aria-label="{{ car.name }}, not available for these dates">

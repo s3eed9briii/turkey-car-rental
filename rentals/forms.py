@@ -57,3 +57,27 @@ class SearchForm(forms.Form):
         if pickup_date and return_date and return_date <= pickup_date:
             self.add_error("return_date", "Please pick a return date after the pickup date")
         return cleaned
+
+
+class ReservationForm(forms.Form):
+    """Name and email on the booking form (R8)."""
+
+    name = forms.CharField(
+        label="Name",
+        max_length=100,
+        error_messages={"required": "Please enter your name"},
+    )
+    email = forms.EmailField(
+        label="Email",
+        error_messages={
+            "required": "Please enter a valid email",
+            "invalid": "Please enter a valid email",
+        },
+    )
+
+    def clean_name(self):
+        # A name of only spaces counts as empty.
+        name = self.cleaned_data["name"].strip()
+        if not name:
+            raise forms.ValidationError("Please enter your name")
+        return name

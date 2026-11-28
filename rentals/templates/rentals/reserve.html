@@ -1,0 +1,44 @@
+{% extends "rentals/base.html" %}
+{% load rentals_extras %}
+
+{% block title %}Reserve {{ car.name }} · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<div class="narrow-page">
+  {% if unavailable %}
+    {# Focus lands here so screen readers and keyboard users meet the message first. #}
+    <div class="page-message page-message-error" role="alert" tabindex="-1" autofocus>
+      <p>These dates aren't available</p>
+      <a href="{{ car_list_url }}">See other cars for these dates</a>
+    </div>
+  {% endif %}
+
+  <h1>Reserve {{ car.name }}</h1>
+
+  <dl class="summary-rows">
+    <div><dt class="label">Car</dt><dd>{{ car.name }}</dd></div>
+    <div><dt class="label">Pickup</dt><dd>{{ pickup_date|date:"D j M" }} · Istanbul</dd></div>
+    <div><dt class="label">Return</dt><dd>{{ return_date|date:"D j M" }} · Istanbul</dd></div>
+    <div><dt class="label">Total · {{ days }} day{{ days|pluralize }}</dt><dd class="total">{{ car.total_try|thousands }} TRY · ≈ ${{ car.total_usd|thousands }}</dd></div>
+  </dl>
+  <p class="usd-note">Prices in USD are approximate.</p>
+
+  {# novalidate: we show our own friendly messages instead of the browser's. #}
+  <form method="post" action="{{ form_action }}" novalidate class="booking-form">
+    {% csrf_token %}
+    {% if unavailable %}
+      {% include "rentals/text_field.html" with field=form.name type="text" autocomplete="name" %}
+      {% include "rentals/text_field.html" with field=form.email type="email" autocomplete="email" %}
+    {% else %}
+      {% include "rentals/text_field.html" with field=form.name type="text" autocomplete="name" autofocus=form.name.errors %}
+      {% if form.name.errors %}
+        {% include "rentals/text_field.html" with field=form.email type="email" autocomplete="email" %}
+      {% else %}
+        {% include "rentals/text_field.html" with field=form.email type="email" autocomplete="email" autofocus=form.email.errors %}
+      {% endif %}
+    {% endif %}
+    {# A taken car can't be booked: keep the details visible but don't invite a submit that must fail. #}
+    <button type="submit" class="button"{% if unavailable %} disabled{% endif %}>Reserve</button>
+  </form>
+</div>
+{% endblock %}

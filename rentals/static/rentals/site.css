@@ -430,3 +430,40 @@ h1 {
     align-items: start;
   }
 }
+
+/* ---- Booking form and confirmation: one centred column ---- */
+.narrow-page { max-width: 480px; margin-inline: auto; }
+.booking-form { display: grid; gap: var(--field-gap); }
+
+/* Label-and-value rows between thin rules (components.confirmation-details rows). */
+.summary-rows { margin: 0; border-top: 1px solid var(--line); }
+.summary-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-5);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.summary-rows dt { margin: 0; }
+.summary-rows dd { margin: 0; font-weight: 600; text-align: right; }
+.summary-rows .total {
+  font-family: var(--mono);
+  font-size: 16px;              /* typography.amount-total */
+  font-weight: 700;
+}
+
+/* ---- Page message (components.page-message-error; story 8 adds -success) ---- */
+.page-message {
+  margin: 0 0 var(--space-7);
+  padding: var(--space-5);
+  border-radius: var(--rounded-sm);
+  font-size: 14.5px;            /* typography.message */
+  color: var(--text);
+}
+.page-message p { margin: 0; }
+.page-message-error {
+  background: var(--surface);
+  border-left: 3px solid var(--danger);
+}
+.page-message-error a { color: var(--text); display: inline-block; margin-top: var(--space-2); }

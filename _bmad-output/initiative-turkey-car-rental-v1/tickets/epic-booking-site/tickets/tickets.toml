@@ -12,17 +12,6 @@ hitl = true # Saeed installs Python and runs django-admin startproject
 risk = "low"
 
 [[entry]]
-id = 2
-type = "story"
-title = "The booking rule refuses overlapping reservations"
-description = "Adds the Reservation model, the pricing function (days × TRY rate, USD at the rate setting in whole dollars), and the one place that saves a reservation: overlap check and save in one transaction with SQLite IMMEDIATE, storing the TRY and USD totals. Stories 6 and 7 use this pricing function and save path."
-verify = "Tests show an overlapping booking refused and nothing saved, a back-to-back booking allowed, and of two simultaneous overlapping submissions exactly one saved."
-covers = ["R10", "R9"]
-after = [1]
-hitl = false
-risk = "high"
-
-[[entry]]
 id = 3
 type = "story"
 title = "Every page uses the Taxi Signal base design"
@@ -33,6 +22,17 @@ after = [1]
 hitl = false
 risk = "low"
 references = ["ux-turkey-car-rental/DESIGN.md", "ux-turkey-car-rental/mockups/key-screens-taxi-signal.html"]
+
+[[entry]]
+id = 2
+type = "story"
+title = "The booking rule refuses overlapping reservations"
+description = "Adds the Reservation model, the pricing function (days × TRY rate, USD at the rate setting in whole dollars), and the one place that saves a reservation: overlap check and save in one transaction with SQLite IMMEDIATE, storing the TRY and USD totals. Stories 6 and 7 use this pricing function and save path."
+verify = "Tests show an overlapping booking refused and nothing saved, a back-to-back booking allowed, and of two simultaneous overlapping submissions exactly one saved."
+covers = ["R10", "R9"]
+after = [1]
+hitl = false
+risk = "high"
 
 [[entry]]
 id = 4

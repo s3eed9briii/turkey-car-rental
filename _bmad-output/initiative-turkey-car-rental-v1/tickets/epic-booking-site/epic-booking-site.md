@@ -66,4 +66,5 @@ All of the initiative's Constraints bind this epic: Django 6.1, SQLite, the rate
 - Decision (2026-11-28): no architecture document; the prd's Technical approach settles it.
 - Decision (2026-11-28): no closing end-to-end suite; every story carries its own tests.
 - Decision (2026-11-28): real photos are swapped into the grey slots later, outside these stories.
+- Decision (2026-11-28): Saeed moved story 3 (base design) ahead of story 2 to see the design early; story 2 still comes before any screen that books (5, 7).
 - Decision (2026-11-28): refined from the initiative's lines alone; the PRD and UX spines settle what the stories need.

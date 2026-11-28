@@ -182,7 +182,7 @@ h1 {
   border-radius: var(--rounded-sm);
 }
 
-/* ---- Car card shell (components.car-card). Prices, terms and photo come in stories 5-6. ---- */
+/* ---- Car list and card shell (components.car-card) ---- */
 .car-list {
   list-style: none;
   margin: 0;
@@ -207,14 +207,76 @@ h1 {
   font-size: 13.5px;            /* typography.meta */
   color: var(--text-muted);
 }
-/* Plain lines for now; story 6 styles the terms list and adds the price block. */
-.car-card .terms {
-  list-style: none;
-  margin: var(--space-5) 0 0;
-  padding: 0;
+/* ---- Photo slot (components.photo-slot): grey studio sweep until real photos arrive ---- */
+.photo-slot {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  /* Bleed over the card padding so the photo fills the card's top edge. */
+  margin: calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding)) 14px;  /* as in the mockup */
+  border-radius: var(--rounded-md) var(--rounded-md) 0 0;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  background: var(--photo-backdrop-bottom);
+}
+.photo-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    /* soft floor shadow, part of the backdrop */
+    radial-gradient(ellipse 46% 9% at 50% 80%, rgba(31, 34, 38, 0.10), rgba(31, 34, 38, 0) 72%),  /* ink colour, as in the mockup */
+    linear-gradient(180deg,
+      var(--photo-backdrop-top) 0%,
+      var(--photo-backdrop-mid) 58%,
+      var(--photo-backdrop-floor) 74%,
+      var(--photo-backdrop-bottom) 100%);
+}
+/* Real photos later: an <img> inside .photo-slot fills it. */
+.photo-slot img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
+.car-card-unavailable .photo-slot { background: var(--surface-unavailable); }
+.car-card-unavailable .photo-slot::before,
+.car-card-unavailable .photo-slot img { filter: grayscale(1); opacity: 0.55; }
+
+/* ---- Price block (components.price-block) ---- */
+.price-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 14px 0 var(--space-5);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.price-block > div { padding: 10px 0; }
+.price-block > div + div { border-left: 1px solid var(--line); padding-left: var(--space-5); }
+.price-block .label { margin: 0; }
+.amount {
+  margin: 3px 0 0;
+  font-family: var(--mono);
+  font-size: 17px;              /* typography.amount */
+  font-weight: 700;
+  color: var(--text);
+}
+.amount small { font-size: 12px; font-weight: 500; }  /* typography.amount-unit */
+.usd { margin: 0; font-size: 13px; color: var(--text-muted); }    /* typography.small */
+
+/* ---- USD note (components.usd-note) ---- */
+.usd-note {
+  margin: var(--space-4) 0 14px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---- Terms list (components.terms-list) ---- */
+.terms { margin: 0 0 14px; }
+.terms .label { margin: 0 0 var(--space-2); }
+.terms dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-5);
   font-size: 13.5px;            /* typography.meta */
 }
-.car-card .terms + .button { margin-top: var(--space-6); }
+.terms dt { color: var(--text-muted); padding: 2px 0; }
+.terms dd { margin: 0; padding: 2px 0; font-weight: 600; }
 
 /* Name and spec on the left, status on the right. */
 .card-head {
@@ -270,7 +332,7 @@ h1 {
   align-items: end;
   gap: var(--space-4) var(--space-5);
   padding-bottom: var(--space-5);
-  margin-bottom: var(--space-6);
+  margin-bottom: 6px;           /* the USD note sits 8px under the rule, as in the mockup */
   border-bottom: 1px solid var(--line);
 }
 .date-summary .label { margin: 0; }

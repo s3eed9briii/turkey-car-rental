@@ -44,12 +44,19 @@ class CarListPageTests(TestCase):
     def test_car_list_shows_every_car_with_its_four_terms(self):
         response = self.client.get(car_list_url())
         self.assertEqual(response.status_code, 200)
+        page = response.content.decode()
         for car in Car.objects.all():
             self.assertContains(response, car.name)
-            self.assertContains(response, f"Deposit: {car.deposit_display()}")
-            self.assertContains(response, f"Fuel: {car.fuel_policy}")
-            self.assertContains(response, f"Mileage: {car.mileage_limit}")
-            self.assertContains(response, f"Included: {car.included}")
+            # This car's own card holds its four terms as term/value rows.
+            card = page[page.index(f"<h2>{car.name}</h2>"):]
+            card = card[: card.index("</dl>")]
+            for term, value in (
+                ("Deposit", car.deposit_display()),
+                ("Fuel", car.fuel_policy),
+                ("Mileage", car.mileage_limit),
+                ("Included", car.included),
+            ):
+                self.assertIn(f"<dt>{term}</dt><dd>{value}</dd>", card)
 
     def test_cars_appear_in_seed_order(self):
         response = self.client.get(car_list_url())
@@ -446,3 +453,67 @@ class CarAvailabilityTests(TestCase):
         self.assertContains(search_page, 'value="2026-12-04"')
         self.assertContains(search_page, 'value="2026-12-06"')
         self.assertNotContains(search_page, "field-error")
+
+
+# ---- Story 6: prices, terms and photo slots on the cards ----
+@override_settings(TRY_PER_USD=Decimal("43"))
+class CarCardPriceTests(TestCase):
+    def setUp(self):
+        patcher = mock.patch("django.utils.timezone.localdate", return_value=date(2026, 12, 1))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def get_list(self, pickup=FRI_4, return_date=SUN_6):
+        return self.client.get(
+            reverse("car_list"),
+            {"pickup_date": pickup.isoformat(), "return_date": return_date.isoformat()},
+        )
+
+    def corolla_card(self, response):
+        page = response.content.decode()
+        start = page.index("<h2>Toyota Corolla</h2>")
+        return page[page.rindex('<li class="car-card', 0, start): page.index("</li>", page.index("</dl>", start))]
+
+    def test_two_day_prices_in_try_and_usd(self):
+        card = self.corolla_card(self.get_list())
+        self.assertIn("1,450 <small>TRY / day</small>", card)
+        self.assertIn("≈ $34", card)  # 1,450 / 43 = 33.7
+        self.assertIn("Total · 2 days", card)
+        self.assertIn("2,900 <small>TRY</small>", card)
+        self.assertIn("≈ $67", card)  # 2,900 / 43 = 67.4
+
+    def test_one_day_total_equals_daily_rate(self):
+        card = self.corolla_card(self.get_list(FRI_4, SAT_5))
+        self.assertIn("Total · 1 day<", card)
+        self.assertEqual(card.count("1,450 <small>TRY"), 2)  # daily rate and total
+
+    @override_settings(TRY_PER_USD=Decimal("50"))
+    def test_usd_follows_the_rate_setting(self):
+        card = self.corolla_card(self.get_list())
+        self.assertIn("≈ $29", card)  # 1,450 / 50 = 29
+        self.assertIn("≈ $58", card)  # 2,900 / 50 = 58
+
+    def test_usd_note_appears_once(self):
+        self.assertContains(self.get_list(), "Prices in USD are approximate.", count=1)
+
+    def test_terms_are_labelled_rows(self):
+        card = self.corolla_card(self.get_list())
+        self.assertIn('<p class="label">Terms</p>', card)
+        self.assertIn("<dt>Deposit</dt><dd>5,000 TRY</dd>", card)
+        self.assertIn("<dt>Fuel</dt><dd>Full-to-full</dd>", card)
+        self.assertIn("<dt>Mileage</dt><dd>Unlimited</dd>", card)
+        self.assertIn("<dt>Included</dt><dd>Basic insurance</dd>", card)
+
+    def test_every_card_has_a_hidden_photo_slot(self):
+        self.assertContains(self.get_list(), '<div class="photo-slot" aria-hidden="true"></div>', count=5)
+
+    def test_unavailable_card_keeps_prices_and_terms(self):
+        Reservation.objects.create(
+            car=Car.objects.get(name="Toyota Corolla"), pickup_date=SAT_5, return_date=MON_7,
+            name="Ben", email="ben@example.com", total_try=1, total_usd=1,
+        )
+        card = self.corolla_card(self.get_list())
+        self.assertIn("car-card-unavailable", card)
+        self.assertIn('class="photo-slot"', card)
+        self.assertIn("2,900 <small>TRY</small>", card)
+        self.assertIn("<dt>Deposit</dt><dd>5,000 TRY</dd>", card)

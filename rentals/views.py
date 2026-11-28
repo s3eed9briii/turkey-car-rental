@@ -6,7 +6,7 @@ from django.urls import reverse
 from .booking import overlapping
 from .forms import SearchForm
 from .models import Car
-from .pricing import rental_days
+from .pricing import rental_days, trip_total_try, try_to_usd
 
 
 def search(request):
@@ -50,6 +50,11 @@ def car_list(request):
     cars = []
     for car in Car.objects.all():
         car.available = not overlapping(car, pickup_date, return_date).exists()
+        # Prices from the one pricing module (story 2), so the card shows
+        # exactly what a booking would store.
+        car.daily_usd = try_to_usd(car.daily_rate_try)
+        car.total_try = trip_total_try(car, pickup_date, return_date)
+        car.total_usd = try_to_usd(car.total_try)
         cars.append(car)
 
     change_dates_url = reverse("search") + "?" + urlencode({

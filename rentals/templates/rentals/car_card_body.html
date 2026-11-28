@@ -1,0 +1,37 @@
+{% load rentals_extras %}
+{# Shared middle of a car card: photo slot, prices and terms. The card itself adds status and Reserve. #}
+{# Grey placeholder until real photos arrive; decorative, so screen readers skip it. #}
+<div class="photo-slot" aria-hidden="true"></div>
+
+<div class="card-head">
+  <div>
+    <h2>{{ car.name }}</h2>
+    <p class="spec">{{ car.transmission }} · {{ car.seats }} seats</p>
+  </div>
+  {% if car.available %}
+    <span class="status"><span class="status-dot" aria-hidden="true"><i></i></span>Available</span>
+  {% endif %}
+</div>
+
+<div class="price-block">
+  <div>
+    <p class="label">Daily rate</p>
+    <p class="amount">{{ car.daily_rate_try|thousands }} <small>TRY / day</small></p>
+    <p class="usd">≈ ${{ car.daily_usd|thousands }}</p>
+  </div>
+  <div>
+    <p class="label">Total · {{ days }} day{{ days|pluralize }}</p>
+    <p class="amount">{{ car.total_try|thousands }} <small>TRY</small></p>
+    <p class="usd">≈ ${{ car.total_usd|thousands }}</p>
+  </div>
+</div>
+
+<div class="terms">
+  <p class="label">Terms</p>
+  <dl>
+    <dt>Deposit</dt><dd>{{ car.deposit_display }}</dd>
+    <dt>Fuel</dt><dd>{{ car.fuel_policy }}</dd>
+    <dt>Mileage</dt><dd>{{ car.mileage_limit }}</dd>
+    <dt>Included</dt><dd>{{ car.included }}</dd>
+  </dl>
+</div>

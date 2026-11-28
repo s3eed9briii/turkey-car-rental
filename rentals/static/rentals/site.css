@@ -214,6 +214,87 @@ h1 {
   padding: 0;
   font-size: 13.5px;            /* typography.meta */
 }
+.car-card .terms + .button { margin-top: var(--space-6); }
+
+/* Name and spec on the left, status on the right. */
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+/* ---- Status: static pixel dot + "Available" (components.status-dot) ---- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 3px;
+  font-size: 13.5px;            /* typography.status */
+  font-weight: 600;
+  color: var(--success);
+  white-space: nowrap;
+}
+/* 2px pixels on a 4 x 4 grid with the corners cut = 8 x 8px. Never blinks. */
+.status-dot { position: relative; width: 8px; height: 8px; flex: none; }
+.status-dot i {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 2px;
+  height: 2px;
+  box-shadow:
+    4px 2px 0 var(--success), 6px 2px 0 var(--success),
+    2px 4px 0 var(--success), 4px 4px 0 var(--success), 6px 4px 0 var(--success), 8px 4px 0 var(--success),
+    2px 6px 0 var(--success), 4px 6px 0 var(--success), 6px 6px 0 var(--success), 8px 6px 0 var(--success),
+    4px 8px 0 var(--success), 6px 8px 0 var(--success);
+}
+
+/* ---- Unavailable car (components.car-card-unavailable) ---- */
+.car-card-unavailable {
+  background: var(--surface-unavailable);
+  border: 1px dashed var(--text-muted);
+}
+.unavailable-message {
+  margin: var(--space-5) 0 0;
+  font-size: 14px;              /* typography.unavailable */
+  font-weight: 700;
+  color: var(--danger);
+}
+
+/* ---- Date summary at the top of the car list (components.date-summary) ---- */
+/* Phone: dates on the left, days tag on the right, Change dates on the line below. */
+.date-summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-4) var(--space-5);
+  padding-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--line);
+}
+.date-summary .label { margin: 0; }
+.date-summary .dates {
+  margin: 2px 0 0;
+  font-size: 16px;              /* typography.body-strong */
+  font-weight: 700;
+  line-height: 1.45;
+}
+.change-dates {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 44px;             /* touch target */
+  padding: 12px 10px;
+  font-family: var(--mono);
+  font-size: 11px;              /* typography.link-caps */
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--rounded-sm);
+}
 
 /* ---- Form fields (components.date-field, city-select, field-error) ---- */
 .search-form { display: grid; gap: var(--field-gap); margin-bottom: var(--space-7); }
@@ -279,6 +360,9 @@ h1 {
   }
   /* Search stays a single centred column, about 480px wide, on laptop (EXPERIENCE.md). */
   .search-page { max-width: 480px; margin-inline: auto; }
+  /* Laptop: dates, days tag, then Change dates at the right, on one line. */
+  .date-summary { grid-template-columns: auto auto 1fr; align-items: center; }
+  .change-dates { grid-column: auto; justify-self: end; min-height: 0; padding: 6px 10px; }
   .car-list {
     grid-template-columns: repeat(auto-fit, minmax(var(--card-min-laptop), 1fr));
     align-items: start;

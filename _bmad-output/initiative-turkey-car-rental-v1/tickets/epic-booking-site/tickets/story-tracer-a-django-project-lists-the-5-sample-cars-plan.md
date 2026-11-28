@@ -3,7 +3,7 @@ title: 'Tracer: a Django project lists the 5 sample cars'
 type: feature
 ticket: '1'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '04611340830bebc14a430dabf7789d0b34c4ec9d'
 route: full
 route_source: auto

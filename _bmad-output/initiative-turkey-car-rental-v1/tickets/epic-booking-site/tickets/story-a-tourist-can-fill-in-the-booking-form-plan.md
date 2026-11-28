@@ -3,7 +3,7 @@ title: 'A tourist can fill in the booking form'
 type: feature
 ticket: '7'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '2dc660ddc0cb9d6a132d2fe70c7392f62faad6e6'
 route: full
 route_source: auto

@@ -3,7 +3,7 @@ title: 'The site runs live on PythonAnywhere'
 type: chore
 ticket: '11'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: 'f10e0293d713fa9b8265803e5810488e02a763bb'
 route: full
 route_source: auto

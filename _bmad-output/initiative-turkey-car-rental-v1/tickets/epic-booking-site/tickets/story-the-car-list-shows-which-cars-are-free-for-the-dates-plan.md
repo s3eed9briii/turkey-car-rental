@@ -3,7 +3,7 @@ title: 'The car list shows which cars are free for the dates'
 type: feature
 ticket: '5'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '28715e5289cdd0440538dfe4ec9c9662db5e9623'
 route: full
 route_source: auto

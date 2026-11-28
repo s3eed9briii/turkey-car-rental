@@ -3,7 +3,7 @@ title: 'Every page uses the Taxi Signal base design'
 type: feature
 ticket: '3'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: 'ae9d95da44081d324c2678518d02718384ab62b1'
 route: full
 route_source: auto

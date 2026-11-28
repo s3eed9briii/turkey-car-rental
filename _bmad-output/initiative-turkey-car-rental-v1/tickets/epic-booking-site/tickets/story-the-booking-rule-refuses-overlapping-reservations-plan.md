@@ -3,7 +3,7 @@ title: 'The booking rule refuses overlapping reservations'
 type: feature
 ticket: '2'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '7f56bd9921800b519603a38f56587cee8d4ab146'
 route: full
 route_source: auto

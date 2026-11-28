@@ -3,7 +3,7 @@ title: 'The confirmation page shows the saved booking'
 type: feature
 ticket: '8'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '673f8aa56236ad87628d338e3d3cb04e89f98528'
 route: full
 route_source: auto

@@ -3,7 +3,7 @@ title: 'Car cards show prices, terms and photo slots'
 type: feature
 ticket: '6'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '032ba007d21cb765f48c6a5804c1213f8be3fbe3'
 route: full
 route_source: auto

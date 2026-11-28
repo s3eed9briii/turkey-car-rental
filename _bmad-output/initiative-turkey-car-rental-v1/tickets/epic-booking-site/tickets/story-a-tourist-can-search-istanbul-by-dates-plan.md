@@ -3,7 +3,7 @@ title: 'A tourist can search Istanbul by dates'
 type: feature
 ticket: '4'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '04dba731f58764ae119e3e0842f48a931fd58aba'
 route: full
 route_source: auto

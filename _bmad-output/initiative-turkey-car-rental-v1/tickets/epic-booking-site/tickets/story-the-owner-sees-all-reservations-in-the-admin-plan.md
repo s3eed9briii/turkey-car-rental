@@ -3,7 +3,7 @@ title: 'The owner sees all reservations in the admin'
 type: feature
 ticket: '9'
 created: '2026-11-28'
-status: built
+status: done
 baseline_revision: '2c973084d2d8d587988bc70b920e95407f8ef2a1'
 route: oneshot
 route_source: auto

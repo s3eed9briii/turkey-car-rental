@@ -10,6 +10,7 @@ companions:
   - _bmad-output/initiative-turkey-car-rental-v1/ux-turkey-car-rental/EXPERIENCE.md
 after: []
 risk: high
+status: done
 ---
 
 # Tourists reserve a car on the live site
@@ -68,3 +69,4 @@ All of the initiative's Constraints bind this epic: Django 6.1, SQLite, the rate
 - Decision (2026-11-28): real photos are swapped into the grey slots later, outside these stories.
 - Decision (2026-11-28): Saeed moved story 3 (base design) ahead of story 2 to see the design early; story 2 still comes before any screen that books (5, 7).
 - Decision (2026-11-28): refined from the initiative's lines alone; the PRD and UX spines settle what the stories need.
+- Decision (2026-11-28): epic closed as done, confirmed by Saeed. Closure check against Done when: (1) a friend who had never seen the app booked on the live site https://saeedsabri.pythonanywhere.com without help — Saeed confirmed "it works perfectly fine"; (2) owner sees bookings in the live admin — confirmed by Saeed with that test; live admin login page and HTTPS verified in the browser; (3) overlap refused and booked car greyed — proven by the test suite and local browser checks, not separately exercised on the live site; (4) all 78 tests pass and the Search-to-Confirmation flow was checked at phone and laptop width. R1–R11 each covered by a built story; no work dropped.

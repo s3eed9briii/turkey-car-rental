@@ -1,0 +1,140 @@
+"""Story 4: searching Istanbul by dates, and the car list needing dates."""
+from datetime import datetime, timedelta
+from datetime import timezone as dt_timezone
+from unittest import mock
+
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from .helpers import error_under
+
+
+class SearchPageTests(TestCase):
+    def search(self, pickup, return_date):
+        return self.client.get(
+            reverse("search"),
+            {"city": "istanbul", "pickup_date": pickup, "return_date": return_date},
+        )
+
+    def setUp(self):
+        self.today = timezone.localdate()
+
+    def test_home_page_is_search_with_istanbul_and_empty_dates(self):
+        response = self.client.get("/")
+        self.assertTemplateUsed(response, "rentals/search.html")
+        self.assertContains(response, "Find a car for your trip")
+        self.assertContains(response, '<option value="istanbul" selected>Istanbul</option>', html=True)
+        self.assertContains(response, "Istanbul is our only city for now.")
+        self.assertContains(response, "Search cars")
+        self.assertContains(response, "How it works")
+        self.assertContains(response, "Pick your dates, choose a car, and reserve. No payment is needed to reserve.")
+        self.assertNotContains(response, "field-error")
+
+    def test_unrelated_query_parameters_show_no_errors(self):
+        response = self.client.get("/", {"utm_source": "portfolio"})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "field-error")
+
+    def test_valid_search_goes_to_car_list_with_both_dates(self):
+        tomorrow = self.today + timedelta(days=1)
+        response = self.search(self.today.isoformat(), tomorrow.isoformat())
+        self.assertRedirects(
+            response,
+            f"{reverse('car_list')}?pickup_date={self.today}&return_date={tomorrow}",
+        )
+
+    def test_past_pickup_shows_error_and_keeps_dates(self):
+        yesterday = (self.today - timedelta(days=1)).isoformat()
+        tomorrow = (self.today + timedelta(days=1)).isoformat()
+        response = self.search(yesterday, tomorrow)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Please pick a pickup date from today onwards")
+        self.assertContains(response, f'value="{yesterday}"')
+        self.assertContains(response, f'value="{tomorrow}"')
+
+    def test_return_on_or_before_pickup_shows_error(self):
+        for return_date in (self.today, self.today - timedelta(days=1)):
+            response = self.search(self.today.isoformat(), return_date.isoformat())
+            self.assertContains(response, "Please pick a return date after the pickup date")
+
+    def test_missing_dates_show_friendly_errors_under_their_fields(self):
+        tomorrow = (self.today + timedelta(days=1)).isoformat()
+        cases = [
+            (("", ""), ["pickup_date", "return_date"]),
+            (("", tomorrow), ["pickup_date"]),
+            ((self.today.isoformat(), ""), ["return_date"]),
+        ]
+        messages = {"pickup_date": "Please pick a pickup date", "return_date": "Please pick a return date"}
+        for (pickup, return_date), failing in cases:
+            response = self.search(pickup, return_date)
+            for field, message in messages.items():
+                if field in failing:
+                    self.assertContains(response, error_under(field, message), html=True)
+                else:
+                    self.assertNotContains(response, f'id="id_{field}-error"')
+
+    def test_malformed_dates_show_the_friendly_copy(self):
+        response = self.search("2026-13-40", "x")
+        self.assertContains(response, error_under("pickup_date", "Please pick a pickup date"), html=True)
+        self.assertContains(response, error_under("return_date", "Please pick a return date"), html=True)
+        self.assertNotContains(response, "Enter a valid date")
+
+    def autofocused_field(self, response):
+        """Name of the one input that has autofocus (None if none)."""
+        page = response.content.decode()
+        self.assertLessEqual(page.count("autofocus"), 1)
+        if "autofocus" not in page:
+            return None
+        before = page[: page.index("autofocus")]
+        return "pickup_date" if before.rfind('name="pickup_date"') > before.rfind('name="return_date"') else "return_date"
+
+    def test_error_is_linked_to_its_field_and_focused(self):
+        yesterday = (self.today - timedelta(days=1)).isoformat()
+        response = self.search(yesterday, (self.today + timedelta(days=1)).isoformat())
+        self.assertContains(response, 'aria-describedby="id_pickup_date-error"')
+        self.assertEqual(self.autofocused_field(response), "pickup_date")
+
+    def test_only_return_failing_focuses_return(self):
+        response = self.search(self.today.isoformat(), self.today.isoformat())
+        self.assertContains(response, 'aria-describedby="id_return_date-error"')
+        self.assertEqual(self.autofocused_field(response), "return_date")
+
+    def test_both_failing_focuses_pickup_only(self):
+        response = self.search("", "")
+        self.assertEqual(self.autofocused_field(response), "pickup_date")
+
+    def test_city_other_than_istanbul_shows_why(self):
+        tomorrow = (self.today + timedelta(days=1)).isoformat()
+        response = self.client.get(
+            reverse("search"),
+            {"city": "paris", "pickup_date": self.today.isoformat(), "return_date": tomorrow},
+        )
+        self.assertContains(response, error_under("city", "Istanbul is our only city for now."), html=True)
+        # The city select never takes focus; with only the city failing, nothing does.
+        self.assertNotContains(response, "autofocus")
+
+    def test_today_is_istanbul_today_not_utc(self):
+        # 22:30 UTC on 3 Dec is already 01:30 on 4 Dec in Istanbul.
+        late_utc = datetime(2026, 12, 3, 22, 30, tzinfo=dt_timezone.utc)
+        with mock.patch("django.utils.timezone.now", return_value=late_utc):
+            refused = self.search("2026-12-03", "2026-12-05")
+            allowed = self.search("2026-12-04", "2026-12-05")
+        self.assertContains(refused, "Please pick a pickup date from today onwards")
+        self.assertEqual(allowed.status_code, 302)
+
+
+class CarListNeedsDatesTests(TestCase):
+    def test_car_list_without_dates_goes_back_to_search(self):
+        response = self.client.get(reverse("car_list"))
+        self.assertRedirects(response, reverse("search"))
+
+    def test_car_list_with_bad_dates_shows_their_errors_on_search(self):
+        today = timezone.localdate()
+        response = self.client.get(
+            reverse("car_list"),
+            {"pickup_date": today.isoformat(), "return_date": today.isoformat()},
+            follow=True,
+        )
+        self.assertTemplateUsed(response, "rentals/search.html")
+        self.assertContains(response, "Please pick a return date after the pickup date")

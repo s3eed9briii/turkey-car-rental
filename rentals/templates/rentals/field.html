@@ -1,4 +1,8 @@
-{# One text field (name or email) with its label and, if any, its friendly error under it. #}
+{% comment %}
+One form field with its label and, if any, its friendly error under it.
+Include with: field, type ("date", "text", "email"), optional autocomplete,
+and focus (the name of the field that should get autofocus, or nothing).
+{% endcomment %}
 <div class="field">
   <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
   <input
@@ -7,9 +11,9 @@
     name="{{ field.html_name }}"
     id="{{ field.id_for_label }}"
     value="{{ field.value|default_if_none:'' }}"
-    autocomplete="{{ autocomplete }}"
+    {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
     {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}
-    {% if autofocus %}autofocus{% endif %}
+    {% if focus and focus == field.name %}autofocus{% endif %}
   >
   {% for error in field.errors %}
     <p class="field-error" id="{{ field.id_for_label }}-error">{{ error }}</p>

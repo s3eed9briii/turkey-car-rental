@@ -14,6 +14,12 @@ def dates_query(pickup_date, return_date):
     return urlencode({"pickup_date": pickup_date.isoformat(), "return_date": return_date.isoformat()})
 
 
+def back_to_search(request):
+    """Back to Search with the same query, so Search can show why the dates were refused."""
+    query = request.GET.urlencode()
+    return redirect(f"{reverse('search')}?{query}" if query else reverse("search"))
+
+
 def add_prices(car, pickup_date, return_date):
     """Attach the prices from the one pricing module (story 2) to a car."""
     car.daily_usd = try_to_usd(car.daily_rate_try)
@@ -49,8 +55,7 @@ def car_list(request):
     form = SearchForm(request.GET)
     if not form.is_valid():
         # No dates, or bad ones: back to Search, which shows any errors.
-        query = request.GET.urlencode()
-        return redirect(f"{reverse('search')}?{query}" if query else reverse("search"))
+        return back_to_search(request)
 
     pickup_date = form.cleaned_data["pickup_date"]
     return_date = form.cleaned_data["return_date"]
@@ -86,8 +91,7 @@ def reserve(request, car_id):
     if not dates.is_valid():
         # The dates are part of the address; without valid ones start again at Search,
         # which shows why (e.g. the pickup day passed at midnight while the form was open).
-        query = request.GET.urlencode()
-        return redirect(f"{reverse('search')}?{query}" if query else reverse("search"))
+        return back_to_search(request)
     pickup_date = dates.cleaned_data["pickup_date"]
     return_date = dates.cleaned_data["return_date"]
     add_prices(car, pickup_date, return_date)
@@ -128,6 +132,8 @@ def reserve(request, car_id):
             "return_date": return_date,
             "days": rental_days(pickup_date, return_date),
             "unavailable": unavailable,
+            # The alert takes focus when the car is taken; otherwise the first field with an error.
+            "focus_field": None if unavailable else form.first_error_field,
             "form_action": f"{reverse('reserve', args=[car.id])}?{query}",
             "car_list_url": f"{reverse('car_list')}?{query}",
         },

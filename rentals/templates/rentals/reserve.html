@@ -26,17 +26,9 @@
   {# novalidate: we show our own friendly messages instead of the browser's. #}
   <form method="post" action="{{ form_action }}" novalidate class="booking-form">
     {% csrf_token %}
-    {% if unavailable %}
-      {% include "rentals/text_field.html" with field=form.name type="text" autocomplete="name" %}
-      {% include "rentals/text_field.html" with field=form.email type="email" autocomplete="email" %}
-    {% else %}
-      {% include "rentals/text_field.html" with field=form.name type="text" autocomplete="name" autofocus=form.name.errors %}
-      {% if form.name.errors %}
-        {% include "rentals/text_field.html" with field=form.email type="email" autocomplete="email" %}
-      {% else %}
-        {% include "rentals/text_field.html" with field=form.email type="email" autocomplete="email" autofocus=form.email.errors %}
-      {% endif %}
-    {% endif %}
+    {# focus_field: the first field with an error, or none when the alert above takes focus. #}
+    {% include "rentals/field.html" with field=form.name type="text" autocomplete="name" focus=focus_field %}
+    {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=focus_field %}
     {# A taken car can't be booked: keep the details visible but don't invite a submit that must fail. #}
     <button type="submit" class="button"{% if unavailable %} disabled{% endif %}>Reserve</button>
   </form>

@@ -8,8 +8,26 @@ class DateInput(forms.DateInput):
     input_type = "date"
 
 
-class SearchForm(forms.Form):
+class FirstErrorMixin:
+    """Tells the template which field gets keyboard focus after a failed submit."""
+
+    # The fields that can take focus, in page order. None means every field.
+    focus_fields = None
+
+    @property
+    def first_error_field(self):
+        """Name of the first focusable field with an error, or None."""
+        for name in self.focus_fields or self.fields:
+            if name in self.errors:
+                return name
+        return None
+
+
+class SearchForm(FirstErrorMixin, forms.Form):
     """City and dates for a search (R1, R2). Used by Search and the car list."""
+
+    # The city select has its own error line but no autofocus; focus goes to the dates.
+    focus_fields = ("pickup_date", "return_date")
 
     city = forms.ChoiceField(
         choices=[("istanbul", "Istanbul")],  # the only city in v1 (R1)
@@ -59,9 +77,10 @@ class SearchForm(forms.Form):
         return cleaned
 
 
-class ReservationForm(forms.Form):
+class ReservationForm(FirstErrorMixin, forms.Form):
     """Name and email on the booking form (R8)."""
 
+    # CharField strips spaces first, so a name of only spaces fails "required".
     name = forms.CharField(
         label="Name",
         max_length=100,
@@ -74,10 +93,3 @@ class ReservationForm(forms.Form):
             "invalid": "Please enter a valid email",
         },
     )
-
-    def clean_name(self):
-        # A name of only spaces counts as empty.
-        name = self.cleaned_data["name"].strip()
-        if not name:
-            raise forms.ValidationError("Please enter your name")
-        return name

@@ -39,7 +39,8 @@ class ConfirmationPageTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertContains(response, "Prices in USD are approximate.")
         self.assertContains(response, "No payment needed now. Pay the office when you collect the car.")
         self.assertContains(response, '<div class="stamp-box" aria-hidden="true">')
-        self.assertContains(response, '<div class="photo-slot photo-slot-small" aria-hidden="true"></div>', html=True)
+        self.assertContains(response, '<div class="photo-slot photo-slot-small" aria-hidden="true">')
+        self.assertContains(response, 'class="placeholder-car"')
 
     def test_reload_shows_the_same_page_and_books_nothing_more(self):
         first = self.client.get(reverse("confirmation"))

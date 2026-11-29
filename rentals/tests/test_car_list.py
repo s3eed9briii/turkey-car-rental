@@ -151,7 +151,8 @@ class CarCardPriceTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertIn("<dt>Included</dt><dd>Basic insurance</dd>", card)
 
     def test_every_card_has_a_hidden_photo_slot(self):
-        self.assertContains(self.get_list(), '<div class="photo-slot" aria-hidden="true"></div>', count=5)
+        self.assertContains(self.get_list(), '<div class="photo-slot" aria-hidden="true">', count=5)
+        self.assertContains(self.get_list(), 'class="placeholder-car"', count=5)  # the grey car
 
     def test_unavailable_card_keeps_prices_and_terms(self):
         Reservation.objects.create(

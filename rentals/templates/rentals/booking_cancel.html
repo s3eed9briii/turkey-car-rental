@@ -1,0 +1,15 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}Cancel your booking · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<div class="narrow-page">
+  <h1>Cancel your booking</h1>
+  <p class="lead">{{ reservation.car_name }}, {{ reservation.pickup_date|date:"D j M" }} to {{ reservation.return_date|date:"D j M" }}, from {{ reservation.office_name }}. The car becomes free for others; this can't be undone.</p>
+  <form method="post" class="booking-form">
+    {% csrf_token %}
+    <button type="submit" class="button">Cancel booking</button>
+    <a class="button-secondary button-link" href="{% url 'booking' reservation.cancel_token %}">Keep my booking</a>
+  </form>
+</div>
+{% endblock %}

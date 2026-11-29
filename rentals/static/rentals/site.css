@@ -614,3 +614,4 @@ h1 {
 .reserve-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin: var(--space-5) 0; }
 .reserve-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rounded-md); display: block; }
 .reserve-photos img:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.cancel-link { margin-top: var(--space-7); }

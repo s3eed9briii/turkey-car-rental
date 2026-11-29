@@ -1,10 +1,14 @@
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.cache import never_cache
 
-from ..booking import BookingUnavailable, CarNotListed, PriceChanged, create_reservation, is_available, with_availability
+from ..booking import (
+    BookingUnavailable, CarNotListed, PriceChanged, TooLateToCancel,
+    cancel_reservation, create_reservation, is_available, with_availability,
+)
 from ..forms import ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -187,6 +191,28 @@ def booking(request, token):
     """
     reservation = get_object_or_404(Reservation, cancel_token=token)
     response = render(request, "rentals/booking.html", {
+        "reservation": reservation,
+        "days": rental_days(reservation.pickup_date, reservation.return_date),
+    })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response
+
+
+@never_cache
+def booking_cancel(request, token):
+    """"Cancel your booking": a confirm step, then the cancel (R15, R16)."""
+    reservation = get_object_or_404(Reservation, cancel_token=token)
+    if request.method == "POST":
+        try:
+            cancel_reservation(reservation, by=Reservation.CancelledBy.TOURIST)
+        except TooLateToCancel:
+            pass  # the booking page explains and shows the office's phone
+        else:
+            messages.success(request, "Your booking is cancelled.")
+        return redirect("booking", token)
+    if not reservation.tourist_can_cancel:
+        return redirect("booking", token)
+    response = render(request, "rentals/booking_cancel.html", {
         "reservation": reservation,
         "days": rental_days(reservation.pickup_date, reservation.return_date),
     })

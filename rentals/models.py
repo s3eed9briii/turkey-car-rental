@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 # An office's email becomes its login's username, which holds at most this many characters.
 USERNAME_MAX = User._meta.get_field("username").max_length
@@ -170,7 +171,13 @@ class Reservation(models.Model):
 
     # PROTECT: a car that has bookings can't be deleted by accident.
     car = models.ForeignKey(Car, on_delete=models.PROTECT, related_name="reservations")
+    class CancelledBy(models.TextChoices):
+        TOURIST = "tourist", "Tourist"
+        OWNER = "owner", "Owner"
+
     status = models.CharField(max_length=10, choices=Status, default=Status.CONFIRMED)
+    cancelled_by = models.CharField(max_length=10, choices=CancelledBy, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
     cancel_token = models.CharField(max_length=64, unique=True, default=new_cancel_token, editable=False)
     pickup_date = models.DateField()
     return_date = models.DateField()
@@ -201,6 +208,11 @@ class Reservation(models.Model):
 
     def deposit_display(self):
         return f"{self.deposit_try:,} TRY"
+
+    @property
+    def tourist_can_cancel(self):
+        """Confirmed, and today (Istanbul) is no later than the last cancel day (R15, R16)."""
+        return self.status == self.Status.CONFIRMED and timezone.localdate() <= self.last_cancel_day
 
     @property
     def last_cancel_day(self):

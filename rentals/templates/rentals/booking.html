@@ -1,14 +1,28 @@
 {% extends "rentals/base.html" %}
-{% load rentals_extras %}
 
 {% block title %}Your booking · Istanbul Car Rental{% endblock %}
 
 {% block content %}
 <div class="narrow-page">
+  {% for message in messages %}
+    <div class="page-message page-message-success" role="status" tabindex="-1" autofocus><p>{{ message }}</p></div>
+  {% endfor %}
   <h1>Your booking</h1>
+
   {% if reservation.status == "cancelled" %}
-    <div class="page-message page-message-error" role="status"><p>This booking is cancelled.</p></div>
+    {% if not messages %}<div class="page-message page-message-error" role="status"><p>This booking is cancelled.</p></div>{% endif %}
+  {% elif reservation.tourist_can_cancel %}
+    <p class="lead">Free cancellation until the end of {{ reservation.last_cancel_day|date:"l j F" }} (Istanbul time).</p>
+  {% else %}
+    <div class="page-message page-message-error" role="status">
+      <p>Online cancellation ended. Please call the office: <a href="tel:{{ reservation.office_phone }}">{{ reservation.office_phone }}</a>.</p>
+    </div>
   {% endif %}
+
   {% include "rentals/booking_summary.html" %}
+
+  {% if reservation.tourist_can_cancel %}
+    <p class="cancel-link"><a class="button-secondary button-link" href="{% url 'booking_cancel' reservation.cancel_token %}">Cancel booking</a></p>
+  {% endif %}
 </div>
 {% endblock %}

@@ -1,0 +1,12 @@
+{% autoescape off %}{% load rentals_extras %}Hello {{ r.name }},
+
+Your booking is cancelled{% if r.cancelled_by == "owner" %} by Istanbul Car Rental{% endif %}. The car is free again for others.
+
+Car: {{ r.car_name }}
+Pickup: {{ r.pickup_date|date:"l j F Y" }}
+Return: {{ r.return_date|date:"l j F Y" }}
+Office: {{ r.office_name }}, {{ r.office_phone }}
+
+No payment was taken, so there is nothing to refund.
+{% if r.cancelled_by == "owner" %}Questions? Reply to this email.{% endif %}
+{% endautoescape %}

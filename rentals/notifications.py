@@ -206,6 +206,25 @@ def booking_received(reservation):
     )
 
 
+def booking_cancelled_to_tourist(reservation):
+    """Tell the tourist their booking is cancelled (R17, R22)."""
+    return _send(
+        reservation.email, f"Your booking is cancelled: {reservation.car_name}, {_day(reservation.pickup_date)}",
+        "booking_cancelled_tourist", {"r": reservation},
+        office=reservation.car.office, reservation=reservation, reply_to=reservation.car.office.email,
+    )
+
+
+def booking_cancelled_to_office(reservation):
+    """Tell the office a booking of its car is cancelled (R17, R22)."""
+    return _send(
+        reservation.car.office.email,
+        f"Booking cancelled: {reservation.car_name}, {_day(reservation.pickup_date)} to {_day(reservation.return_date)}",
+        "booking_cancelled_office", {"r": reservation},
+        office=reservation.car.office, reservation=reservation, reply_to=reservation.email,
+    )
+
+
 # Emails rebuilt when resent: their private link was never stored, or their address
 # may have changed. Each maps to (email function, what it is about).
 REBUILT_ON_RESEND = {
@@ -213,10 +232,13 @@ REBUILT_ON_RESEND = {
     "office_password_link": (office_password_link, "office"),
     "booking_confirmed": (booking_confirmed, "reservation"),
     "booking_received": (booking_received, "reservation"),
+    "booking_cancelled_office": (booking_cancelled_to_office, "reservation"),
 }
 
 
 def _still_worth_sending(kind, about):
     if kind in ("office_approved", "office_password_link"):
         return about.can_get_password_link  # any other office's link would be refused
+    if kind == "booking_cancelled_office":
+        return about.status == about.Status.CANCELLED
     return about.status == about.Status.CONFIRMED  # never "your car is booked" after a cancel

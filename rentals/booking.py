@@ -151,3 +151,32 @@ def remove_block(block):
 def last_cancel_day(reservation):
     """The one cut-off (AD-9): the day before pickup, Istanbul (Reservation.last_cancel_day)."""
     return reservation.last_cancel_day
+
+
+class TooLateToCancel(Exception):
+    """From the pickup day on, the tourist must call the office (R16)."""
+
+
+def cancel_reservation(reservation, by):
+    """Cancel a confirmed booking, free its dates and tell both sides (AD-3, R15-R17, R22).
+
+    Under the car's row lock; re-reads the booking and returns False without any
+    effect if it is already cancelled, so a double click sends no second email. A
+    tourist can't cancel from the pickup day on (TooLateToCancel); the owner can.
+    """
+    if by not in Reservation.CancelledBy.values:
+        raise ValueError(f"Unknown canceller {by!r}")
+    with transaction.atomic():
+        Car.objects.select_for_update().get(pk=reservation.car_id)
+        reservation = Reservation.objects.get(pk=reservation.pk)
+        if reservation.status != Reservation.Status.CONFIRMED:
+            return False
+        if by == Reservation.CancelledBy.TOURIST and not reservation.tourist_can_cancel:
+            raise TooLateToCancel(reservation.office_phone)
+        reservation.status = Reservation.Status.CANCELLED
+        reservation.cancelled_by = by
+        reservation.cancelled_at = timezone.now()
+        reservation.save(update_fields=["status", "cancelled_by", "cancelled_at"])
+        notifications.queue(notifications.booking_cancelled_to_tourist, reservation)
+        notifications.queue(notifications.booking_cancelled_to_office, reservation)
+    return True

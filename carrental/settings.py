@@ -217,3 +217,8 @@ DEFAULT_FROM_EMAIL = os.environ.get(
 SITE_URL = os.environ.get('DJANGO_SITE_URL', 'http://localhost:8000').rstrip('/')
 # The owner's inbox for notices such as "a new office applied".
 OWNER_EMAIL = os.environ.get('DJANGO_OWNER_EMAIL', 'owner@example.com')
+
+# ---- Uploaded car photos (architecture AD-11) ----
+# On your PC Django serves them; on PythonAnywhere a static files mapping serves /media/.
+MEDIA_URL = 'media/'
+MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'media'))

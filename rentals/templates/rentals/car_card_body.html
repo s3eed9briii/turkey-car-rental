@@ -1,13 +1,19 @@
 {% load rentals_extras %}
 {# Shared middle of a car card: photo slot, prices and terms. The card itself adds status and Reserve. #}
-{# Grey placeholder until real photos arrive; decorative, so screen readers skip it. #}
-<div class="photo-slot" aria-hidden="true"></div>
+{% with photo=car.photos.all|first %}
+  {% if photo %}
+    <div class="photo-slot has-photo"><img src="{{ photo.image.url }}" alt="{{ car.name }}, photo 1" loading="lazy"></div>
+  {% else %}
+    {# Grey placeholder until the office adds a photo; decorative, so screen readers skip it. #}
+    <div class="photo-slot" aria-hidden="true"></div>
+  {% endif %}
+{% endwith %}
 
 <div class="card-head">
   <div>
     <h2>{{ car.name }}</h2>
     <p class="spec">{{ car.transmission }} · {{ car.seats }} seats</p>
-    <p class="spec office-line">{{ car.office.name }} · Permit {{ car.office.permit_number }}</p>
+    <p class="spec office-line">{{ car.office.name }} · <span class="nowrap">Permit {{ car.office.permit_number }}</span></p>
   </div>
   {% if car.available %}
     <span class="status"><span class="status-dot" aria-hidden="true"><i></i></span>Available</span>

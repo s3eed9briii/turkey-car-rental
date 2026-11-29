@@ -8,7 +8,7 @@
   <h1>{% if car %}{{ car.name }}{% else %}Add a car{% endif %}</h1>
 
   {% if read_only %}
-    <p class="lead">This car is removed. You can see its details but not change them.</p>
+    <p class="lead">{{ read_only }}</p>
   {% endif %}
 
   {# novalidate: we show our own friendly messages instead of the browser's. #}
@@ -41,5 +41,41 @@
       {% if not read_only %}<button type="submit" class="button">Save car</button>{% endif %}
     </fieldset>
   </form>
+
+  {% if car %}
+    <section class="office-section photos-section" id="photos" aria-labelledby="photos-heading">
+      <h2 id="photos-heading">Photos</h2>
+      {% if photos %}
+        <ol class="photo-grid">
+          {% for photo in photos %}
+            <li>
+              <img src="{{ photo.image.url }}" alt="{{ car.name }}, photo {{ forloop.counter }}" loading="lazy">
+              {% if not read_only %}
+                <div class="photo-actions">
+                  {% if not forloop.first %}
+                    <form method="post" action="{% url 'office:photo_first' car.pk photo.pk %}">{% csrf_token %}
+                      <button type="submit" class="button-secondary">Make first</button></form>
+                  {% else %}<span class="hint">Shown first</span>{% endif %}
+                  <form method="post" action="{% url 'office:photo_remove' car.pk photo.pk %}">{% csrf_token %}
+                    <button type="submit" class="button-secondary">Remove</button></form>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="office-empty">No photos yet. Tourists see a grey box until you add one.</p>
+      {% endif %}
+      {% if not read_only and photos|length < max_photos %}
+        <form method="post" action="{% url 'office:photo_add' car.pk %}" enctype="multipart/form-data" class="photo-upload">
+          {% csrf_token %}
+          <label class="label" for="id_photos">Add photos (1–5)</label>
+          <input class="input" type="file" name="photos" id="id_photos" accept="image/jpeg,image/png,image/webp" multiple>
+          <p class="hint">JPG, PNG or WebP, under 5 MB each.</p>
+          <button type="submit" class="button-secondary">Upload</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
 </div>
 {% endblock %}

@@ -29,7 +29,7 @@ class AddEditCarTests(TestCase):
         self.assertContains(response, "Car saved.")
         tourist = self.client.get(car_list_url())
         self.assertContains(tourist, "Opel Corsa")
-        self.assertContains(tourist, "Bosphorus Rent · Permit TR-34-0001")
+        self.assertContains(tourist, "Permit TR-34-0001")
 
     def test_office_cannot_set_another_office_through_the_form(self):
         other = create_sample_office(name="Galata Cars", email="g@example.com", cars=[])
@@ -87,20 +87,40 @@ class SuspendedOfficeCarTests(TestCase):
         page = self.client.get(reverse("office:car_edit", args=[car.pk]))
         self.assertEqual(page.status_code, 200)
         self.assertContains(page, "disabled")
+        self.assertContains(page, "Your office is paused, so cars can&#x27;t be changed.")
         self.assertNotContains(page, "Save car")
         self.assertEqual(self.client.post(reverse("office:car_edit", args=[car.pk]), NEW_CAR).status_code, 403)
         self.assertNotContains(self.client.get(reverse("office:cars")), "Add a car")
 
 
 class CarGoneWhileBookingTests(PinnedTodayMixin, TestCase):
-    def test_booking_a_car_paused_meanwhile_says_it_is_no_longer_available(self):
+    def test_booking_a_car_whose_office_was_paused_meanwhile_is_refused(self):
+        from rentals.booking import CarNotListed, create_reservation
+        from rentals.models import Reservation
         office = create_sample_office()
         car = office.cars.first()
-        url = reverse("reserve", args=[car.pk]) + f"?pickup_date={FRI_4}&return_date={SUN_6}"
+        Office.objects.filter(pk=office.pk).update(status=Office.Status.SUSPENDED)
+        with self.assertRaises(CarNotListed):
+            create_reservation(car, FRI_4, SUN_6, "Anna", "anna@example.com")
+        self.assertFalse(Reservation.objects.exists())
+
+    def test_the_booking_page_says_so(self):
         from unittest import mock
         from rentals.booking import CarNotListed
-        # The page found the car; between that and the save, the office was paused.
+        car = create_sample_office().cars.first()
+        url = reverse("reserve", args=[car.pk]) + f"?pickup_date={FRI_4}&return_date={SUN_6}"
         with mock.patch("rentals.views.tourist.create_reservation", side_effect=CarNotListed):
             response = self.client.post(url, {"name": "Anna", "email": "anna@example.com"})
         self.assertContains(response, "This car is no longer available")
-        self.assertEqual(Office.objects.count(), 1)
+
+
+class MassAssignmentTests(TestCase):
+    def test_status_cannot_be_set_through_the_form(self):
+        office = office_with_user()
+        self.client.force_login(office.user)
+        self.client.post(reverse("office:car_add"), {**NEW_CAR, "status": "removed"})
+        car = Car.objects.get()
+        self.assertEqual(car.status, Car.Status.ACTIVE)
+        self.client.post(reverse("office:car_edit", args=[car.pk]), {**NEW_CAR, "status": "removed"})
+        car.refresh_from_db()
+        self.assertEqual(car.status, Car.Status.ACTIVE)

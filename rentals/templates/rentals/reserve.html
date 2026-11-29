@@ -8,7 +8,7 @@
   {% if unavailable %}
     {# Focus lands here so screen readers and keyboard users meet the message first. #}
     <div class="page-message page-message-error" role="alert" tabindex="-1" autofocus>
-      <p>{% if unavailable is True %}These dates aren't available{% else %}{{ unavailable }}{% endif %}</p>
+      <p>{% if unavailable == "gone" %}This car is no longer available{% else %}These dates aren't available{% endif %}</p>
       <a href="{{ car_list_url }}">See other cars for these dates</a>
     </div>
   {% endif %}

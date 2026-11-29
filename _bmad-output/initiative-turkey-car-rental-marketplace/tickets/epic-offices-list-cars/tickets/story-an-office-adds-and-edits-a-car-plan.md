@@ -3,12 +3,12 @@ title: 'An office adds and edits a car'
 type: feature
 ticket: '2'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: '8c14b72'
 route: full
 route_source: auto
 risk: low
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -55,6 +55,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit a45f907), 6 findings. Fixed in the story 2.3 commit: read-only page says why (removed car or paused office); reservation admin filters by office; booking page message chosen by key, not a boolean; real CarNotListed test with a paused office; status can't be set through the car form (test). Noted for epic 5: `select_for_update(of=...)` needs MySQL, not MariaDB (PythonAnywhere is MySQL).
 
 ## Verification
 

@@ -62,7 +62,7 @@ class CarListPageTests(SampleCarsMixin, TestCase):
 
     def test_every_card_names_its_office_and_permit(self):
         response = self.client.get(car_list_url())
-        self.assertContains(response, "Bosphorus Rent · Permit TR-34-0001", count=5)
+        self.assertContains(response, "Bosphorus Rent · <span class=\"nowrap\">Permit TR-34-0001</span>", count=5)
 
 
 class ListedCarsTests(PinnedTodayMixin, TestCase):

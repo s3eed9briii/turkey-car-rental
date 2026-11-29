@@ -21,7 +21,8 @@ paused banner while the office is suspended. Pages fill the office_content block
     </div>
   {% endif %}
   {% for message in messages %}
-    <div class="page-message page-message-success" role="status"><p>{{ message }}</p></div>
+    <div class="page-message {% if message.level_tag == 'error' %}page-message-error{% else %}page-message-success{% endif %}"
+         role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}"><p>{{ message }}</p></div>
   {% endfor %}
   {% block office_content %}{% endblock %}
 {% endblock %}

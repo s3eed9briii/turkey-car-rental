@@ -9,6 +9,10 @@ from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
 
 
+DATES_TAKEN = "taken"  # reserve.html turns these into the message
+CAR_GONE = "gone"
+
+
 def dates_query(pickup_date, return_date):
     """The two dates as a URL query, e.g. "pickup_date=2026-12-04&return_date=2026-12-06"."""
     return urlencode({"pickup_date": pickup_date.isoformat(), "return_date": return_date.isoformat()})
@@ -64,7 +68,7 @@ def car_list(request):
     # Each car with a flag. The same overlap rule the booking uses (story 2),
     # so the list and the booking can never disagree.
     cars = []
-    for car in Car.objects.listed().select_related("office"):
+    for car in Car.objects.listed().select_related("office").prefetch_related("photos"):
         car.available = not overlapping(car, pickup_date, return_date).exists()
         add_prices(car, pickup_date, return_date)
         car.reserve_url = f"{reverse('reserve', args=[car.id])}?{query}"
@@ -96,7 +100,7 @@ def reserve(request, car_id):
     return_date = dates.cleaned_data["return_date"]
     add_prices(car, pickup_date, return_date)
 
-    unavailable = False
+    unavailable = ""  # or the message saying why this car can't be booked
     if request.method == "POST":
         form = ReservationForm(request.POST)
         if form.is_valid():
@@ -107,10 +111,10 @@ def reserve(request, car_id):
                 )
             except CarNotListed:
                 # Removed, or its office paused, while the form was open.
-                unavailable = "This car is no longer available"
+                unavailable = CAR_GONE
             except BookingUnavailable:
                 # Someone else booked it first: stay here, keep the details, save nothing.
-                unavailable = True
+                unavailable = DATES_TAKEN
             else:
                 # Remember the booking in this visitor's session only, then
                 # redirect so a reload never books twice.
@@ -118,11 +122,11 @@ def reserve(request, car_id):
                 return redirect("confirmation")
         else:
             # A field error: also say if the car is taken, so Anna isn't sent to fix a form that can't succeed.
-            unavailable = overlapping(car, pickup_date, return_date).exists()
+            unavailable = DATES_TAKEN if overlapping(car, pickup_date, return_date).exists() else ""
     else:
         form = ReservationForm()
         # Opened for a car that's already taken (e.g. an old link): show the same message.
-        unavailable = overlapping(car, pickup_date, return_date).exists()
+        unavailable = DATES_TAKEN if overlapping(car, pickup_date, return_date).exists() else ""
 
     query = dates_query(pickup_date, return_date)
     return render(

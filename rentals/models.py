@@ -98,6 +98,20 @@ class Car(models.Model):
         return f"{self.deposit_try:,} TRY"
 
 
+class CarPhoto(models.Model):
+    """One photo of a car (AD-11); made only by photos.save_photo. Position 1 is shown first."""
+
+    car = models.ForeignKey(Car, on_delete=models.CASCADE, related_name="photos")
+    image = models.ImageField(upload_to="cars/")
+    position = models.PositiveSmallIntegerField()
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return f"{self.car.name}, photo {self.position}"
+
+
 class Reservation(models.Model):
     """One saved booking request. Totals are stored as shown at booking time (R9)."""
 

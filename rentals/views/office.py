@@ -9,9 +9,9 @@ from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 
-from .. import offices
+from .. import offices, photos
 from ..forms import DUPLICATE_EMAIL, CarForm, OfficeApplyForm, OfficeLoginForm, OfficeSetPasswordForm
-from ..models import Car, Office
+from ..models import Car, CarPhoto, Office
 
 
 def apply(request):
@@ -130,7 +130,12 @@ def car_add(request):
 def car_edit(request, car_id):
     """Edit one of this office's cars; removed cars, or a paused office, see it read-only."""
     car = get_object_or_404(Car, pk=car_id, office=request.office)  # another office's car: 404
-    read_only = car.status == Car.Status.REMOVED or request.office.status != Office.Status.APPROVED
+    if car.status == Car.Status.REMOVED:
+        read_only = "This car is removed. You can see its details but not change them."
+    elif request.office.status != Office.Status.APPROVED:
+        read_only = "Your office is paused, so cars can't be changed."
+    else:
+        read_only = ""
     if request.method == "POST":
         if read_only:
             raise PermissionDenied
@@ -141,5 +146,60 @@ def car_edit(request, car_id):
             return redirect("office:car_edit", car.pk)
     else:
         form = CarForm(instance=car)
-    return render(request, "office/car_form.html",
-                  {"office": request.office, "form": form, "car": car, "read_only": read_only})
+    return render(request, "office/car_form.html", {
+        "office": request.office, "form": form, "car": car, "read_only": read_only,
+        "photos": car.photos.all(), "max_photos": photos.MAX_PHOTOS,
+    })
+
+
+
+def _active_car(request, car_id):
+    """One of this office's cars that may still change (not removed)."""
+    car = get_object_or_404(Car, pk=car_id, office=request.office)
+    if car.status != Car.Status.ACTIVE:
+        raise PermissionDenied
+    return car
+
+
+@office_required(changes=True)
+def photo_add(request, car_id):
+    """Add one or more photos from the car's edit page (R5)."""
+    car = _active_car(request, car_id)
+    if request.method != "POST":
+        return redirect("office:car_edit", car.pk)
+    uploads = request.FILES.getlist("photos")
+    if not uploads:
+        messages.error(request, "Choose a photo first.")
+    saved = 0
+    for upload in uploads:
+        try:
+            photos.save_photo(car, upload)
+            saved += 1
+        except photos.PhotoError as error:
+            messages.error(request, f"{upload.name}: {error}")
+    if saved:
+        messages.success(request, f"Photo{'s' if saved > 1 else ''} added.")
+    return redirect(f"{reverse('office:car_edit', args=[car.pk])}#photos")
+
+
+def _photo(request, car_id, photo_id):
+    car = _active_car(request, car_id)
+    return get_object_or_404(CarPhoto, pk=photo_id, car=car)
+
+
+@office_required(changes=True)
+def photo_remove(request, car_id, photo_id):
+    photo = _photo(request, car_id, photo_id)
+    if request.method == "POST":
+        photos.remove_photo(photo)
+        messages.success(request, "Photo removed.")
+    return redirect(f"{reverse('office:car_edit', args=[car_id])}#photos")
+
+
+@office_required(changes=True)
+def photo_first(request, car_id, photo_id):
+    photo = _photo(request, car_id, photo_id)
+    if request.method == "POST":
+        photos.make_first(photo)
+        messages.success(request, "Photo moved first.")
+    return redirect(f"{reverse('office:car_edit', args=[car_id])}#photos")

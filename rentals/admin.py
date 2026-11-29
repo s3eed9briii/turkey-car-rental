@@ -26,7 +26,7 @@ class ReservationAdmin(admin.ModelAdmin):
         "total_usd",
         "created_at",
     ]
-    list_filter = ["car"]
+    list_filter = ["car__office"]
     search_fields = ["name", "email"]
     ordering = ["-created_at"]
 

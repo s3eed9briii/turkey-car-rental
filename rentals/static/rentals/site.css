@@ -588,3 +588,17 @@ h1 {
 .back-link { margin: 0 0 var(--space-4); font-size: 14px; }
 .button-inline { width: auto; padding: 10px 18px; }
 .plain-fieldset { display: grid; gap: var(--field-gap); margin: 0; padding: 0; border: 0; min-width: 0; }
+
+/* Car photos (AD-11): a real photo fills the card's photo slot. */
+.photo-slot.has-photo::before, .photo-slot.has-photo::after { display: none; }
+.photo-slot.has-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-grid { list-style: none; margin: 0 0 var(--space-6); padding: 0; display: grid; gap: var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.photo-grid img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rounded-md); }
+.photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
+.photo-actions form { margin: 0; }
+.photo-actions .button-secondary { min-height: 36px; font-size: 13px; padding: 0 10px; }
+.photo-upload { display: grid; gap: var(--space-3); justify-items: start; }
+.photo-upload .input { padding: 10px; }
+.photos-section { margin-top: var(--space-8); }
+.nowrap { white-space: nowrap; }

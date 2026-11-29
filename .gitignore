@@ -13,3 +13,5 @@ staticfiles/
 .claude/
 _bmad/
 skills-lock.json
+# Uploaded car photos (each computer has its own)
+media/

@@ -1,13 +1,21 @@
 from django import forms
 from django.contrib import admin, messages
 from django.template.response import TemplateResponse
+from django.utils import timezone
 
 from . import booking, notifications, offices
 from .models import Car, EmailLog, Office, Reservation
 
 
+class OwnerActionsMixin:
+    """Actions marked permissions=["owner"] are for the owner (a superuser) only (AD-6)."""
+
+    def has_owner_permission(self, request):
+        return request.user.is_superuser
+
+
 @admin.register(Reservation)
-class ReservationAdmin(admin.ModelAdmin):
+class ReservationAdmin(OwnerActionsMixin, admin.ModelAdmin):
     """The owner's list of every booking across offices (R19), newest first.
 
     Read-only: adding or editing here would skip the booking rules (booking.py),
@@ -35,20 +43,22 @@ class ReservationAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False  # AD-3
 
-    def has_owner_permission(self, request):
-        return request.user.is_superuser
 
     @admin.action(description="Cancel selected bookings (emails tourist and office)", permissions=["owner"])
     def cancel_bookings(self, request, queryset):
-        cancelled = sum(booking.cancel_reservation(r, by=Reservation.CancelledBy.OWNER) for r in queryset)
+        # A booking already returned is history: cancelling it would only confuse the tourist.
+        current = [r for r in queryset if r.return_date >= timezone.localdate()]
+        cancelled = sum(booking.cancel_reservation(r, by=Reservation.CancelledBy.OWNER) for r in current)
         text = f"Cancelled {cancelled}."
-        if skipped := len(queryset) - cancelled:
+        if skipped := len(current) - cancelled:
             text += f" Skipped {skipped} already cancelled."
+        if past := len(queryset) - len(current):
+            text += f" Skipped {past} already over."
         self.message_user(request, text, messages.SUCCESS if cancelled else messages.WARNING)
 
 
 @admin.register(Office)
-class OfficeAdmin(admin.ModelAdmin):
+class OfficeAdmin(OwnerActionsMixin, admin.ModelAdmin):
     """The owner's list of offices with status and permit number (R5).
 
     Offices join through /office/apply/, so there is no Add button. Status and the
@@ -70,8 +80,6 @@ class OfficeAdmin(admin.ModelAdmin):
         # Deleting would orphan the office's login; the owner suspends instead.
         return False
 
-    def has_owner_permission(self, request):
-        return request.user.is_superuser  # approving creates a login: the owner's call
 
     def get_readonly_fields(self, request, obj=None):
         # Once the office has a login, its email is that login: keep them equal (AD-5).
@@ -159,21 +167,22 @@ class EmailLogAdmin(admin.ModelAdmin):
 
 
 class RemoveReasonForm(forms.Form):
-    reason = forms.CharField(label="Reason (sent to the office)", max_length=200,
+    reason = forms.CharField(label="Reason (sent to the office)",
+                             max_length=Car._meta.get_field("removed_reason").max_length,
                              widget=forms.TextInput(attrs={"size": 60}))
 
 
 @admin.register(Car)
-class CarAdmin(admin.ModelAdmin):
+class CarAdmin(OwnerActionsMixin, admin.ModelAdmin):
     """Every office's cars, read-only: offices manage their own cars. The owner can
     remove a listing with a reason (R20, AD-6); its bookings stay valid (AD-3)."""
 
     list_display = ["name", "office", "status", "daily_rate_try", "transmission", "seats",
                     "removed_by", "removed_reason"]
+    list_filter = ["status", "office"]
+    search_fields = ["name", "office__name"]
     actions = ["remove_listings"]
 
-    def has_owner_permission(self, request):
-        return request.user.is_superuser
 
     @admin.action(description="Remove selected listings (asks for a reason, emails the office)",
                   permissions=["owner"])
@@ -183,7 +192,7 @@ class CarAdmin(admin.ModelAdmin):
         if form.is_bound and form.is_valid():
             removed = sum(
                 offices.remove_car(car, by=Car.RemovedBy.OWNER, reason=form.cleaned_data["reason"])
-                for car in queryset
+                for car in queryset.select_related("office")
             )
             text = f"Removed {removed}."
             if skipped := len(queryset) - removed:
@@ -193,13 +202,11 @@ class CarAdmin(admin.ModelAdmin):
         return TemplateResponse(request, "admin/rentals/car/remove_reason.html", {
             **self.admin_site.each_context(request),
             "title": "Remove listings",
-            "cars": queryset,
+            "cars": queryset.select_related("office"),
             "form": form,
             "action_checkbox_name": admin.helpers.ACTION_CHECKBOX_NAME,
             "opts": self.model._meta,
         })
-    list_filter = ["status", "office"]
-    search_fields = ["name", "office__name"]
 
     def has_add_permission(self, request):
         return False

@@ -210,6 +210,10 @@ class Reservation(models.Model):
         return f"{self.deposit_try:,} TRY"
 
     @property
+    def cancelled_by_owner(self):
+        return self.cancelled_by == self.CancelledBy.OWNER
+
+    @property
     def tourist_can_cancel(self):
         """Confirmed, and today (Istanbul) is no later than the last cancel day (R15, R16)."""
         return self.status == self.Status.CONFIRMED and timezone.localdate() <= self.last_cancel_day

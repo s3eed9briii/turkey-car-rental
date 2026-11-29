@@ -1,6 +1,6 @@
 {% autoescape off %}{% load rentals_extras %}Hello {{ r.office_name }},
 
-A booking of your car is cancelled{% if r.cancelled_by == "owner" %} by Istanbul Car Rental{% else %} by the tourist{% endif %}. The dates are free again.
+A booking of your car is cancelled{% if r.cancelled_by_owner %} by Istanbul Car Rental{% else %} by the tourist{% endif %}. The dates are free again.
 
 Car: {{ r.car_name }}
 Pickup: {{ r.pickup_date|date:"l j F Y" }}

@@ -3,12 +3,12 @@ title: 'The owner removes a listing with a reason'
 type: feature
 ticket: '4'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: '7201915'
 route: full
 route_source: auto
 risk: low
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -44,6 +44,8 @@ review_loop_iteration: 0
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Reviewed with the epic (1 lens): fixes went to story 4.5.
 
 ## Verification
 

@@ -172,7 +172,7 @@ def cancel_reservation(reservation, by):
         if reservation.status != Reservation.Status.CONFIRMED:
             return False
         if by == Reservation.CancelledBy.TOURIST and not reservation.tourist_can_cancel:
-            raise TooLateToCancel(reservation.office_phone)
+            raise TooLateToCancel
         reservation.status = Reservation.Status.CANCELLED
         reservation.cancelled_by = by
         reservation.cancelled_at = timezone.now()

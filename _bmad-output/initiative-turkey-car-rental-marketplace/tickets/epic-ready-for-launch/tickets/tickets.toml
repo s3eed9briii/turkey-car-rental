@@ -1,0 +1,45 @@
+# Stories of epic-ready-for-launch, in build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Privacy, terms and contact pages on every page"
+description = "Pages /privacy/, /terms/ and /contact/ with draft text marked for the lawyer (OQ-5 to OQ-10), a footer linking them on every tourist and office page, and a privacy line with link above the booking button (R23)."
+verify = "Every tourist and office page links the three pages; the booking form shows the privacy line before Reserve; the drafts say they await legal review."
+covers = ["R23"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Production settings for PythonAnywhere EU"
+description = "Settings read MySQL from DJANGO_DB_* (SQLite when absent), utf8mb4, security headers (HSTS, secure cookies, SSL redirect behind the proxy), MEDIA served by a static mapping, mysqlclient in a production requirements file, and a check --deploy that passes with real env values (AD-12)."
+verify = "With DJANGO_DB_* set, Django uses MySQL with utf8mb4; manage.py check --deploy passes with real-looking env values; without them, development is unchanged."
+covers = ["R24"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Daily backups and the launch guide"
+description = "A backup script (mysqldump plus media archive into ~/backups/, keeping 14 days) for a PythonAnywhere scheduled task, restore steps, and DEPLOY.md rewritten for the EU Developer account, Brevo, the domain, HTTPS, the MySQL 8.4 check and the cutover from v1 (AD-12, AD-13)."
+verify = "The script runs against a local SQLite stand-in without errors and deletes archives older than 14 days; DEPLOY.md walks Saeed through every launch step in order."
+covers = ["R24"]
+after = [2]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Refactor sweep and launch checklist"
+description = "Cleanup only, scoped at its start from what earlier plans and reviews deferred, plus one end-to-end test of the whole three-sided flow and the launch checklist (open questions that gate the public launch)."
+verify = "All tests pass and the office-joins, lists-a-car, tourist-books, cancels and owner-acts flow works end to end in one test."
+covers = []
+after = [1, 2, 3]
+hitl = false
+risk = "low"

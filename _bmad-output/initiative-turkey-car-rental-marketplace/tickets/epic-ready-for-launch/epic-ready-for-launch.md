@@ -4,7 +4,7 @@ title: "Ready for launch"
 parent: initiative-turkey-car-rental-marketplace
 covers: [R23, R24]
 after: [epic-bookings-under-control]
-refined: false
+refined: true
 risk: medium
 ---
 

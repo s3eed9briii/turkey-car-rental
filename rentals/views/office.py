@@ -117,7 +117,8 @@ HOME_BOOKINGS = 10
 @office_required
 def home(request):
     """Upcoming bookings first, then cars (EXPERIENCE.md)."""
-    upcoming = list(_upcoming(request.office)[:HOME_BOOKINGS + 1])
+    # Home: only bookings still going ahead; the bookings page also shows cancelled ones.
+    upcoming = list(_upcoming(request.office).filter(status=Reservation.Status.CONFIRMED)[:HOME_BOOKINGS + 1])
     return render(request, "office/home.html", {
         "office": request.office,
         "bookings": upcoming[:HOME_BOOKINGS],

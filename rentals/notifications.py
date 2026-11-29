@@ -213,7 +213,7 @@ def booking_cancelled_to_tourist(reservation):
         "booking_cancelled_tourist", {"r": reservation},
         office=reservation.car.office, reservation=reservation,
         # The owner cancelled: questions go to the owner; otherwise to the office.
-        reply_to=settings.OWNER_EMAIL if reservation.cancelled_by == "owner" else reservation.car.office.email,
+        reply_to=settings.OWNER_EMAIL if reservation.cancelled_by_owner else reservation.car.office.email,
     )
 
 
@@ -223,7 +223,8 @@ def booking_cancelled_to_office(reservation):
         reservation.car.office.email,
         f"Booking cancelled: {reservation.car_name}, {_day(reservation.pickup_date)} to {_day(reservation.return_date)}",
         "booking_cancelled_office", {"r": reservation},
-        office=reservation.car.office, reservation=reservation, reply_to=reservation.email,
+        office=reservation.car.office, reservation=reservation,
+        reply_to=settings.OWNER_EMAIL if reservation.cancelled_by_owner else reservation.email,
     )
 
 

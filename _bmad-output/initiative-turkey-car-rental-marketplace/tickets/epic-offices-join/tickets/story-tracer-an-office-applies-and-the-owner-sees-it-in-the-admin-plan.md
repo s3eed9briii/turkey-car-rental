@@ -1,9 +1,9 @@
 ---
 title: 'Tracer: an office applies and the owner sees it in the admin'
 type: feature
-ticket: '1.2'
+ticket: '2'
 created: '2026-11-29'
-status: built
+status: done
 baseline_revision: '1601feaef4c204ae064b79c572323cfd7c6a657f'
 route: full
 route_source: auto

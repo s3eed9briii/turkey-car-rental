@@ -95,8 +95,7 @@ def create_reservation(car, pickup_date, return_date, name, email, shown_total_t
         total_try = trip_total_try(car, pickup_date, return_date)
         if total_try != shown_total_try:
             raise PriceChanged("The price changed; please check it again.")
-        office = car.office
-        reservation = Reservation.objects.create(
+        reservation = Reservation(
             car=car,
             pickup_date=pickup_date,
             return_date=return_date,
@@ -104,17 +103,9 @@ def create_reservation(car, pickup_date, return_date, name, email, shown_total_t
             email=email,
             total_try=total_try,
             total_usd=try_to_usd(total_try),
-            car_name=car.name,
-            transmission=car.transmission,
-            deposit_try=car.deposit_try,
-            fuel_policy=car.fuel_policy,
-            mileage_limit=car.mileage_limit,
-            included=car.included,
-            office_name=office.name,
-            office_address=office.address,
-            office_phone=office.phone,
-            office_email=office.email,
         )
+        reservation.copy_snapshot(car)
+        reservation.save()
         # After commit, so a booking that fails to save sends nothing (AD-10).
         notifications.queue(notifications.booking_confirmed, reservation)
         notifications.queue(notifications.booking_received, reservation)
@@ -158,5 +149,5 @@ def remove_block(block):
 
 
 def last_cancel_day(reservation):
-    """The last day a tourist may cancel online: the day before pickup, Istanbul (AD-9)."""
-    return reservation.pickup_date - timedelta(days=1)
+    """The one cut-off (AD-9): the day before pickup, Istanbul (Reservation.last_cancel_day)."""
+    return reservation.last_cancel_day

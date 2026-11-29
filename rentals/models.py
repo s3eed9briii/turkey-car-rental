@@ -1,4 +1,5 @@
 import secrets
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -200,6 +201,20 @@ class Reservation(models.Model):
 
     def deposit_display(self):
         return f"{self.deposit_try:,} TRY"
+
+    @property
+    def last_cancel_day(self):
+        """The last day the tourist may cancel online: the day before pickup, Istanbul (AD-9)."""
+        return self.pickup_date - timedelta(days=1)
+
+    def copy_snapshot(self, car):
+        """Copy the car, its terms and its office as the tourist sees them now (AD-8)."""
+        office = car.office
+        self.car_name, self.transmission = car.name, car.transmission
+        self.deposit_try, self.fuel_policy = car.deposit_try, car.fuel_policy
+        self.mileage_limit, self.included = car.mileage_limit, car.included
+        self.office_name, self.office_address = office.name, office.address
+        self.office_phone, self.office_email = office.phone, office.email
 
 
 class EmailLog(models.Model):

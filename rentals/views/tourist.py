@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.cache import never_cache
 
 from ..booking import BookingUnavailable, CarNotListed, PriceChanged, create_reservation, is_available, with_availability
 from ..forms import ReservationForm, SearchForm
@@ -178,10 +179,16 @@ def confirmation(request):
     )
 
 
+@never_cache
 def booking(request, token):
-    """The tourist's own booking, found only by its secret token (AD-9)."""
+    """The tourist's own booking, found only by its secret token (AD-9).
+
+    Never cached, and search engines are told not to index it.
+    """
     reservation = get_object_or_404(Reservation, cancel_token=token)
-    return render(request, "rentals/booking.html", {
+    response = render(request, "rentals/booking.html", {
         "reservation": reservation,
         "days": rental_days(reservation.pickup_date, reservation.return_date),
     })
+    response["X-Robots-Tag"] = "noindex, nofollow"
+    return response

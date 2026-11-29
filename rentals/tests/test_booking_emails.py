@@ -112,3 +112,67 @@ class PriceEdgeTests(PinnedTodayMixin, TestCase):
         self.assertFalse(car.booked)
         self.assertFalse(has_future_bookings(self.car))
         self.assertEqual(Office.objects.count(), 1)
+
+
+@override_settings(SITE_URL="https://cars.example.com")
+class EpicThreeSweepTests(PinnedTodayMixin, TestCase):
+    """Story 3.4: fixes found by the epic review."""
+
+    def setUp(self):
+        super().setUp()
+        self.office = create_sample_office()
+        self.car = Car.objects.get(name="Toyota Corolla")
+
+    def failed_booking(self):
+        from smtplib import SMTPException
+        from unittest import mock
+        with mock.patch("rentals.notifications.send_mail", side_effect=SMTPException("down")):
+            with self.captureOnCommitCallbacks(execute=True):
+                return book(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
+
+    def test_resend_goes_to_the_offices_current_address(self):
+        self.failed_booking()
+        Office.objects.filter(pk=self.office.pk).update(email="new-desk@example.com")
+        failed = EmailLog.objects.get(kind="booking_received")
+        new = notifications.resend(failed)
+        self.assertEqual((new.to, new.status), ("new-desk@example.com", EmailLog.Status.SENT))
+        self.assertEqual(mail.outbox[-1].to, ["new-desk@example.com"])
+        self.assertEqual(mail.outbox[-1].reply_to, ["anna@example.com"])
+
+    def test_a_cancelled_booking_is_never_reconfirmed(self):
+        r = self.failed_booking()
+        Reservation.objects.filter(pk=r.pk).update(status=Reservation.Status.CANCELLED)
+        self.assertIsNone(notifications.resend(EmailLog.objects.get(kind="booking_confirmed")))
+        self.assertEqual(mail.outbox, [])
+
+    def test_private_page_is_not_cached_or_indexed(self):
+        r = book(self.car, FRI_4, SUN_6)
+        page = self.client.get(reverse("booking", args=[r.cancel_token]))
+        self.assertEqual(page["X-Robots-Tag"], "noindex, nofollow")
+        self.assertIn("no-store", page["Cache-Control"])
+
+    def test_cancelled_booking_page_says_so(self):
+        r = book(self.car, FRI_4, SUN_6)
+        Reservation.objects.filter(pk=r.pk).update(status=Reservation.Status.CANCELLED)
+        self.assertContains(self.client.get(reverse("booking", args=[r.cancel_token])), "This booking is cancelled.")
+
+
+class TwoOfficesJourneyTests(PinnedTodayMixin, TestCase):
+    """Epic 3 end to end: search across two offices, book, both sides told, confirmation."""
+
+    def test_search_book_email_confirm(self):
+        create_sample_office()
+        create_sample_office(name="Galata Cars", email="galata@example.com", permit_number="TR-34-0002",
+                             cars=[("Seat Leon", "Manual", 5, 1600, 5000, "Full-to-full", "Unlimited", "Basic")])
+        dates = "?pickup_date=2026-12-04&return_date=2026-12-06"
+        page = self.client.get(reverse("car_list") + dates)
+        self.assertContains(page, "Permit TR-34-0001")
+        self.assertContains(page, "Galata Cars · <span class=\"nowrap\">Permit TR-34-0002</span>")
+        leon = Car.objects.get(name="Seat Leon")
+        with self.captureOnCommitCallbacks(execute=True):
+            done = self.client.post(reverse("reserve", args=[leon.pk]) + dates,
+                                    {"name": "Anna", "email": "anna@example.com", "shown_total_try": "3200"},
+                                    follow=True)
+        self.assertContains(done, "Galata Cars")
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["anna@example.com", "galata@example.com"])
+        self.assertContains(self.client.get(reverse("car_list") + dates), "Not available for these dates")

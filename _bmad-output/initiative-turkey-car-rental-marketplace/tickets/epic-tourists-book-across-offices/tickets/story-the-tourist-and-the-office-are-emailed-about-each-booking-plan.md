@@ -3,12 +3,12 @@ title: 'The tourist and the office are emailed about each booking'
 type: feature
 ticket: '2'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: '17ba38a'
 route: full
 route_source: auto
 risk: low
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -53,6 +53,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Reviewed with the epic (1 lens): fixes went to story 3.4.
 
 ## Verification
 

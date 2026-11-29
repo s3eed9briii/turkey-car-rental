@@ -4,7 +4,7 @@ title: "Bookings stay under control"
 parent: initiative-turkey-car-rental-marketplace
 covers: [R15, R16, R17, R18, R19, R20, R22]
 after: [epic-tourists-book-across-offices]
-refined: false
+refined: true
 risk: medium
 ---
 

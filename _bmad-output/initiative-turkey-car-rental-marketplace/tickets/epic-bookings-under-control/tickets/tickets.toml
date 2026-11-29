@@ -1,0 +1,56 @@
+# Stories of epic-bookings-under-control, in build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A tourist cancels through the private link"
+description = "booking.cancel_reservation(reservation, by=TOURIST|OWNER) under the car lock, idempotent (AD-3); the private booking page gets 'Cancel booking' with a confirm step until the end of last_cancel_day; from the pickup day it refuses and shows the office's phone (R16); every cancellation emails the tourist and the office once (R17)."
+verify = "Cancelling the day before pickup frees the dates and sends two emails; cancelling twice changes nothing; on the pickup day the page shows 'Online cancellation ended. Please call the office: [phone].'"
+covers = ["R15", "R16", "R17"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "An office sees its bookings"
+description = "The office home lists upcoming bookings first (car, pickup, return, tourist name, email, total, status) and /office/bookings/ lists all of them, only for this office's cars (AD-4), read from the snapshot (AD-8); a suspended office still sees them."
+verify = "An office sees its own bookings, upcoming first, with status; another office's bookings never appear."
+covers = ["R18"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The owner sees and cancels bookings in the admin"
+description = "The admin reservations list shows every booking across offices with office and status, newest first, searchable by tourist name or email (R19); delete is off (AD-3); a 'Cancel selected bookings' action calls cancel_reservation(by=OWNER), emailing both sides (R22); offices can't cancel."
+verify = "The owner finds a booking by email, cancels it, both sides are emailed once and the dates are free; no delete button exists."
+covers = ["R19", "R22"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "The owner removes a listing with a reason"
+description = "An admin action on cars asks for a reason on an intermediate page, then calls offices.remove_car(car, by=OWNER, reason); the car leaves the tourist site at once, its confirmed bookings stay valid, and the office is emailed the reason (R20)."
+verify = "After the owner removes a car with a future booking, the car is gone from the list, the booking stays confirmed, and the office gets an email with the reason."
+covers = ["R20"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scoped at its start from what earlier plans and reviews deferred; scope pushed out of another story is a new story."
+verify = "All tests pass and the book, cancel, office list and owner cancel flow works end to end."
+covers = []
+after = [1, 2, 3, 4]
+hitl = false
+risk = "low"

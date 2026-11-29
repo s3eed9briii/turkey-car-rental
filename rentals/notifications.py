@@ -102,16 +102,12 @@ def resend(log):
     if log.status != EmailLog.Status.FAILED:
         return None
     if log.kind in REBUILT_ON_RESEND:
-        if log.kind in BOOKING_EMAILS:
-            about = log.reservation
-            if about is None:
-                return None
-        else:
-            about = log.office
-            if about is None or not about.can_get_password_link:
-                return None  # the link would be refused; stays failed
+        email_function, about_what = REBUILT_ON_RESEND[log.kind]
+        about = getattr(log, about_what)
+        if about is None or not _still_worth_sending(log.kind, about):
+            return None  # stays failed
         try:
-            new_log = REBUILT_ON_RESEND[log.kind](about)
+            new_log = email_function(about)
         except Exception:
             logger.exception("Could not rebuild email %s", log.pk)
             return None
@@ -188,22 +184,21 @@ def booking_link(reservation):
 
 def booking_confirmed(reservation):
     """Tell the tourist their booking, where to collect the car and how to cancel (R12)."""
-    from .booking import last_cancel_day  # booking.py imports this module
     link = booking_link(reservation)
     return _send(
         reservation.email,
         f"Your booking: {reservation.car_name}, {_day(reservation.pickup_date)}",
         "booking_confirmed",
-        {"r": reservation, "link": link, "last_cancel_day": last_cancel_day(reservation)},
+        {"r": reservation, "link": link, "last_cancel_day": reservation.last_cancel_day},
         office=reservation.car.office, reservation=reservation,
-        reply_to=reservation.office_email, secret=link,
+        reply_to=reservation.car.office.email, secret=link,  # the office's current address
     )
 
 
 def booking_received(reservation):
     """Tell the office about a new booking of one of its cars (R13)."""
     return _send(
-        reservation.office_email,
+        reservation.car.office.email,  # current address, even if it changed since booking
         f"New booking: {reservation.car_name}, {_day(reservation.pickup_date)} to {_day(reservation.return_date)}",
         "booking_received",
         {"r": reservation, "office_link": absolute(reverse("office:home"))},
@@ -211,10 +206,17 @@ def booking_received(reservation):
     )
 
 
-# Emails whose private link must be rebuilt when resent (it was never stored).
+# Emails rebuilt when resent: their private link was never stored, or their address
+# may have changed. Each maps to (email function, what it is about).
 REBUILT_ON_RESEND = {
-    "office_approved": office_approved,
-    "office_password_link": office_password_link,
-    "booking_confirmed": booking_confirmed,
+    "office_approved": (office_approved, "office"),
+    "office_password_link": (office_password_link, "office"),
+    "booking_confirmed": (booking_confirmed, "reservation"),
+    "booking_received": (booking_received, "reservation"),
 }
-BOOKING_EMAILS = {"booking_confirmed"}
+
+
+def _still_worth_sending(kind, about):
+    if kind in ("office_approved", "office_password_link"):
+        return about.can_get_password_link  # any other office's link would be refused
+    return about.status == about.Status.CONFIRMED  # never "your car is booked" after a cancel

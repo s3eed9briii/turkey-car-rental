@@ -57,7 +57,8 @@ class OfficeAdmin(admin.ModelAdmin):
     list_filter = ["status"]
     search_fields = ["name", "email", "permit_number"]
     readonly_fields = ["status", "user", "created_at"]
-    actions = ["approve_offices", "reject_offices", "suspend_offices", "reinstate_offices"]
+    actions = ["approve_offices", "reject_offices", "suspend_offices", "reinstate_offices",
+               "send_password_links"]
 
     def has_add_permission(self, request):
         return False
@@ -103,6 +104,10 @@ class OfficeAdmin(admin.ModelAdmin):
     def reinstate_offices(self, request, queryset):
         self._run(request, queryset, offices.reinstate, "Reinstated")
 
+    @admin.action(description="Email a new set-password link (approved offices)", permissions=["owner"])
+    def send_password_links(self, request, queryset):
+        self._run(request, queryset, offices.send_password_link, "Emailed a link to")
+
 
 @admin.register(EmailLog)
 class EmailLogAdmin(admin.ModelAdmin):
@@ -134,9 +139,13 @@ class EmailLogAdmin(admin.ModelAdmin):
     @admin.action(description="Resend selected failed emails", permissions=["resend"])
     def resend_emails(self, request, queryset):
         failed_logs = [log for log in queryset if log.status == EmailLog.Status.FAILED]
-        logs = [notifications.resend(log) for log in failed_logs]
-        sent = sum(log.status == EmailLog.Status.SENT for log in logs)
-        text = f"Sent {sent}, failed {len(logs) - sent}."
-        if skipped := len(queryset) - len(failed_logs):
-            text += f" Skipped {skipped} already sent."
-        self.message_user(request, text, messages.SUCCESS if sent == len(logs) else messages.WARNING)
+        results = [notifications.resend(log) for log in failed_logs]
+        tried = [log for log in results if log is not None]
+        sent = sum(log.status == EmailLog.Status.SENT for log in tried)
+        text = f"Sent {sent}, failed {len(tried) - sent}."
+        if not_tried := len(results) - len(tried):
+            text += f" Not resent {not_tried} (the office is no longer approved)."
+        if not_failed := len(queryset) - len(failed_logs):
+            text += f" Skipped {not_failed} not failed."
+        ok = sent == len(results)
+        self.message_user(request, text, messages.SUCCESS if ok else messages.WARNING)

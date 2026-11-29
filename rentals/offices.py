@@ -85,3 +85,12 @@ def suspend(office):
 def reinstate(office):
     """Make a suspended office active again, with the same user (R3)."""
     return _move(office, Status.SUSPENDED, Status.APPROVED, notifications.office_reinstated)
+
+
+def send_password_link(office):
+    """Email an approved office a fresh set-password link (R4: the owner resets passwords)."""
+    office.refresh_from_db()
+    if office.status != Status.APPROVED or office.user is None:
+        return False
+    notifications.queue(notifications.office_password_link, office)
+    return True

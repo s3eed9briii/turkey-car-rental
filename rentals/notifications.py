@@ -10,7 +10,7 @@ from functools import partial
 
 from django.conf import settings
 from django.contrib.auth.tokens import default_token_generator
-from django.core.mail import send_mail
+from django.core.mail import EmailMessage
 from django.db import transaction
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -21,6 +21,11 @@ from django.utils.http import urlsafe_base64_encode
 from .models import EmailLog
 
 logger = logging.getLogger(__name__)
+
+
+def send_mail(subject, body, to):
+    """Send one plain-text email; replies go to the owner (the sender is a no-reply address)."""
+    EmailMessage(subject, body, to=to, reply_to=[settings.OWNER_EMAIL]).send()
 
 SUBJECT_MAX = EmailLog._meta.get_field("subject").max_length
 
@@ -49,7 +54,7 @@ LINK_REMOVED = "[one-time link removed]"
 def _deliver(log, body=None):
     """Try to send one logged email (body: the real text, if the saved one hides a link)."""
     try:
-        send_mail(log.subject, body or log.body, None, [log.to])
+        send_mail(log.subject, body or log.body, [log.to])
     except Exception as error:  # SMTP down, bad login, timeout...: record, never raise
         log.status = EmailLog.Status.FAILED
         log.error = f"{type(error).__name__}: {error}"
@@ -80,15 +85,20 @@ def resend(log):
 
     An email with a one-time link is rebuilt with a fresh link, as a new log row,
     and the old row becomes "replaced"; only while the office is still approved
-    (any other office could not use the link).
+    (any other office could not use the link). Returns the row that was sent
+    (or failed again), or None when nothing was tried.
     """
     if log.status != EmailLog.Status.FAILED:
-        return log
+        return None
     if log.kind in REBUILT_ON_RESEND:
         office = log.office
         if office is None or office.status != office.Status.APPROVED or office.user is None:
-            return log  # nothing useful to send; stays failed
-        new_log = REBUILT_ON_RESEND[log.kind](office)
+            return None  # the link would be refused; stays failed
+        try:
+            new_log = REBUILT_ON_RESEND[log.kind](office)
+        except Exception:
+            logger.exception("Could not rebuild email %s", log.pk)
+            return None
         log.status = EmailLog.Status.REPLACED
         log.error = f"Resent as email #{new_log.pk} ({new_log.get_status_display().lower()})."
         log.save()
@@ -155,5 +165,17 @@ def office_reinstated(office):
     return _send(office.email, "Your office is active again", "office_reinstated",
                  {"office": office, "login_link": absolute(reverse("office:login"))}, office=office)
 
+
+def office_password_link(office):
+    """A fresh set-password link the owner sends on request (R4)."""
+    return _send(
+        office.email,
+        "Choose a new password",
+        "office_password_link",
+        {"office": office, "link": (link := set_password_link(office.user))},
+        office=office,
+        secret=link,
+    )
+
 # Emails whose one-time link must be fresh when resent.
-REBUILT_ON_RESEND = {"office_approved": office_approved}
+REBUILT_ON_RESEND = {"office_approved": office_approved, "office_password_link": office_password_link}

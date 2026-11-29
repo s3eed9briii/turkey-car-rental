@@ -80,3 +80,42 @@ class SuspendAdminTests(TestCase):
             self.assertContains(response, word)
             office.refresh_from_db()
             self.assertEqual(office.status, status)
+
+
+class SuspendReviewTests(TestCase):
+    """Story 6 review: replies reach the owner, bodies say where to log in, staff can't suspend."""
+
+    def test_suspend_email_has_login_link_and_replies_go_to_the_owner(self):
+        office = office_with_user()
+        with self.settings(OWNER_EMAIL="saeed@example.com", SITE_URL="https://cars.example.com"):
+            with self.captureOnCommitCallbacks(execute=True):
+                offices.suspend(office)
+        email = mail.outbox[0]
+        self.assertIn("https://cars.example.com/office/login/", email.body)
+        self.assertEqual(email.reply_to, ["saeed@example.com"])
+
+    def test_staff_who_are_not_the_owner_see_no_office_actions(self):
+        from django.contrib.auth.models import Permission
+        office_with_user()
+        staff = User.objects.create_user("helper", "h@example.com", "test-only-password", is_staff=True)
+        staff.user_permissions.add(*Permission.objects.filter(codename__in=["view_office", "change_office"]))
+        self.client.force_login(staff)
+        page = self.client.get(reverse("admin:rentals_office_changelist"))
+        for action in ("suspend_offices", "reinstate_offices", "send_password_links"):
+            self.assertNotContains(page, action)
+
+    def test_admin_says_when_a_failed_link_email_is_not_resent(self):
+        from smtplib import SMTPException
+        from unittest import mock
+        from rentals.models import EmailLog
+        office = office_with_user()
+        with mock.patch("rentals.notifications.send_mail", side_effect=SMTPException("down")):
+            with self.captureOnCommitCallbacks(execute=True):
+                offices.send_password_link(office)
+        offices.suspend(office)
+        owner = User.objects.create_superuser("owner", "owner@example.com", "test-only-password")
+        self.client.force_login(owner)
+        log = EmailLog.objects.get(kind="office_password_link")
+        response = self.client.post(reverse("admin:rentals_emaillog_changelist"),
+                                    {"action": "resend_emails", "_selected_action": [log.pk]}, follow=True)
+        self.assertContains(response, "Not resent 1 (the office is no longer approved).")

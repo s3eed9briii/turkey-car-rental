@@ -3,7 +3,7 @@ import re
 
 from django.db import migrations
 
-LINK = re.compile(r"https?://\S*/office/set-password/\S+")
+LINK = re.compile(r"\S*/office/set-password/\S+")
 
 
 def redact(apps, schema_editor):

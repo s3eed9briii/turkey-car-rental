@@ -3,12 +3,12 @@ title: 'The owner suspends and reinstates an office'
 type: feature
 ticket: '6'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: '0fb04f0'
 route: full
 route_source: auto
 risk: low
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -54,6 +54,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit 4c01733), 5 findings, all fixed in the story 1.7 commit: every email now has Reply-To = OWNER_EMAIL (the sender is a no-reply address, and the emails say "reply to this email"); the admin resend message separates "not resent (office no longer approved)" and "not failed"; migration 0009 also catches links without a scheme; a crash while rebuilding an email is logged, not a 500; tests for email bodies, reply-to and staff without owner rights.
 
 ## Verification
 

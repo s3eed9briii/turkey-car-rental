@@ -121,7 +121,7 @@ class HardeningTests(TestCase):
         log = EmailLog.objects.create(to="a@example.com", subject="S", body="B", status=EmailLog.Status.SENT)
         response = self.client.post(reverse("admin:rentals_emaillog_changelist"),
                                     {"action": "resend_emails", "_selected_action": [log.pk]}, follow=True)
-        self.assertContains(response, "Skipped 1 already sent.")
+        self.assertContains(response, "Skipped 1 not failed.")
         self.assertEqual(mail.outbox, [])
 
 

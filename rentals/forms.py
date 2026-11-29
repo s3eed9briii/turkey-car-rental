@@ -1,6 +1,8 @@
 from django import forms
 from django.utils import timezone
 
+from .models import Office
+
 
 class DateInput(forms.DateInput):
     """A native date picker (the phone's own calendar opens)."""
@@ -93,3 +95,32 @@ class ReservationForm(FirstErrorMixin, forms.Form):
             "invalid": "Please enter a valid email",
         },
     )
+
+
+DUPLICATE_EMAIL = "An office with this email has already applied"
+
+
+class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
+    """An office applies with its business details (R1). The new office is "applied"."""
+
+    class Meta:
+        model = Office
+        fields = ["name", "address", "phone", "email", "permit_number"]
+        labels = {"name": "Business name", "permit_number": "Rental permit number"}
+        error_messages = {
+            "name": {"required": "Please enter your business name"},
+            "address": {"required": "Please enter your address"},
+            "phone": {"required": "Please enter a phone number"},
+            "email": {
+                "required": "Please enter a valid email",
+                "invalid": "Please enter a valid email",
+            },
+            "permit_number": {"required": "Please enter your rental permit number"},
+        }
+
+    def clean_email(self):
+        # One login per email, whatever its case (AD-5), so store it lower-cased.
+        email = self.cleaned_data["email"].lower()
+        if Office.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(DUPLICATE_EMAIL)
+        return email

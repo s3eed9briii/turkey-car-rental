@@ -1,0 +1,21 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}List your cars · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<div class="narrow-page">
+  <h1>List your cars</h1>
+  <p class="lead">We check every office before it goes live.</p>
+
+  {# novalidate: we show our own friendly messages instead of the browser's. #}
+  <form method="post" novalidate class="booking-form">
+    {% csrf_token %}
+    {% include "rentals/field.html" with field=form.name type="text" autocomplete="organization" focus=form.first_error_field %}
+    {% include "rentals/field.html" with field=form.address type="text" autocomplete="street-address" focus=form.first_error_field %}
+    {% include "rentals/field.html" with field=form.phone type="tel" autocomplete="tel" focus=form.first_error_field %}
+    {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=form.first_error_field %}
+    {% include "rentals/field.html" with field=form.permit_number type="text" focus=form.first_error_field %}
+    <button type="submit" class="button">Apply</button>
+  </form>
+</div>
+{% endblock %}

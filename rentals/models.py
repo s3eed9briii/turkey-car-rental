@@ -1,6 +1,39 @@
 from django.db import models
 
 
+class Office(models.Model):
+    """A rental office that applied to sell on the site (R1).
+
+    Only offices.py changes `status` (AD-14, from story 4); the admin shows it read-only.
+    """
+
+    class Status(models.TextChoices):
+        APPLIED = "applied", "Applied"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        SUSPENDED = "suspended", "Suspended"
+
+    name = models.CharField("business name", max_length=100)
+    address = models.CharField(max_length=200)
+    phone = models.CharField(max_length=30)
+    # Always stored lower-cased (OfficeApplyForm); becomes the office user's login (AD-5).
+    email = models.EmailField(unique=True)
+    permit_number = models.CharField("rental permit number", max_length=50)
+    status = models.CharField(max_length=10, choices=Status, default=Status.APPLIED)
+    created_at = models.DateTimeField("applied on", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        # Lower-cased on every save (apply form and admin), so "unique" means any case.
+        self.email = self.email.lower()
+        super().save(*args, **kwargs)
+
+
 class Car(models.Model):
     """One rental car with its price and the four short terms a tourist sees."""
 

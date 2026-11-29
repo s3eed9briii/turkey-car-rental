@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 
-from .models import Reservation
+from .models import Office, Reservation
 
 
 @admin.register(Reservation)
@@ -41,3 +41,21 @@ class ReservationAdmin(admin.ModelAdmin):
         if isinstance(response, HttpResponseRedirect):
             return HttpResponseRedirect(reverse("admin:rentals_reservation_changelist"))
         return response
+
+
+@admin.register(Office)
+class OfficeAdmin(admin.ModelAdmin):
+    """The owner's list of offices with status and permit number (R5).
+
+    Offices join through /office/apply/, so there is no Add button. Status is
+    read-only here: approve, reject and suspend come as admin actions that call
+    offices.py (AD-6, AD-14, stories 4 and 6).
+    """
+
+    list_display = ["name", "status", "permit_number", "email", "phone", "created_at"]
+    list_filter = ["status"]
+    search_fields = ["name", "email", "permit_number"]
+    readonly_fields = ["status", "created_at"]
+
+    def has_add_permission(self, request):
+        return False

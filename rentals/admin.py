@@ -11,7 +11,7 @@ class ReservationAdmin(admin.ModelAdmin):
     """The owner's list of every booking (R11), behind the admin login.
 
     Read-only apart from delete: adding or editing here would skip the overlap
-    rule (story 2), so bookings are only made through the site. Deleting a
+    rule (booking.py), so bookings are only made through the site. Deleting a
     reservation cancels it and frees the car for those dates.
     """
 

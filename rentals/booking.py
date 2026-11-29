@@ -1,8 +1,9 @@
 """The booking rule (R10) and the only place a reservation is saved (R9)."""
-from django.db import transaction
-from django.utils import timezone
-
 from datetime import timedelta
+
+from django.db import transaction
+from django.db.models import Exists, OuterRef, Q
+from django.utils import timezone
 
 from .models import Block, Car, Reservation
 from .pricing import trip_total_try, try_to_usd
@@ -16,36 +17,45 @@ class CarNotListed(BookingUnavailable):
     """The car was removed, or its office paused, after the page was opened."""
 
 
-def overlapping(car, pickup_date, return_date):
-    """Reservations of this car that overlap the dates.
+def _booking_overlaps(pickup_date, return_date):
+    """Bookings that overlap the stay (AD-2, half-open): each starts before the other ends.
 
-    Two bookings overlap when each starts before the other's return date.
     So a booking may start on the day another one is returned (back-to-back).
     """
-    return Reservation.objects.filter(
-        car=car,
-        pickup_date__lt=return_date,
-        return_date__gt=pickup_date,
-    )
+    return Q(pickup_date__lt=return_date, return_date__gt=pickup_date)
+
+
+def _block_overlaps(pickup_date, return_date):
+    """Blocks that touch the stay: a block covers [first_day, last_day + 1 day), so the
+    car can be returned on a block's first day or picked up the day after its last."""
+    return Q(first_day__lt=return_date, last_day__gte=pickup_date)
+
+
+def overlapping(car, pickup_date, return_date):
+    """Reservations of this car that overlap the dates."""
+    return Reservation.objects.filter(_booking_overlaps(pickup_date, return_date), car=car)
 
 
 def overlapping_blocks(car, pickup_date, return_date):
-    """Blocks of this car that touch the stay.
-
-    The same half-open rule (AD-2): a block covers [first_day, last_day + 1 day),
-    so a car can be returned on a block's first day or picked up the day after its last.
-    """
-    return Block.objects.filter(
-        car=car,
-        first_day__lt=return_date,
-        last_day__gte=pickup_date,  # last_day + 1 > pickup_date
-    )
+    """Blocks of this car that touch the dates."""
+    return Block.objects.filter(_block_overlaps(pickup_date, return_date), car=car)
 
 
 def is_available(car, pickup_date, return_date):
     """No booking and no block overlaps these dates: the one check pages and bookings use."""
     return not (overlapping(car, pickup_date, return_date).exists()
                 or overlapping_blocks(car, pickup_date, return_date).exists())
+
+
+def with_availability(cars, pickup_date, return_date):
+    """The same check for a whole list of cars in one query (the car list page).
+
+    Each car gets `booked` and `blocked`; it is available when both are False.
+    """
+    return cars.annotate(
+        booked=Exists(Reservation.objects.filter(_booking_overlaps(pickup_date, return_date), car=OuterRef("pk"))),
+        blocked=Exists(Block.objects.filter(_block_overlaps(pickup_date, return_date), car=OuterRef("pk"))),
+    )
 
 
 def create_reservation(car, pickup_date, return_date, name, email):
@@ -98,7 +108,9 @@ def add_block(car, first_day, last_day):
     if last_day < first_day:
         raise ValueError("The last day must not be before the first day.")
     with transaction.atomic():
-        car = Car.objects.select_for_update().get(pk=car.pk)
+        car = Car.objects.select_for_update(of=("self",)).select_related("office").get(pk=car.pk)
+        if not car.can_change:  # removed, or its office paused, meanwhile
+            raise BookingUnavailable(car.read_only_reason)
         if overlapping(car, first_day, last_day + timedelta(days=1)).exists():
             raise BookingUnavailable(BLOCK_HAS_BOOKING)
         return Block.objects.create(car=car, first_day=first_day, last_day=last_day)
@@ -107,5 +119,7 @@ def add_block(car, first_day, last_day):
 def remove_block(block):
     """Open the days again."""
     with transaction.atomic():
-        Car.objects.select_for_update().get(pk=block.car_id)
+        car = Car.objects.select_for_update(of=("self",)).select_related("office").get(pk=block.car_id)
+        if not car.can_change:
+            raise BookingUnavailable(car.read_only_reason)
         block.delete()

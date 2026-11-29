@@ -1,9 +1,10 @@
-"""Office life cycle (architecture AD-14): every Office.status change happens here.
+"""Office and car life cycle (architecture AD-14): every Office.status and Car.status
+change happens here, plus the office's car edits and the owner's set-password links.
 
-Allowed changes: applied -> approved | rejected, approved <-> suspended. It also
-sends set-password links on the owner's request. Each change locks the office row, re-reads its status, and does nothing
-(returns False) when the change no longer applies, so a double click or two owners
-at once never send a second email or make a second user.
+Office: applied -> approved | rejected, approved <-> suspended. Car: active -> removed.
+Each change locks the row, re-reads the status and does nothing (returns False) when
+the change no longer applies, so a double click or two owners at once never send a
+second email or make a second user.
 """
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
@@ -108,12 +109,12 @@ def remove_car(car, by, reason=""):
     can't remove a car with future bookings; the owner can, and those bookings stay
     valid (AD-3). Returns False if the car was already removed.
     """
+    if by not in Car.RemovedBy.values:
+        raise ValueError(f"Unknown remover {by!r}")
     with transaction.atomic():
         car = Car.objects.select_for_update().get(pk=car.pk)
         if car.status != Car.Status.ACTIVE:
             return False
-        if by not in Car.RemovedBy.values:
-            raise ValueError(f"Unknown remover {by!r}")
         # Only the owner may remove a car with future bookings (they stay valid, AD-3).
         if by != Car.RemovedBy.OWNER and booking.has_future_bookings(car):
             raise OfficeError(HAS_FUTURE_BOOKINGS)
@@ -123,3 +124,20 @@ def remove_car(car, by, reason=""):
         car.removed_at = timezone.now()
         car.save(update_fields=["status", "removed_by", "removed_reason", "removed_at"])
     return True
+
+
+def save_car_edit(car, form):
+    """Save an office's valid CarForm for an existing car, under the car lock (AD-1).
+
+    Re-checks that the car can still change, and writes only the form's fields, so an
+    edit can never bring back a car removed while the form was open.
+    """
+    fields = list(form.Meta.fields)
+    with transaction.atomic():
+        car = Car.objects.select_for_update(of=("self",)).select_related("office").get(pk=car.pk)
+        if not car.can_change:
+            raise OfficeError(car.read_only_reason)
+        for field in fields:
+            setattr(car, field, form.cleaned_data[field])
+        car.save(update_fields=fields)
+    return car

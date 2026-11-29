@@ -108,7 +108,6 @@ def home(request):
     return render(request, "office/home.html", {"office": request.office, "cars": cars})
 
 
-
 @office_required
 def cars(request):
     """The office's cars, with "Add a car" (EXPERIENCE.md)."""
@@ -130,19 +129,17 @@ def car_add(request):
 @office_required
 def car_edit(request, car_id):
     """Edit one of this office's cars; removed cars, or a paused office, see it read-only."""
-    car = get_object_or_404(Car, pk=car_id, office=request.office)  # another office's car: 404
-    if car.status == Car.Status.REMOVED:
-        read_only = "This car is removed. You can see its details but not change them."
-    elif request.office.status != Office.Status.APPROVED:
-        read_only = "Your office is paused, so cars can't be changed."
-    else:
-        read_only = ""
+    car = _own_car(request, car_id)
+    read_only = car.read_only_reason
     if request.method == "POST":
         if read_only:
             raise PermissionDenied
         form = CarForm(request.POST, instance=car)
         if form.is_valid():
-            form.save()
+            try:
+                offices.save_car_edit(car, form)
+            except offices.OfficeError:
+                raise PermissionDenied from None  # removed or paused while the form was open
             messages.success(request, "Car saved.")
             return redirect("office:car_edit", car.pk)
     else:
@@ -153,13 +150,22 @@ def car_edit(request, car_id):
     })
 
 
+def _own_car(request, car_id):
+    """One of this office's cars; another office's car gives 404 (AD-4)."""
+    return get_object_or_404(Car.objects.select_related("office"), pk=car_id, office=request.office)
+
 
 def _active_car(request, car_id):
-    """One of this office's cars that may still change (not removed)."""
-    car = get_object_or_404(Car, pk=car_id, office=request.office)
-    if car.status != Car.Status.ACTIVE:
+    """One of this office's cars that it may still change (Car.can_change), else 403."""
+    car = _own_car(request, car_id)
+    if not car.can_change:
         raise PermissionDenied
     return car
+
+
+def _to_photos(car_id):
+    """Back to the photos part of the car's edit page."""
+    return redirect(f"{reverse('office:car_edit', args=[car_id])}#photos")
 
 
 @office_required(changes=True)
@@ -186,7 +192,7 @@ def photo_add(request, car_id):
             messages.error(request, f"{upload.name}: {error}")
     if saved:
         messages.success(request, f"Photo{'s' if saved > 1 else ''} added.")
-    return redirect(f"{reverse('office:car_edit', args=[car.pk])}#photos")
+    return _to_photos(car.pk)
 
 
 def _photo(request, car_id, photo_id):
@@ -200,7 +206,7 @@ def photo_remove(request, car_id, photo_id):
     if request.method == "POST":
         photos.remove_photo(photo)
         messages.success(request, "Photo removed.")
-    return redirect(f"{reverse('office:car_edit', args=[car_id])}#photos")
+    return _to_photos(car_id)
 
 
 @office_required(changes=True)
@@ -209,8 +215,7 @@ def photo_first(request, car_id, photo_id):
     if request.method == "POST":
         photos.make_first(photo)
         messages.success(request, "Photo moved first.")
-    return redirect(f"{reverse('office:car_edit', args=[car_id])}#photos")
-
+    return _to_photos(car_id)
 
 
 @office_required(changes=True)
@@ -228,12 +233,11 @@ def car_remove(request, car_id):
     return render(request, "office/car_remove.html", {"office": request.office, "car": car})
 
 
-
 @office_required
 def car_blocks(request, car_id):
     """A car's blocked dates: list, add (R8). Read-only for a removed car or paused office."""
-    car = get_object_or_404(Car, pk=car_id, office=request.office)
-    can_change = car.status == Car.Status.ACTIVE and request.office.status == Office.Status.APPROVED
+    car = _own_car(request, car_id)
+    can_change = car.can_change
     form = BlockForm(request.POST if request.method == "POST" else None)
     if form.is_bound:
         if not can_change:
@@ -258,7 +262,10 @@ def block_remove(request, car_id, block_id):
     car = _active_car(request, car_id)
     block = get_object_or_404(Block, pk=block_id, car=car)
     if request.method == "POST":
-        booking.remove_block(block)
+        try:
+            booking.remove_block(block)
+        except booking.BookingUnavailable:
+            raise PermissionDenied from None
         messages.success(request, "Block removed.")
         return redirect("office:car_blocks", car.pk)
     return render(request, "office/block_remove.html", {"office": request.office, "car": car, "block": block})

@@ -5,6 +5,7 @@ parent: initiative-turkey-car-rental-marketplace
 covers: [R5, R6, R7, R8]
 after: [epic-offices-join]
 refined: true
+status: done
 risk: medium
 ---
 

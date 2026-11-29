@@ -3,12 +3,12 @@ title: 'An office blocks and unblocks dates'
 type: feature
 ticket: '5'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: 'f005fdd'
 route: full
 route_source: auto
 risk: medium
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -55,6 +55,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Reviewed together with the epic (1 lens, after commit 2cc5941): the overlap maths is correct; status re-checks inside the block lock went to story 2.6.
 
 ## Verification
 

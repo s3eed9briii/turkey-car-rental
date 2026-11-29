@@ -1,6 +1,10 @@
 from django.conf import settings
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
+
+# An office's email becomes its login's username, which holds at most this many characters.
+USERNAME_MAX = User._meta.get_field("username").max_length
 
 
 class Office(models.Model):
@@ -45,11 +49,8 @@ class Office(models.Model):
         return self.status == self.Status.APPROVED and self.user_id is not None
 
     def clean(self):
-        # The email becomes the office's login, whose username holds at most 150 characters.
-        from django.contrib.auth.models import User
-        limit = User._meta.get_field("username").max_length
-        if self.email and len(self.email) > limit:
-            raise ValidationError({"email": f"Please use an email of at most {limit} characters"})
+        if self.email and len(self.email) > USERNAME_MAX:
+            raise ValidationError({"email": f"Please use an email of at most {USERNAME_MAX} characters"})
 
     def save(self, *args, **kwargs):
         # Lower-cased on every save (apply form and admin), so "unique" means any case.
@@ -70,12 +71,12 @@ class Car(models.Model):
         ACTIVE = "active", "Active"
         REMOVED = "removed", "Removed"  # only offices.remove_car sets this (AD-14)
 
-    # PROTECT: an office with cars is suspended, never deleted.
-    office = models.ForeignKey(Office, on_delete=models.PROTECT, related_name="cars")
     class RemovedBy(models.TextChoices):
         OFFICE = "office", "Office"
         OWNER = "owner", "Owner"
 
+    # PROTECT: an office with cars is suspended, never deleted.
+    office = models.ForeignKey(Office, on_delete=models.PROTECT, related_name="cars")
     status = models.CharField(max_length=10, choices=Status, default=Status.ACTIVE)
     removed_by = models.CharField(max_length=10, choices=RemovedBy, blank=True)
     removed_reason = models.CharField(max_length=200, blank=True)
@@ -99,6 +100,20 @@ class Car(models.Model):
     def __str__(self):
         # With the office: two offices may both rent a "Toyota Corolla".
         return f"{self.name} ({self.office.name})"
+
+    @property
+    def can_change(self):
+        """Its office may still change it: the car is active and the office approved (AD-4)."""
+        return self.status == self.Status.ACTIVE and self.office.status == Office.Status.APPROVED
+
+    @property
+    def read_only_reason(self):
+        """Why the office can't change this car, for the page; "" when it can."""
+        if self.status != self.Status.ACTIVE:
+            return "This car is removed. You can see its details but not change them."
+        if self.office.status != Office.Status.APPROVED:
+            return "Your office is paused, so cars can't be changed."
+        return ""
 
     def deposit_display(self):
         """Deposit with a thousands separator, e.g. "5,000 TRY"."""

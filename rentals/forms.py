@@ -1,9 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
-from django.contrib.auth.models import User
 from django.utils import timezone
 
-from .models import Car, Office
+from .models import USERNAME_MAX, Car, Office
 
 
 class DateInput(forms.DateInput):
@@ -100,7 +99,6 @@ class ReservationForm(FirstErrorMixin, forms.Form):
 
 
 DUPLICATE_EMAIL = "An office with this email has already applied"
-USERNAME_MAX = User._meta.get_field("username").max_length
 
 
 class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
@@ -168,7 +166,6 @@ class OfficeLoginForm(FirstErrorMixin, AuthenticationForm):
             raise forms.ValidationError(NOT_APPROVED, code="not_approved")
 
 
-
 class CarForm(FirstErrorMixin, forms.ModelForm):
     """An office's car: details, daily price and the four terms (R5, R6)."""
 
@@ -209,7 +206,6 @@ class CarForm(FirstErrorMixin, forms.ModelForm):
             "mileage_limit": {"required": "Please enter the mileage limit, e.g. Unlimited"},
             "included": {"required": "Please say what's included, e.g. Basic insurance"},
         }
-
 
 
 class BlockForm(FirstErrorMixin, forms.Form):

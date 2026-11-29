@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from ..booking import BookingUnavailable, CarNotListed, create_reservation, is_available
+from ..booking import BookingUnavailable, CarNotListed, create_reservation, is_available, with_availability
 from ..forms import ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -25,7 +25,7 @@ def back_to_search(request):
 
 
 def add_prices(car, pickup_date, return_date):
-    """Attach the prices from the one pricing module (story 2) to a car."""
+    """Attach the prices from the one pricing module (pricing.py) to a car."""
     car.daily_usd = try_to_usd(car.daily_rate_try)
     car.total_try = trip_total_try(car, pickup_date, return_date)
     car.total_usd = try_to_usd(car.total_try)
@@ -65,11 +65,12 @@ def car_list(request):
     return_date = form.cleaned_data["return_date"]
     query = dates_query(pickup_date, return_date)
 
-    # Each car with a flag. The same overlap rule the booking uses (story 2),
-    # so the list and the booking can never disagree.
+    # Each car with a flag, from the same overlap rule the booking uses (booking.py),
+    # worked out for all cars in one query.
     cars = []
-    for car in Car.objects.listed().select_related("office").prefetch_related("photos"):
-        car.available = is_available(car, pickup_date, return_date)
+    listed = Car.objects.listed().select_related("office").prefetch_related("photos")
+    for car in with_availability(listed, pickup_date, return_date):
+        car.available = not (car.booked or car.blocked)
         add_prices(car, pickup_date, return_date)
         car.reserve_url = f"{reverse('reserve', args=[car.id])}?{query}"
         cars.append(car)

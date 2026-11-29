@@ -40,7 +40,7 @@ context:
 - [x] `notifications.py` + templates -- office_approved (with link), office_rejected
 - [x] `admin.py` -- Approve and Reject actions; user read-only
 - [x] `views/office.py`, `office_urls.py`, templates -- set-password and done pages
-- [ ] tests
+- [x] tests
 
 **Acceptance Criteria:**
 - Given an applied office, when the owner approves it, then exactly one non-staff user with an unusable password exists, the office is approved, and the office gets one email whose link sets the password.

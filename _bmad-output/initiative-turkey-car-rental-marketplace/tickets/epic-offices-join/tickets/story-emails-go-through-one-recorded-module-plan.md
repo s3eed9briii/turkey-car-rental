@@ -40,7 +40,7 @@ context:
 - [x] `notifications.py`, `templates/emails/office_applied.txt` -- send and record
 - [x] `offices.py` -- apply() saves and queues the email; view uses it
 - [x] `admin.py` -- EmailLog list, Resend action
-- [ ] tests
+- [x] tests
 
 **Acceptance Criteria:**
 - Given an application, when it is saved, then one email goes to OWNER_EMAIL after commit with an absolute admin link and a "sent" EmailLog row.

@@ -39,7 +39,7 @@ context:
 - [x] `notifications.py` + templates -- office_suspended, office_reinstated
 - [x] `admin.py` -- Suspend and Reinstate actions
 - [x] `views/office.py`, `office/base.html` -- changes=True option, paused banner
-- [ ] tests
+- [x] tests
 
 **Acceptance Criteria:**
 - Given an approved office, when suspended, then its user logs in, sees the paused banner, and change pages answer 403.

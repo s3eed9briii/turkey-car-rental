@@ -40,7 +40,7 @@ context:
 - [x] `views/office.py`, `office_urls.py`, settings LOGIN_URL -- login, logout, office_required, home
 - [x] `templates/office/` -- base, login, home; set-password done links to login
 - [x] `site.css` -- office header and sections
-- [ ] tests
+- [x] tests
 
 **Acceptance Criteria:**
 - Given an approved office's user, when they log in with their email in any case, then they land on their home page with both empty sections.

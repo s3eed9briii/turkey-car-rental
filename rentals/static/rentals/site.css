@@ -608,3 +608,5 @@ h1 {
 /* Grid children may shrink below their content (date inputs have a wide built-in minimum). */
 .field-row > .field { min-width: 0; }
 .input[type="date"] { min-width: 0; max-width: 100%; }
+.confirmation-subhead { margin: 22px 0 4px; font-family: var(--display); font-size: 16px; }
+.summary-rows a { color: var(--text); }

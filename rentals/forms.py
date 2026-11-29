@@ -96,6 +96,8 @@ class ReservationForm(FirstErrorMixin, forms.Form):
             "invalid": "Please enter a valid email",
         },
     )
+    # The total the page showed (AD-8); a missing or edited value counts as a changed price.
+    shown_total_try = forms.IntegerField(required=False, widget=forms.HiddenInput)
 
 
 DUPLICATE_EMAIL = "An office with this email has already applied"

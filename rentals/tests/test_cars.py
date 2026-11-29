@@ -10,7 +10,7 @@ from rentals.booking import BookingUnavailable, create_reservation
 from rentals.models import Car, Office
 from rentals.samples import create_sample_office
 
-from .helpers import FRI_4, SUN_6, PinnedTodayMixin, SampleCarsMixin, car_list_url
+from .helpers import book, FRI_4, SUN_6, PinnedTodayMixin, SampleCarsMixin, car_list_url
 
 
 class FreshDatabaseTests(TestCase):
@@ -99,7 +99,7 @@ class ListedCarsTests(PinnedTodayMixin, TestCase):
     def test_create_reservation_refuses_an_unlisted_car(self):
         for name in ("Paused Car", "Removed Car"):
             with self.assertRaises(BookingUnavailable):
-                create_reservation(Car.objects.get(name=name), FRI_4, SUN_6, "Anna", "anna@example.com")
+                book(Car.objects.get(name=name), FRI_4, SUN_6, "Anna", "anna@example.com")
 
     def test_office_home_lists_only_its_own_cars(self):
         user = User.objects.create_user("o@example.com", "o@example.com", "test-only-password")

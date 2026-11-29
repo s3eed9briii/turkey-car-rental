@@ -6,7 +6,7 @@ from rentals import offices
 from rentals.models import Car, Office
 from rentals.samples import create_sample_office
 
-from .helpers import FRI_4, SUN_6, PinnedTodayMixin, car_list_url, error_under
+from .helpers import book, FRI_4, SUN_6, PinnedTodayMixin, car_list_url, error_under
 from .test_office_login import office_with_user
 
 NEW_CAR = {
@@ -101,7 +101,7 @@ class CarGoneWhileBookingTests(PinnedTodayMixin, TestCase):
         car = office.cars.first()
         Office.objects.filter(pk=office.pk).update(status=Office.Status.SUSPENDED)
         with self.assertRaises(CarNotListed):
-            create_reservation(car, FRI_4, SUN_6, "Anna", "anna@example.com")
+            book(car, FRI_4, SUN_6, "Anna", "anna@example.com")
         self.assertFalse(Reservation.objects.exists())
 
     def test_the_booking_page_says_so(self):

@@ -7,7 +7,7 @@ from rentals.booking import create_reservation
 from rentals.models import Car
 from rentals.samples import create_sample_office
 
-from .helpers import FRI_4, SUN_6, PinnedTodayMixin, car_list_url
+from .helpers import book, FRI_4, SUN_6, PinnedTodayMixin, car_list_url
 from .test_office_login import office_with_user
 
 ONE_CAR = [("Opel Corsa", "Manual", 5, 1300, 4000, "F", "U", "I")]
@@ -37,14 +37,14 @@ class RemoveCarTests(PinnedTodayMixin, TestCase):
         self.assertNotContains(self.client.get(car_list_url()), "Opel Corsa")
 
     def test_car_with_a_future_booking_is_refused(self):
-        create_reservation(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
+        book(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
         response = self.client.post(self.url, follow=True)
         self.assertContains(response, "This car has future bookings. Contact us to remove it.")
         self.car.refresh_from_db()
         self.assertEqual(self.car.status, Car.Status.ACTIVE)
 
     def test_owner_removal_keeps_future_bookings(self):
-        reservation = create_reservation(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
+        reservation = book(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
         self.assertTrue(offices.remove_car(self.car, by=Car.RemovedBy.OWNER, reason="Fake photos"))
         self.car.refresh_from_db()
         self.assertEqual((self.car.status, self.car.removed_reason), (Car.Status.REMOVED, "Fake photos"))

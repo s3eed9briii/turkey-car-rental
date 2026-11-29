@@ -16,7 +16,7 @@ class ConfirmationPageTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         super().setUp()  # PinnedTodayMixin: today is 1 Dec 2026
         corolla = Car.objects.get(name="Toyota Corolla")
         url = f"{reverse('reserve', args=[corolla.id])}?pickup_date=2026-12-04&return_date=2026-12-06"
-        booked = self.client.post(url, {"name": "Anna Becker", "email": "anna@example.com"})
+        booked = self.client.post(url, {"name": "Anna Becker", "email": "anna@example.com", "shown_total_try": "2900"})
         # Make sure the booking really happened, so every test below starts from it.
         self.assertRedirects(booked, reverse("confirmation"), fetch_redirect_response=False)
         self.assertEqual(Reservation.objects.count(), 1)
@@ -25,7 +25,7 @@ class ConfirmationPageTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         response = self.client.get(reverse("confirmation"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<h1>Your reservation is saved</h1>", html=True)
-        self.assertContains(response, "Here are the details of your booking request.")
+        self.assertContains(response, "Here are the details of your booking.")
         for label, value in (
             ("Car", "Toyota Corolla · Automatic"),
             ("Pickup", "Fri 4 Dec · Istanbul"),
@@ -37,7 +37,7 @@ class ConfirmationPageTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertContains(response, "Total · 2 days")
         self.assertContains(response, "2,900 TRY · ≈ $67")
         self.assertContains(response, "Prices in USD are approximate.")
-        self.assertContains(response, "No payment needed now. We've saved your booking request.")
+        self.assertContains(response, "No payment needed now. Pay the office when you collect the car.")
         self.assertContains(response, '<div class="stamp-box" aria-hidden="true">')
         self.assertContains(response, '<div class="photo-slot photo-slot-small" aria-hidden="true"></div>', html=True)
 

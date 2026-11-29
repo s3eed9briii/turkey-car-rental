@@ -46,3 +46,11 @@ class SampleCarsMixin:
         super().setUpTestData()
         from rentals.samples import create_sample_office
         cls.sample_office = create_sample_office()
+
+
+def book(car, pickup_date, return_date, name="Anna", email="anna@example.com"):
+    """create_reservation with the total the booking page would have shown (AD-8)."""
+    from rentals.booking import create_reservation
+    from rentals.pricing import trip_total_try
+    return create_reservation(car, pickup_date, return_date, name, email,
+                              shown_total_try=trip_total_try(car, pickup_date, return_date))

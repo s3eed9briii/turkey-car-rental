@@ -13,6 +13,10 @@ class BookingUnavailable(Exception):
     """The car is taken for these dates."""
 
 
+class PriceChanged(Exception):
+    """The total differs from the one the tourist was shown (AD-8)."""
+
+
 class CarNotListed(BookingUnavailable):
     """The car was removed, or its office paused, after the page was opened."""
 
@@ -31,9 +35,12 @@ def _block_overlaps(pickup_date, return_date):
     return Q(first_day__lt=return_date, last_day__gte=pickup_date)
 
 
+CONFIRMED = Q(status=Reservation.Status.CONFIRMED)  # a cancelled booking frees its dates (R15)
+
+
 def overlapping(car, pickup_date, return_date):
-    """Reservations of this car that overlap the dates."""
-    return Reservation.objects.filter(_booking_overlaps(pickup_date, return_date), car=car)
+    """Confirmed reservations of this car that overlap the dates."""
+    return Reservation.objects.filter(CONFIRMED, _booking_overlaps(pickup_date, return_date), car=car)
 
 
 def overlapping_blocks(car, pickup_date, return_date):
@@ -53,13 +60,18 @@ def with_availability(cars, pickup_date, return_date):
     Each car gets `booked` and `blocked`; it is available when both are False.
     """
     return cars.annotate(
-        booked=Exists(Reservation.objects.filter(_booking_overlaps(pickup_date, return_date), car=OuterRef("pk"))),
+        booked=Exists(Reservation.objects.filter(
+            CONFIRMED, _booking_overlaps(pickup_date, return_date), car=OuterRef("pk"))),
         blocked=Exists(Block.objects.filter(_block_overlaps(pickup_date, return_date), car=OuterRef("pk"))),
     )
 
 
-def create_reservation(car, pickup_date, return_date, name, email):
-    """Save a reservation, or raise BookingUnavailable if the dates are taken.
+def create_reservation(car, pickup_date, return_date, name, email, shown_total_try):
+    """Save a reservation, or raise BookingUnavailable if the dates are taken, or
+    PriceChanged if the total isn't the `shown_total_try` the tourist saw (AD-8).
+
+    The booking copies the totals, the car, its terms and the office (AD-8) and gets
+    a secret cancel token (AD-9).
 
     The check and the save run in one transaction that first locks the car's row
     (AD-1: select_for_update on MySQL; on SQLite, IMMEDIATE mode takes the write
@@ -72,12 +84,16 @@ def create_reservation(car, pickup_date, return_date, name, email):
 
     with transaction.atomic():
         # of=("self",): lock only the car's row, not its office's (the query joins it).
-        car = Car.objects.listed().select_for_update(of=("self",)).filter(pk=car.pk).first()
+        car = (Car.objects.listed().select_for_update(of=("self",)).select_related("office")
+               .filter(pk=car.pk).first())
         if car is None:
             raise CarNotListed("This car is no longer available")
         total_try = trip_total_try(car, pickup_date, return_date)
+        if total_try != shown_total_try:
+            raise PriceChanged("The price changed; please check it again.")
         if not is_available(car, pickup_date, return_date):
             raise BookingUnavailable("These dates aren't available")
+        office = car.office
         return Reservation.objects.create(
             car=car,
             pickup_date=pickup_date,
@@ -86,6 +102,16 @@ def create_reservation(car, pickup_date, return_date, name, email):
             email=email,
             total_try=total_try,
             total_usd=try_to_usd(total_try),
+            car_name=car.name,
+            transmission=car.transmission,
+            deposit_try=car.deposit_try,
+            fuel_policy=car.fuel_policy,
+            mileage_limit=car.mileage_limit,
+            included=car.included,
+            office_name=office.name,
+            office_address=office.address,
+            office_phone=office.phone,
+            office_email=office.email,
         )
 
 
@@ -94,7 +120,7 @@ def has_future_bookings(car):
 
     A booking returned today counts as done: the car can be removed that day.
     """
-    return Reservation.objects.filter(car=car, return_date__gt=timezone.localdate()).exists()
+    return Reservation.objects.filter(CONFIRMED, car=car, return_date__gt=timezone.localdate()).exists()
 
 
 BLOCK_HAS_BOOKING = "These dates have a booking."

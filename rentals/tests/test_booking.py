@@ -13,7 +13,7 @@ from rentals.booking import BookingUnavailable, create_reservation
 from rentals.models import Car, Reservation
 from rentals.pricing import rental_days, trip_total_try, try_to_usd
 
-from .helpers import FRI_4, MON_7, SAT_5, SUN_6, TUE_8, SampleCarsMixin
+from .helpers import book, FRI_4, MON_7, SAT_5, SUN_6, TUE_8, SampleCarsMixin
 
 
 @override_settings(TRY_PER_USD=Decimal("43"))
@@ -44,7 +44,7 @@ class BookingRuleTests(SampleCarsMixin, TestCase):
         self.clio = Car.objects.get(name="Renault Clio")
 
     def book(self, car, pickup, return_date):
-        return create_reservation(car, pickup, return_date, "Anna", "anna@example.com")
+        return book(car, pickup, return_date, "Anna", "anna@example.com")
 
     def test_free_car_is_saved_with_its_totals(self):
         reservation = self.book(self.corolla, FRI_4, SUN_6)
@@ -109,7 +109,7 @@ class SimultaneousBookingTests(TransactionTestCase):
         def tourist(name):
             try:
                 start_together.wait()
-                create_reservation(corolla, FRI_4, SUN_6, name, f"{name}@example.com")
+                book(corolla, FRI_4, SUN_6, name, f"{name}@example.com")
                 results.append("saved")
             except BookingUnavailable:
                 results.append("refused")

@@ -1,3 +1,5 @@
+import secrets
+
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
@@ -152,11 +154,23 @@ class Block(models.Model):
         return f"{self.car.name}: {self.first_day} to {self.last_day}"
 
 
+def new_cancel_token():
+    """A secret for the tourist's private cancel link (AD-9): 43 URL-safe characters."""
+    return secrets.token_urlsafe(32)
+
+
 class Reservation(models.Model):
-    """One saved booking request. Totals are stored as shown at booking time (R9)."""
+    """One booking. It stores what the tourist saw (AD-8): totals, car, terms and office,
+    so later edits by the office never change an existing booking."""
+
+    class Status(models.TextChoices):
+        CONFIRMED = "confirmed", "Confirmed"
+        CANCELLED = "cancelled", "Cancelled"  # only booking.cancel_reservation sets this (AD-3)
 
     # PROTECT: a car that has bookings can't be deleted by accident.
     car = models.ForeignKey(Car, on_delete=models.PROTECT, related_name="reservations")
+    status = models.CharField(max_length=10, choices=Status, default=Status.CONFIRMED)
+    cancel_token = models.CharField(max_length=64, unique=True, default=new_cancel_token, editable=False)
     pickup_date = models.DateField()
     return_date = models.DateField()
     name = models.CharField(max_length=100)
@@ -164,13 +178,28 @@ class Reservation(models.Model):
     # Whole numbers: lira and whole US dollars, fixed when the booking was made.
     total_try = models.PositiveIntegerField()
     total_usd = models.PositiveIntegerField()
+    # Snapshot of the car and its terms at booking time.
+    car_name = models.CharField(max_length=60, blank=True)
+    transmission = models.CharField(max_length=20, blank=True)
+    deposit_try = models.PositiveIntegerField(default=0)
+    fuel_policy = models.CharField(max_length=60, blank=True)
+    mileage_limit = models.CharField(max_length=60, blank=True)
+    included = models.CharField(max_length=60, blank=True)
+    # Snapshot of where to collect the car (R12, R14).
+    office_name = models.CharField(max_length=100, blank=True)
+    office_address = models.CharField(max_length=200, blank=True)
+    office_phone = models.CharField(max_length=30, blank=True)
+    office_email = models.EmailField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["pickup_date", "id"]
 
     def __str__(self):
-        return f"{self.car.name}, {self.pickup_date} → {self.return_date}"
+        return f"{self.car_name or self.car.name}, {self.pickup_date} → {self.return_date}"
+
+    def deposit_display(self):
+        return f"{self.deposit_try:,} TRY"
 
 
 class EmailLog(models.Model):

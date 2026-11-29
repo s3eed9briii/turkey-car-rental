@@ -6,7 +6,7 @@ from django.urls import reverse
 from rentals.booking import create_reservation
 from rentals.models import Car, Reservation
 
-from .helpers import SampleCarsMixin, FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin
+from .helpers import book, SampleCarsMixin, FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin
 
 
 class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
@@ -14,7 +14,7 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         super().setUp()  # PinnedTodayMixin: today is 1 Dec 2026
         self.owner = User.objects.create_superuser("owner", "owner@example.com", "test-only-password")
         self.corolla = Car.objects.get(name="Toyota Corolla")
-        self.reservation = create_reservation(self.corolla, FRI_4, SUN_6, "Anna Becker", "anna@example.com")
+        self.reservation = book(self.corolla, FRI_4, SUN_6, "Anna Becker", "anna@example.com")
         self.list_url = reverse("admin:rentals_reservation_changelist")
 
 
@@ -26,7 +26,7 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertNotContains(login_page, "anna@example.com")
 
     def test_owner_sees_every_field_of_every_reservation_newest_first(self):
-        create_reservation(Car.objects.get(name="Renault Clio"), SAT_5, MON_7, "Ben Ade", "ben@example.com")
+        book(Car.objects.get(name="Renault Clio"), SAT_5, MON_7, "Ben Ade", "ben@example.com")
         self.client.force_login(self.owner)
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, 200)

@@ -11,14 +11,18 @@
       <div class="stamp-box" aria-hidden="true"><div class="stamp"><div class="stamp-pixels"></div></div></div>
       <h1>Your reservation is saved</h1>
     </div>
-    <p class="lead">Here are the details of your booking request.</p>
+    <p class="lead">Here are the details of your booking.</p>
 
-    {# Grey placeholder until real photos arrive; decorative, so screen readers skip it. #}
-    <div class="photo-slot photo-slot-small" aria-hidden="true"></div>
+    {% if photo %}
+      <div class="photo-slot photo-slot-small has-photo"><img src="{{ photo.image.url }}" alt="{{ reservation.car_name }}, photo 1"></div>
+    {% else %}
+      {# Grey placeholder when the office has no photo; decorative, so screen readers skip it. #}
+      <div class="photo-slot photo-slot-small" aria-hidden="true"></div>
+    {% endif %}
 
     {# Everything below comes from the saved booking, so it's exactly what was stored. #}
     <dl class="summary-rows">
-      <div><dt class="label">Car</dt><dd>{{ reservation.car.name }} · {{ reservation.car.transmission }}</dd></div>
+      <div><dt class="label">Car</dt><dd>{{ reservation.car_name }} · {{ reservation.transmission }}</dd></div>
       <div><dt class="label">Pickup</dt><dd>{{ reservation.pickup_date|date:"D j M" }} · Istanbul</dd></div>
       <div><dt class="label">Return</dt><dd>{{ reservation.return_date|date:"D j M" }} · Istanbul</dd></div>
       <div><dt class="label">Name</dt><dd>{{ reservation.name }}</dd></div>
@@ -27,8 +31,23 @@
     </dl>
     <p class="usd-note">Prices in USD are approximate.</p>
 
+    <h2 class="confirmation-subhead">Collect your car at</h2>
+    <dl class="summary-rows">
+      <div><dt class="label">Office</dt><dd>{{ reservation.office_name }}</dd></div>
+      <div><dt class="label">Address</dt><dd>{{ reservation.office_address }}</dd></div>
+      <div><dt class="label">Phone</dt><dd><a href="tel:{{ reservation.office_phone }}">{{ reservation.office_phone }}</a></dd></div>
+    </dl>
+
+    <h2 class="confirmation-subhead">Terms</h2>
+    <dl class="summary-rows">
+      <div><dt class="label">Deposit</dt><dd>{{ reservation.deposit_display }}</dd></div>
+      <div><dt class="label">Fuel</dt><dd>{{ reservation.fuel_policy }}</dd></div>
+      <div><dt class="label">Mileage</dt><dd>{{ reservation.mileage_limit }}</dd></div>
+      <div><dt class="label">Included</dt><dd>{{ reservation.included }}</dd></div>
+    </dl>
+
     <div class="page-message page-message-success">
-      <p>No payment needed now. We've saved your booking request.</p>
+      <p>No payment needed now. Pay the office when you collect the car.</p>
     </div>
   </div>
 </div>

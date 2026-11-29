@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from ..booking import BookingUnavailable, CarNotListed, create_reservation, is_available, with_availability
+from ..booking import BookingUnavailable, CarNotListed, PriceChanged, create_reservation, is_available, with_availability
 from ..forms import ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -102,6 +102,7 @@ def reserve(request, car_id):
     add_prices(car, pickup_date, return_date)
 
     unavailable = ""  # or the message saying why this car can't be booked
+    price_changed = False
     if request.method == "POST":
         form = ReservationForm(request.POST)
         if form.is_valid():
@@ -109,7 +110,12 @@ def reserve(request, car_id):
                 reservation = create_reservation(
                     car, pickup_date, return_date,
                     form.cleaned_data["name"], form.cleaned_data["email"],
+                    shown_total_try=form.cleaned_data["shown_total_try"],
                 )
+            except PriceChanged:
+                # The office changed the price while the form was open: show the new one.
+                price_changed = True
+                form = ReservationForm(initial={**form.cleaned_data, "shown_total_try": car.total_try})
             except CarNotListed:
                 # Removed, or its office paused, while the form was open.
                 unavailable = CAR_GONE
@@ -122,10 +128,12 @@ def reserve(request, car_id):
                 request.session["reservation_id"] = reservation.id
                 return redirect("confirmation")
         else:
+            form.data = form.data.copy()
+            form.data["shown_total_try"] = str(car.total_try)
             # A field error: also say if the car is taken, so Anna isn't sent to fix a form that can't succeed.
             unavailable = "" if is_available(car, pickup_date, return_date) else DATES_TAKEN
     else:
-        form = ReservationForm()
+        form = ReservationForm(initial={"shown_total_try": car.total_try})
         # Opened for a car that's already taken (e.g. an old link): show the same message.
         unavailable = "" if is_available(car, pickup_date, return_date) else DATES_TAKEN
 
@@ -140,8 +148,9 @@ def reserve(request, car_id):
             "return_date": return_date,
             "days": rental_days(pickup_date, return_date),
             "unavailable": unavailable,
+            "price_changed": price_changed,
             # The alert takes focus when the car is taken; otherwise the first field with an error.
-            "focus_field": None if unavailable else form.first_error_field,
+            "focus_field": None if unavailable or price_changed else form.first_error_field,
             "form_action": f"{reverse('reserve', args=[car.id])}?{query}",
             "car_list_url": f"{reverse('car_list')}?{query}",
         },
@@ -160,6 +169,7 @@ def confirmation(request):
         "rentals/confirmation.html",
         {
             "reservation": reservation,
+            "photo": reservation.car.photos.first(),
             "days": rental_days(reservation.pickup_date, reservation.return_date),
         },
     )

@@ -7,7 +7,7 @@ from django.urls import reverse
 from rentals.booking import create_reservation
 from rentals.models import Car, Reservation
 
-from .helpers import SampleCarsMixin, FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin, error_under
+from .helpers import book, SampleCarsMixin, FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin, error_under
 
 
 @override_settings(TRY_PER_USD=Decimal("43"))
@@ -19,7 +19,7 @@ class BookingFormTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.list_url = f"{reverse('car_list')}?pickup_date=2026-12-04&return_date=2026-12-06"
 
     def submit(self, name="Anna Becker", email="anna@example.com"):
-        return self.client.post(self.url, {"name": name, "email": email})
+        return self.client.post(self.url, {"name": name, "email": email, "shown_total_try": "2900"})
 
     def autofocused_tag(self, response):
         """The one HTML start tag that carries autofocus."""
@@ -74,7 +74,7 @@ class BookingFormTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
 
     def test_just_booked_keeps_details_shows_alert_and_saves_nothing(self):
         self.client.get(self.url)  # Anna opens the form while the car is free...
-        create_reservation(self.corolla, SAT_5, MON_7, "Ben", "ben@example.com")  # ...Ben books first
+        book(self.corolla, SAT_5, MON_7, "Ben", "ben@example.com")  # ...Ben books first
         response = self.submit()
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'role="alert"')
@@ -93,7 +93,7 @@ class BookingFormTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertIn('tabindex="-1"', self.autofocused_tag(response))
 
     def test_opening_form_for_a_booked_car_shows_the_conflict(self):
-        create_reservation(self.corolla, SAT_5, MON_7, "Ben", "ben@example.com")
+        book(self.corolla, SAT_5, MON_7, "Ben", "ben@example.com")
         response = self.client.get(self.url)
         self.assertContains(response, 'role="alert"')
         self.assertContains(response, "These dates aren't available")
@@ -108,7 +108,7 @@ class BookingFormTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertEqual(Reservation.objects.count(), 1)
 
     def test_taken_car_with_a_field_error_shows_both(self):
-        create_reservation(self.corolla, SAT_5, MON_7, "Ben", "ben@example.com")
+        book(self.corolla, SAT_5, MON_7, "Ben", "ben@example.com")
         response = self.submit(name="")
         self.assertContains(response, "These dates aren't available")
         self.assertContains(response, "Please enter your name")
@@ -155,7 +155,7 @@ class BookingFormTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         token = browser.cookies["csrftoken"].value
         response = browser.post(
             self.url,
-            {"name": "Anna", "email": "anna@example.com", "csrfmiddlewaretoken": token},
+            {"name": "Anna", "email": "anna@example.com", "shown_total_try": "2900", "csrfmiddlewaretoken": token},
             HTTP_ORIGIN="https://saeed.pythonanywhere.com",
         )
         self.assertRedirects(response, reverse("confirmation"), fetch_redirect_response=False)

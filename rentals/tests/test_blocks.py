@@ -9,7 +9,7 @@ from rentals.booking import BookingUnavailable, create_reservation
 from rentals.models import Block, Car
 from rentals.samples import create_sample_office
 
-from .helpers import FRI_4, MON_7, SAT_5, SUN_6, TUE_8, PinnedTodayMixin, error_under
+from .helpers import book, FRI_4, MON_7, SAT_5, SUN_6, TUE_8, PinnedTodayMixin, error_under
 from .test_office_login import office_with_user
 
 ONE_CAR = [("Opel Corsa", "Manual", 5, 1300, 4000, "F", "U", "I")]
@@ -31,7 +31,7 @@ class BlockRuleTests(PinnedTodayMixin, TestCase):
         response = car_list(self.client, FRI_4, MON_7)
         self.assertContains(response, "Not available for these dates")
         with self.assertRaises(BookingUnavailable):
-            create_reservation(self.car, FRI_4, MON_7, "Anna", "anna@example.com")
+            book(self.car, FRI_4, MON_7, "Anna", "anna@example.com")
 
     def test_edges_return_on_first_day_and_pick_up_after_last_day(self):
         booking.add_block(self.car, SAT_5, SUN_6)
@@ -46,7 +46,7 @@ class BlockRuleTests(PinnedTodayMixin, TestCase):
         self.assertTrue(booking.is_available(self.car, FRI_4, MON_7))
 
     def test_block_over_a_booking_is_refused(self):
-        create_reservation(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
+        book(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
         with self.assertRaisesMessage(BookingUnavailable, "These dates have a booking."):
             booking.add_block(self.car, SAT_5, SAT_5)
         # The day the booking is returned can be blocked.
@@ -73,7 +73,7 @@ class BlockPageTests(PinnedTodayMixin, TestCase):
         self.assertEqual(Block.objects.get().last_day, date(2026, 12, 13))
 
     def test_block_over_a_booking_shows_the_message(self):
-        create_reservation(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
+        book(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
         response = self.client.post(self.url, {"first_day": "2026-12-05", "last_day": "2026-12-05"})
         self.assertContains(response, "These dates have a booking.")
         self.assertFalse(Block.objects.exists())

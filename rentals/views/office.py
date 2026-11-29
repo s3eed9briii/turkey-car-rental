@@ -1,7 +1,8 @@
 """Office pages at /office/. Apply is public; the rest arrive with login (story 5)."""
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError
 from django.shortcuts import redirect, render
 
+from .. import offices
 from ..forms import DUPLICATE_EMAIL, OfficeApplyForm
 from ..models import Office
 
@@ -12,8 +13,7 @@ def apply(request):
     form = OfficeApplyForm(request.POST if request.method == "POST" else None)
     if form.is_bound and form.is_valid():
         try:
-            with transaction.atomic():
-                form.save()
+            offices.apply(form)
         except IntegrityError:
             # Two applications with the same email at the same moment: the second loses.
             # Any other integrity error is a real bug, so let it through.

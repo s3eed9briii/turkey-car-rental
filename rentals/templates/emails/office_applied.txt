@@ -1,0 +1,11 @@
+{% autoescape off %}A new office applied to list its cars.
+
+Business name: {{ office.name }}
+Address: {{ office.address }}
+Phone: {{ office.phone }}
+Email: {{ office.email }}
+Rental permit number: {{ office.permit_number }}
+
+Check the permit, then approve or reject it here:
+{{ admin_link }}
+{% endautoescape %}

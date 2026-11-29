@@ -78,3 +78,29 @@ class Reservation(models.Model):
 
     def __str__(self):
         return f"{self.car.name}, {self.pickup_date} → {self.return_date}"
+
+
+class EmailLog(models.Model):
+    """One email the site tried to send (AD-10). The owner resends failed ones."""
+
+    class Status(models.TextChoices):
+        SENT = "sent", "Sent"
+        FAILED = "failed", "Failed"
+
+    to = models.EmailField()
+    subject = models.CharField(max_length=200)
+    body = models.TextField()  # kept so the owner can resend exactly the same email
+    status = models.CharField(max_length=10, choices=Status)
+    error = models.TextField(blank=True)
+    # What the email was about, for finding it in the admin.
+    office = models.ForeignKey(
+        Office, on_delete=models.SET_NULL, null=True, blank=True, related_name="emails"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"{self.subject} → {self.to}"

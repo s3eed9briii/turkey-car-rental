@@ -193,3 +193,28 @@ if DEBUG:
 # How many Turkish lira make one US dollar. USD prices are calculated from
 # TRY with this rate. Sample starting value: change it here, in one place (R5).
 TRY_PER_USD = Decimal('43')
+
+# ---- Email (architecture AD-10) ----
+# Console in development (above); Brevo SMTP on the live site. Secrets come only
+# from environment variables set on PythonAnywhere, never from this file.
+if not DEBUG:
+    MAILERS = {
+        'default': {
+            'BACKEND': 'django.core.mail.backends.smtp.EmailBackend',
+            'OPTIONS': {
+                'host': os.environ.get('DJANGO_EMAIL_HOST', 'smtp-relay.brevo.com'),
+                'port': 587,
+                'use_tls': True,
+                'username': os.environ.get('DJANGO_EMAIL_HOST_USER', ''),
+                'password': os.environ.get('DJANGO_EMAIL_HOST_PASSWORD', ''),
+                'timeout': 15,
+            },
+        },
+    }
+DEFAULT_FROM_EMAIL = os.environ.get(
+    'DJANGO_DEFAULT_FROM_EMAIL', 'Istanbul Car Rental <noreply@example.com>'
+)
+# Where links in emails point (no trailing slash).
+SITE_URL = os.environ.get('DJANGO_SITE_URL', 'http://localhost:8000').rstrip('/')
+# The owner's inbox for notices such as "a new office applied".
+OWNER_EMAIL = os.environ.get('DJANGO_OWNER_EMAIL', 'owner@example.com')

@@ -1,8 +1,9 @@
-from django.contrib import admin
+from django.contrib import admin, messages
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 
-from .models import Office, Reservation
+from . import notifications
+from .models import EmailLog, Office, Reservation
 
 
 @admin.register(Reservation)
@@ -59,3 +60,30 @@ class OfficeAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False
+
+
+@admin.register(EmailLog)
+class EmailLogAdmin(admin.ModelAdmin):
+    """Every email the site tried to send; filter by Failed and resend (AD-10)."""
+
+    list_display = ["created_at", "to", "subject", "status", "error", "office"]
+    list_filter = ["status"]
+    search_fields = ["to", "subject"]
+    actions = ["resend_emails"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False  # the log is the record of what was sent
+
+    @admin.action(description="Resend selected emails")
+    def resend_emails(self, request, queryset):
+        logs = [notifications.resend(log) for log in queryset]
+        sent = sum(log.status == EmailLog.Status.SENT for log in logs)
+        failed = len(logs) - sent
+        self.message_user(request, f"Sent {sent}, failed {failed}.",
+                          messages.SUCCESS if not failed else messages.WARNING)

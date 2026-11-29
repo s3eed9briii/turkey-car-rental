@@ -526,3 +526,30 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .stamp { animation: none; transform: none; opacity: 1; }
 }
+
+/* ---- Office pages (EXPERIENCE.md: laptop first, usable on a phone) ---- */
+.header-side { margin-left: auto; display: flex; align-items: center; gap: var(--space-5); }
+.header-side form { margin: 0; }
+.button-secondary {
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--rounded-md);
+  cursor: pointer;
+}
+.office-section {
+  margin-top: var(--space-7);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--rounded-md);
+}
+.office-section h2 { margin: 0 0 var(--space-4); font-family: var(--display); font-size: 18px; }
+.office-empty { margin: 0; color: var(--text-muted); }
+.office-apply-link { margin-top: var(--space-6); }
+.office-apply-link a { color: var(--text); }

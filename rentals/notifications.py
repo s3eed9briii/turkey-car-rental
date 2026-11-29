@@ -43,10 +43,13 @@ def absolute(path):
     return settings.SITE_URL + path
 
 
-def _deliver(log):
-    """Try to send one logged email and record the result on the row."""
+LINK_REMOVED = "[one-time link removed]"
+
+
+def _deliver(log, body=None):
+    """Try to send one logged email (body: the real text, if the saved one hides a link)."""
     try:
-        send_mail(log.subject, log.body, None, [log.to])
+        send_mail(log.subject, body or log.body, None, [log.to])
     except Exception as error:  # SMTP down, bad login, timeout...: record, never raise
         log.status = EmailLog.Status.FAILED
         log.error = f"{type(error).__name__}: {error}"
@@ -58,18 +61,30 @@ def _deliver(log):
     return log
 
 
-def _send(to, subject, template, context, *, office=None):
+def _send(to, subject, template, context, *, office=None, secret=None):
+    """Render, send and log one email. `secret` (a one-time link) is sent but never stored."""
     # One line (a newline in an office name would break the header), and it fits the column.
     subject = " ".join(subject.split())[:SUBJECT_MAX]
     body = render_to_string(f"emails/{template}.txt", context)
-    log = EmailLog(to=to, subject=subject, body=body, office=office)
-    return _deliver(log)
+    stored = body.replace(secret, LINK_REMOVED) if secret else body
+    log = EmailLog(to=to, subject=subject, kind=template, body=stored, office=office)
+    return _deliver(log, body)
 
 
 def resend(log):
-    """Send a failed email again, as it was (owner's admin action). Sent ones are left alone."""
+    """Send a failed email again (owner's admin action). Sent ones are left alone.
+
+    An email with a one-time link is rebuilt with a fresh link, as a new log row;
+    the old row is marked sent if the new one went out.
+    """
     if log.status != EmailLog.Status.FAILED:
         return log
+    if log.kind in REBUILT_ON_RESEND and log.office is not None:
+        new_log = REBUILT_ON_RESEND[log.kind](log.office)
+        if new_log.status == EmailLog.Status.SENT:
+            log.status, log.error, log.sent_at = new_log.status, "", new_log.sent_at
+            log.save()
+        return new_log
     return _deliver(log)
 
 # ---- The emails ----
@@ -103,8 +118,9 @@ def office_approved(office):
         office.email,
         "Your office is approved",
         "office_approved",
-        {"office": office, "link": set_password_link(office.user)},
+        {"office": office, "link": (link := set_password_link(office.user))},
         office=office,
+        secret=link,
     )
 
 
@@ -117,3 +133,7 @@ def office_rejected(office):
         {"office": office},
         office=office,
     )
+
+
+# Emails whose one-time link must be fresh when resent.
+REBUILT_ON_RESEND = {"office_approved": office_approved}

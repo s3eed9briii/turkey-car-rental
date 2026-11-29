@@ -62,6 +62,9 @@ class OfficeAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def has_owner_permission(self, request):
+        return request.user.is_superuser  # approving creates a login: the owner's call
+
     def get_readonly_fields(self, request, obj=None):
         # Once the office has a login, its email is that login: keep them equal (AD-5).
         if obj and obj.user_id:
@@ -84,11 +87,11 @@ class OfficeAdmin(admin.ModelAdmin):
         self.message_user(request, text, messages.SUCCESS if done else messages.WARNING)
 
     @admin.action(description="Approve selected offices (emails a set-password link)",
-                  permissions=["change"])
+                  permissions=["owner"])
     def approve_offices(self, request, queryset):
         self._run(request, queryset, offices.approve, "Approved")
 
-    @admin.action(description="Reject selected offices (emails them)", permissions=["change"])
+    @admin.action(description="Reject selected offices (emails them)", permissions=["owner"])
     def reject_offices(self, request, queryset):
         self._run(request, queryset, offices.reject, "Rejected")
 
@@ -110,6 +113,12 @@ class EmailLogAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False  # the log is the record of what was sent
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser  # emails hold personal data
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
 
     def has_resend_permission(self, request):
         return request.user.is_superuser  # sending email is the owner's call

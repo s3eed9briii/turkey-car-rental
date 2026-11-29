@@ -6,7 +6,7 @@ Allowed changes: applied -> approved | rejected (story 4), approved <-> suspende
 at once never send a second email or make a second user.
 """
 from django.contrib.auth import get_user_model
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from . import notifications
 from .models import Office
@@ -42,7 +42,11 @@ def approve(office):
             raise OfficeError(f"A user named {office.email} already exists.")
         user = User(username=office.email, email=office.email)
         user.set_unusable_password()  # the office chooses it from the emailed link
-        user.save()
+        try:
+            with transaction.atomic():
+                user.save()
+        except IntegrityError:  # someone made that user a moment ago
+            raise OfficeError(f"A user named {office.email} already exists.") from None
         office.user = user
         office.status = Status.APPROVED
         office.save(update_fields=["user", "status"])

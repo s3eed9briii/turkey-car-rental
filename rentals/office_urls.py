@@ -6,8 +6,11 @@ from .views import office
 app_name = "office"
 
 urlpatterns = [
+    path("", office.home, name="home"),
     path("apply/", office.apply, name="apply"),
     path("apply/done/", office.apply_done, name="apply_done"),
+    path("login/", office.LoginView.as_view(), name="login"),
+    path("logout/", office.LogoutView.as_view(), name="logout"),
     # Only the link from the email is routed; there is no public "forgot password" page.
     path("set-password/<uidb64>/<token>/", office.SetPasswordView.as_view(), name="set_password"),
     path("set-password/done/", office.set_password_done, name="set_password_done"),

@@ -1,0 +1,12 @@
+{% extends "rentals/base.html" %}
+{% comment %}Logged-in office pages: "Office" and Log out at the right of the header.{% endcomment %}
+
+{% block header_extra %}
+  <span class="header-side">
+    <span class="label">Office</span>
+    <form method="post" action="{% url 'office:logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="button-secondary">Log out</button>
+    </form>
+  </span>
+{% endblock %}

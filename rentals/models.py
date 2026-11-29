@@ -14,6 +14,9 @@ class Office(models.Model):
         REJECTED = "rejected", "Rejected"
         SUSPENDED = "suspended", "Suspended"
 
+    # Statuses whose user may log in (AD-4); a suspended office sees its pages read-only.
+    CAN_LOG_IN = (Status.APPROVED, Status.SUSPENDED)
+
     name = models.CharField("business name", max_length=100)
     address = models.CharField(max_length=200)
     phone = models.CharField(max_length=30)
@@ -96,7 +99,9 @@ class EmailLog(models.Model):
 
     to = models.EmailField()
     subject = models.CharField(max_length=200)
-    body = models.TextField()  # kept so the owner can resend exactly the same email
+    kind = models.CharField(max_length=40, blank=True)  # which email, e.g. "office_approved"
+    # Kept so the owner can resend it; one-time links are removed before saving.
+    body = models.TextField()
     status = models.CharField(max_length=10, choices=Status)
     error = models.TextField(blank=True)
     # What the email was about, for finding it in the admin.

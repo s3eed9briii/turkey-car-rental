@@ -1,11 +1,15 @@
-"""Office pages at /office/. Apply is public; the rest arrive with login (story 5)."""
+"""Office pages at /office/. Apply, login and set-password are public; the rest use @office_required."""
+from functools import wraps
+
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 
 from .. import offices
-from ..forms import DUPLICATE_EMAIL, OfficeApplyForm, OfficeSetPasswordForm
+from ..forms import DUPLICATE_EMAIL, OfficeApplyForm, OfficeLoginForm, OfficeSetPasswordForm
 from ..models import Office
 
 
@@ -42,6 +46,54 @@ class SetPasswordView(auth_views.PasswordResetConfirmView):
     template_name = "office/set_password.html"
     success_url = reverse_lazy("office:set_password_done")
 
+    def get_user(self, uidb64):
+        # Only an approved office's user: never the owner, never a suspended office.
+        user = super().get_user(uidb64)
+        office = getattr(user, "office", None)
+        if office is None or office.status != Office.Status.APPROVED:
+            return None
+        return user
+
 
 def set_password_done(request):
     return render(request, "office/set_password_done.html")
+
+
+# ---- Logged-in office pages (AD-4) ----
+
+def office_required(view):
+    """Every office page but apply, login and set-password uses this (AD-4).
+
+    It sets request.office; views fetch only through it. Anonymous visitors go to
+    the login page. Any other account (the owner, or an office not approved or
+    suspended) gets 403 and is not logged out, so the owner's admin session stays.
+    """
+
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path(), reverse("office:login"))
+        office = getattr(request.user, "office", None)
+        if office is None or office.status not in Office.CAN_LOG_IN:
+            raise PermissionDenied
+        request.office = office
+        return view(request, *args, **kwargs)
+
+    return wrapper
+
+
+class LoginView(auth_views.LoginView):
+    form_class = OfficeLoginForm
+    template_name = "office/login.html"
+    redirect_authenticated_user = False  # the owner may be logged in to the admin
+    next_page = reverse_lazy("office:home")
+
+
+class LogoutView(auth_views.LogoutView):
+    next_page = reverse_lazy("office:login")
+
+
+@office_required
+def home(request):
+    """Upcoming bookings first, then cars (EXPERIENCE.md). Both arrive in epics 2 and 3."""
+    return render(request, "office/home.html", {"office": request.office})

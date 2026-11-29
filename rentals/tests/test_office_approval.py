@@ -154,3 +154,61 @@ class OfficeAdminActionTests(TestCase):
         self.run_action("approve_offices")
         response = self.client.get(reverse("admin:rentals_office_change", args=[self.office.pk]))
         self.assertNotContains(response, 'name="email"')
+
+
+class ApprovalReviewTests(TestCase):
+    """Story 4 review: links stay private and only the owner approves."""
+
+    def setUp(self):
+        self.office = make_office()
+
+    def approve(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            offices.approve(self.office)
+        self.office.refresh_from_db()
+
+    def test_stored_email_has_no_working_link(self):
+        self.approve()
+        log = EmailLog.objects.get()
+        self.assertIn("/office/set-password/", mail.outbox[0].body)
+        self.assertNotIn("/office/set-password/", log.body)
+        self.assertIn("[one-time link removed]", log.body)
+
+    def test_resending_a_failed_approval_sends_a_fresh_link(self):
+        from smtplib import SMTPException
+        from unittest import mock
+        with mock.patch("rentals.notifications.send_mail", side_effect=SMTPException("down")):
+            self.approve()
+        failed = EmailLog.objects.get()
+        from rentals import notifications
+        notifications.resend(failed)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertRegex(mail.outbox[0].body, r"/office/set-password/\S+/\S+/")
+        failed.refresh_from_db()
+        self.assertEqual(failed.status, EmailLog.Status.SENT)
+
+    def test_set_password_link_refuses_the_owner_and_suspended_offices(self):
+        from django.contrib.auth.tokens import default_token_generator
+        from django.utils.encoding import force_bytes
+        from django.utils.http import urlsafe_base64_encode
+        owner = User.objects.create_superuser("owner", "owner@example.com", "test-only-password")
+
+        def link_for(user):
+            return reverse("office:set_password", kwargs={
+                "uidb64": urlsafe_base64_encode(force_bytes(user.pk)),
+                "token": default_token_generator.make_token(user)})
+
+        self.assertContains(self.client.get(link_for(owner), follow=True), "This link no longer works.")
+        self.approve()
+        Office.objects.filter(pk=self.office.pk).update(status=Office.Status.SUSPENDED)
+        self.assertContains(self.client.get(link_for(self.office.user), follow=True),
+                            "This link no longer works.")
+
+    def test_staff_who_are_not_the_owner_cannot_approve(self):
+        from django.contrib.auth.models import Permission
+        staff = User.objects.create_user("helper", "h@example.com", "test-only-password", is_staff=True)
+        staff.user_permissions.add(*Permission.objects.filter(codename__in=["view_office", "change_office"]))
+        self.client.force_login(staff)
+        response = self.client.get(reverse("admin:rentals_office_changelist"))
+        self.assertNotContains(response, "approve_offices")
+        self.assertEqual(self.client.get(reverse("admin:rentals_emaillog_changelist")).status_code, 403)

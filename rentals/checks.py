@@ -20,7 +20,7 @@ def email_settings_are_real(app_configs, **kwargs):
                 f"{name} is still a placeholder ({value!r}).",
                 hint=f"Set DJANGO_{name} on the live site.", id="rentals.E001",
             ))
-    options = settings.MAILERS.get("default", {}).get("OPTIONS", {})
+    options = getattr(settings, "MAILERS", {}).get("default", {}).get("OPTIONS", {})
     if not (options.get("username") and options.get("password")):
         errors.append(Error(
             "The email login is missing.",

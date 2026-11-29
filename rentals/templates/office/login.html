@@ -1,0 +1,20 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}Office login · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<div class="narrow-page">
+  <h1>Office login</h1>
+  {% for error in form.non_field_errors %}
+    <div class="page-message page-message-error" role="alert"><p>{{ error }}</p></div>
+  {% endfor %}
+  <form method="post" novalidate class="booking-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "rentals/field.html" with field=form.username type="email" autocomplete="username" focus=form.first_error_field|default:"username" %}
+    {% include "rentals/field.html" with field=form.password type="password" autocomplete="current-password" focus=form.first_error_field %}
+    <button type="submit" class="button">Log in</button>
+  </form>
+  <p class="hint office-apply-link">New office? <a href="{% url 'office:apply' %}">List your cars</a></p>
+</div>
+{% endblock %}

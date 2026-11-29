@@ -1,5 +1,5 @@
 from django import forms
-from django.contrib.auth.forms import SetPasswordForm
+from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
 from django.utils import timezone
 
 from .models import Office
@@ -134,3 +134,32 @@ class OfficeSetPasswordForm(FirstErrorMixin, SetPasswordForm):
         super().__init__(*args, **kwargs)
         self.fields["new_password1"].label = "New password"
         self.fields["new_password2"].label = "Repeat the password"
+
+
+NOT_APPROVED = "Your office is not approved yet."
+
+
+class OfficeLoginForm(FirstErrorMixin, AuthenticationForm):
+    """Office login with email and password (R4). Only approved or suspended offices get in."""
+
+    error_messages = {
+        "invalid_login": "Please enter the email and password of your office account.",
+        "inactive": NOT_APPROVED,
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["username"].label = "Email"
+        self.fields["password"].label = "Password"
+
+    def clean_username(self):
+        return self.cleaned_data["username"].strip().lower()  # logins are lower-cased (AD-5)
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        office = getattr(user, "office", None)
+        if office is None:
+            # The owner or any other non-office account: same message as a wrong password.
+            raise forms.ValidationError(self.error_messages["invalid_login"], code="invalid_login")
+        if office.status not in office.CAN_LOG_IN:
+            raise forms.ValidationError(NOT_APPROVED, code="not_approved")

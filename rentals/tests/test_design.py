@@ -55,3 +55,14 @@ class BaseDesignTests(TestCase):
         response = self.client.get(car_list_url())
         self.assertContains(response, 'rel="icon" href="/static/rentals/favicon.svg"')
         self.assertIsNotNone(finders.find("rentals/favicon.svg"))
+
+    def test_date_fields_use_rotas_calendar(self):
+        response = self.client.get("/")
+        self.assertContains(response, 'src="/static/rentals/calendar.js" defer')
+        self.assertContains(response, "data-calendar", count=2)  # pickup and return
+        self.assertIsNotNone(finders.find("rentals/calendar.js"))
+
+    def test_the_font_is_plus_jakarta_sans_with_turkish_letters(self):
+        css = read_css()
+        self.assertIn('"Plus Jakarta Sans"', css)
+        self.assertIn("plus-jakarta-sans-latin-ext.woff2", css)  # ş, ğ, İ

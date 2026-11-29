@@ -77,7 +77,7 @@ Contrast (WCAG AA, computed): text on background 14.8:1; muted on surface 6.3:1 
 
 ## Typography
 
-Space Grotesk for page and card headings; Inter for everything else. Body 16px (no zoom on phone inputs); small text 13px; uppercase labels 11px with letter spacing. Prices in bold.
+Plus Jakarta Sans everywhere (Saeed's choice, 2026-11-29, replacing Space Grotesk and Inter): bold 700–800 for headings, 400 for text; self-hosted with the Turkish letters. Body 16px (no zoom on phone inputs); small text 13px; uppercase labels 11px with letter spacing. Prices in bold.
 
 ## Layout & Spacing
 
@@ -94,6 +94,7 @@ Flat. Borders and white cards on the light grey page; no shadows.
 ## Components
 
 - **Header:** white, the Rota logo (Saeed's choice, 2026-11-29: "r", a lime steering wheel as the "o", "ta"; favicon = the wheel on a graphite tile), 3px lime bottom rule.
+- **Calendar:** date fields open Rota's own calendar (calendar.js): Monday first, past days greyed, chosen days graphite, the days between pickup and return lime-tinted; plain date fields without JavaScript.
 - **Confirmation check:** a green circle whose tick draws itself once (0.45s), no pixel art; still with reduced motion. Office pages add "Office" and a Log out button at the right.
 - **Car card (tourist):** photo, name, "Available", spec line with office name and permit number, price block (daily rate, total, ≈ USD), terms line, Reserve button.
 - **Car card (unavailable):** greyed, dashed border, disabled Reserve, red "Not available for these dates".

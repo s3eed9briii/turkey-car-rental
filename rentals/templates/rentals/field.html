@@ -14,6 +14,7 @@ and focus (the name of the field that should get autofocus, or nothing).
     {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
     {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}
     {% if focus and focus == field.name %}autofocus{% endif %}
+    {% if type == "date" %}data-calendar{% endif %}{# calendar.js shows Rota's own calendar #}
   >
   {% for error in field.errors %}
     <p class="field-error" id="{{ field.id_for_label }}-error">{{ error }}</p>

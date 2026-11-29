@@ -76,6 +76,14 @@
         </form>
       {% endif %}
     </section>
+
+    {% if not read_only %}
+      <section class="office-section danger-zone" aria-labelledby="remove-heading">
+        <h2 id="remove-heading">Remove this car</h2>
+        <p class="hint">It leaves the site for good. Cars with future bookings can't be removed.</p>
+        <a class="button-secondary button-link" href="{% url 'office:car_remove' car.pk %}">Remove this car</a>
+      </section>
+    {% endif %}
   {% endif %}
 </div>
 {% endblock %}

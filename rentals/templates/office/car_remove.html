@@ -1,0 +1,16 @@
+{% extends "office/base.html" %}
+
+{% block title %}Remove {{ car.name }} · Istanbul Car Rental{% endblock %}
+
+{% block office_content %}
+<div class="narrow-page">
+  <p class="back-link"><a href="{% url 'office:car_edit' car.pk %}">← {{ car.name }}</a></p>
+  <h1>Remove {{ car.name }}?</h1>
+  <p class="lead">Tourists won't see it any more, and you can't add it back. Its past bookings stay in your list.</p>
+  <form method="post" class="booking-form">
+    {% csrf_token %}
+    <button type="submit" class="button">Remove this car</button>
+    <a class="button-secondary button-link" href="{% url 'office:car_edit' car.pk %}">Keep it</a>
+  </form>
+</div>
+{% endblock %}

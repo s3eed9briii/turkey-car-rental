@@ -16,7 +16,7 @@ from .models import Car, CarPhoto
 MAX_PHOTOS = 5
 MAX_BYTES = 5 * 1024 * 1024
 MAX_WIDTH = 1600
-MAX_PIXELS = 40_000_000  # refuse "image bombs" before decoding them
+MAX_PIXELS = 25_000_000  # refuse "image bombs" before decoding them (a 50 MP phone photo is too big)
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP"}
 WRONG_FILE = "Use a JPG, PNG or WebP under 5 MB."
 TOO_MANY = f"A car can have at most {MAX_PHOTOS} photos."
@@ -37,6 +37,12 @@ def _jpeg(upload):
             if image.width * image.height > MAX_PIXELS:
                 raise PhotoError(WRONG_FILE)
             image = ImageOps.exif_transpose(image)  # phone photos come out upright
+            if image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info):
+                # Transparent areas become white, not black.
+                image = image.convert("RGBA")
+                background = Image.new("RGB", image.size, (255, 255, 255))
+                background.paste(image, mask=image.getchannel("A"))
+                image = background
             image = image.convert("RGB")
             if image.width > MAX_WIDTH:
                 height = round(image.height * MAX_WIDTH / image.width)
@@ -59,8 +65,17 @@ def save_photo(car, upload):
         photo = CarPhoto(car=car, position=count + 1)
         # upload_to="cars/" adds the folder: the file lands at cars/<car id>/<random>.jpg
         photo.image.save(f"{car.pk}/{secrets.token_hex(8)}.jpg", ContentFile(data), save=False)
-        photo.save()
+        try:
+            photo.save()
+        except Exception:
+            photo.image.delete(save=False)  # no file without its row
+            raise
     return photo
+
+
+def room_left(car):
+    """How many more photos this car may get."""
+    return max(0, MAX_PHOTOS - car.photos.count())
 
 
 def _renumber(car):
@@ -72,8 +87,8 @@ def _renumber(car):
 
 def remove_photo(photo):
     """Delete a photo and its file; the others close the gap."""
-    car = photo.car
     with transaction.atomic():
+        car = Car.objects.select_for_update().get(pk=photo.car_id)  # one renumbering at a time
         photo.delete()
         _renumber(car)
         transaction.on_commit(lambda: photo.image.delete(save=False))
@@ -81,8 +96,8 @@ def remove_photo(photo):
 
 def make_first(photo):
     """Move a photo to the front: it becomes the one tourists see first."""
-    car = photo.car
     with transaction.atomic():
+        car = Car.objects.select_for_update().get(pk=photo.car_id)
         photo.position = 0
         photo.save(update_fields=["position"])
         _renumber(car)

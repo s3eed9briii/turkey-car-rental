@@ -1,5 +1,6 @@
 """The booking rule (R10) and the only place a reservation is saved (R9)."""
 from django.db import transaction
+from django.utils import timezone
 
 from .models import Car, Reservation
 from .pricing import trip_total_try, try_to_usd
@@ -55,3 +56,8 @@ def create_reservation(car, pickup_date, return_date, name, email):
             total_try=total_try,
             total_usd=try_to_usd(total_try),
         )
+
+
+def has_future_bookings(car):
+    """True while the car has a booking that hasn't ended (return day today or later, Istanbul)."""
+    return Reservation.objects.filter(car=car, return_date__gte=timezone.localdate()).exists()

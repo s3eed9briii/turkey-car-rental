@@ -10,6 +10,7 @@ urlpatterns = [
     path("cars/", office.cars, name="cars"),
     path("cars/new/", office.car_add, name="car_add"),
     path("cars/<int:car_id>/edit/", office.car_edit, name="car_edit"),
+    path("cars/<int:car_id>/remove/", office.car_remove, name="car_remove"),
     path("cars/<int:car_id>/photos/", office.photo_add, name="photo_add"),
     path("cars/<int:car_id>/photos/<int:photo_id>/remove/", office.photo_remove, name="photo_remove"),
     path("cars/<int:car_id>/photos/<int:photo_id>/first/", office.photo_first, name="photo_first"),

@@ -602,3 +602,5 @@ h1 {
 .photo-upload .input { padding: 10px; }
 .photos-section { margin-top: var(--space-8); }
 .nowrap { white-space: nowrap; }
+.button-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.danger-zone .hint { margin-bottom: var(--space-5); }

@@ -104,3 +104,47 @@ class PhotoTests(TestCase):
         photo = photos.save_photo(self.car, image_file("a.png", (50, 50)))
         self.client.get(reverse("office:photo_remove", args=[self.car.pk, photo.pk]))
         self.assertTrue(CarPhoto.objects.filter(pk=photo.pk).exists())
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class PhotoReviewTests(TestCase):
+    """Story 2.3 review: no decoding past the limit, transparency, no orphan files."""
+
+    def setUp(self):
+        self.office = office_with_user()
+        self.car = Car.objects.create(office=self.office, name="Opel Corsa", transmission="Manual", seats=5,
+                                      daily_rate_try=1300, deposit_try=4000, fuel_policy="F",
+                                      mileage_limit="U", included="I")
+        self.client.force_login(self.office.user)
+
+    def test_extra_files_are_not_even_opened(self):
+        from unittest import mock
+        for i in range(4):
+            photos.save_photo(self.car, image_file(f"{i}.png", (20, 20)))
+        uploads = [image_file(f"n{i}.png", (20, 20)) for i in range(3)]
+        with mock.patch("rentals.photos._jpeg", wraps=photos._jpeg) as decode:
+            response = self.client.post(reverse("office:photo_add", args=[self.car.pk]), {"photos": uploads},
+                                        follow=True)
+        self.assertEqual(decode.call_count, 1)
+        self.assertEqual(self.car.photos.count(), 5)
+        self.assertContains(response, "Not added: n1.png, n2.png.")
+
+    def test_transparent_png_gets_a_white_background(self):
+        out = BytesIO()
+        Image.new("RGBA", (20, 20), (0, 0, 0, 0)).save(out, "PNG")
+        photo = photos.save_photo(self.car, SimpleUploadedFile("t.png", out.getvalue()))
+        with Image.open(photo.image.path) as saved:
+            self.assertGreater(saved.getpixel((10, 10))[0], 240)
+
+    def test_file_is_deleted_if_the_row_cannot_be_saved(self):
+        import os
+        from unittest import mock
+        before = set()
+        folder = os.path.join(MEDIA, "cars", str(self.car.pk))
+        if os.path.isdir(folder):
+            before = set(os.listdir(folder))
+        with mock.patch.object(CarPhoto, "save", side_effect=RuntimeError("db down")), \
+                self.assertRaises(RuntimeError):
+            photos.save_photo(self.car, image_file("x.png", (20, 20)))
+        after = set(os.listdir(folder)) if os.path.isdir(folder) else set()
+        self.assertEqual(after, before)

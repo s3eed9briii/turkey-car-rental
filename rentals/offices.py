@@ -8,8 +8,10 @@ at once never send a second email or make a second user.
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 
-from . import notifications
-from .models import Office
+from django.utils import timezone
+
+from . import booking, notifications
+from .models import Car, Office
 
 Status = Office.Status
 
@@ -93,4 +95,28 @@ def send_password_link(office):
     if not office.can_get_password_link:
         return False
     notifications.queue(notifications.office_password_link, office)
+    return True
+
+
+HAS_FUTURE_BOOKINGS = "This car has future bookings. Contact us to remove it."
+
+
+def remove_car(car, by, reason=""):
+    """Take a car off the site for good (R6, AD-14): active -> removed.
+
+    Under the car's row lock (AD-1), so no booking can slip in meanwhile. An office
+    can't remove a car with future bookings; the owner can, and those bookings stay
+    valid (AD-3). Returns False if the car was already removed.
+    """
+    with transaction.atomic():
+        car = Car.objects.select_for_update().get(pk=car.pk)
+        if car.status != Car.Status.ACTIVE:
+            return False
+        if by == Car.RemovedBy.OFFICE and booking.has_future_bookings(car):
+            raise OfficeError(HAS_FUTURE_BOOKINGS)
+        car.status = Car.Status.REMOVED
+        car.removed_by = by
+        car.removed_reason = reason
+        car.removed_at = timezone.now()
+        car.save(update_fields=["status", "removed_by", "removed_reason", "removed_at"])
     return True

@@ -3,12 +3,12 @@ title: 'An office adds photos to a car'
 type: feature
 ticket: '3'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: 'a45f907'
 route: full
 route_source: auto
 risk: medium
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -59,6 +59,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit 4418974), 4 findings, all fixed in the story 2.4 commit: never decode more uploads than the car has room for (extra files named in an error); pixel limit 25 MP; a file is deleted if its row can't be saved; remove and make-first lock the car row; transparent images get a white background. Tests for each.
 
 ## Verification
 

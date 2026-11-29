@@ -168,8 +168,14 @@ def photo_add(request, car_id):
     if request.method != "POST":
         return redirect("office:car_edit", car.pk)
     uploads = request.FILES.getlist("photos")
+    room = photos.room_left(car)
     if not uploads:
         messages.error(request, "Choose a photo first.")
+    elif len(uploads) > room:
+        # Never decode more files than can be kept.
+        skipped = uploads[room:]
+        uploads = uploads[:room]
+        messages.error(request, f"{photos.TOO_MANY} Not added: {', '.join(u.name for u in skipped)}.")
     saved = 0
     for upload in uploads:
         try:
@@ -203,3 +209,19 @@ def photo_first(request, car_id, photo_id):
         photos.make_first(photo)
         messages.success(request, "Photo moved first.")
     return redirect(f"{reverse('office:car_edit', args=[car_id])}#photos")
+
+
+
+@office_required(changes=True)
+def car_remove(request, car_id):
+    """"Remove this car", with a confirm step (EXPERIENCE.md)."""
+    car = _active_car(request, car_id)
+    if request.method == "POST":
+        try:
+            offices.remove_car(car, by=Car.RemovedBy.OFFICE)
+        except offices.OfficeError as error:
+            messages.error(request, str(error))
+            return redirect("office:car_edit", car.pk)
+        messages.success(request, f"{car.name} is removed.")
+        return redirect("office:cars")
+    return render(request, "office/car_remove.html", {"office": request.office, "car": car})

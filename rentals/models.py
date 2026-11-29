@@ -72,7 +72,14 @@ class Car(models.Model):
 
     # PROTECT: an office with cars is suspended, never deleted.
     office = models.ForeignKey(Office, on_delete=models.PROTECT, related_name="cars")
+    class RemovedBy(models.TextChoices):
+        OFFICE = "office", "Office"
+        OWNER = "owner", "Owner"
+
     status = models.CharField(max_length=10, choices=Status, default=Status.ACTIVE)
+    removed_by = models.CharField(max_length=10, choices=RemovedBy, blank=True)
+    removed_reason = models.CharField(max_length=200, blank=True)
+    removed_at = models.DateTimeField(null=True, blank=True)
     name = models.CharField(max_length=60)
     transmission = models.CharField(max_length=20)  # "Automatic" or "Manual"
     seats = models.PositiveSmallIntegerField()

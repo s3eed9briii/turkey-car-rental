@@ -5,6 +5,7 @@
 {% block content %}
 <div class="narrow-page">
   <h1>Office login</h1>
+  <p class="lead">For rental offices selling on Rota. New here? <a href="{% url 'office:apply' %}">List your cars</a>.</p>
   {% for error in form.non_field_errors %}
     <div class="page-message page-message-error" role="alert"><p>{{ error }}</p></div>
   {% endfor %}

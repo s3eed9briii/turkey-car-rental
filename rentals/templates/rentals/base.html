@@ -21,7 +21,10 @@
       </svg>
       <span class="visually-hidden">Rota</span>
     </a>
-    {% block header_extra %}{% endblock %}
+    {% block header_extra %}
+      {# Tourist pages: the way in for rental offices (office pages replace this). #}
+      <a class="header-link" href="{% url 'office:login' %}">For rental offices</a>
+    {% endblock %}
   </header>
   <main>
     {% block content %}{% endblock %}
@@ -30,6 +33,7 @@
     <a href="{% url 'privacy' %}">Privacy</a>
     <a href="{% url 'terms' %}">Terms</a>
     <a href="{% url 'contact' %}">Contact</a>
+    <a href="{% url 'office:apply' %}">List your cars</a>
   </footer>
 </body>
 </html>

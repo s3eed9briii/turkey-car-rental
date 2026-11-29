@@ -43,3 +43,12 @@ class LegalPagesTests(PinnedTodayMixin, TestCase):
         page = self.client.get(reverse("reserve", args=[car.pk]) + "?pickup_date=2026-12-04&return_date=2026-12-06")
         html = page.content.decode()
         self.assertLess(html.index("privacy notice"), html.index(">Reserve</button>"))
+
+    def test_offices_can_find_their_way_in_from_the_home_page(self):
+        page = self.client.get(reverse("search"))
+        self.assertContains(page, f'<a class="header-link" href="{reverse("office:login")}">For rental offices</a>',
+                            html=True)
+        self.assertContains(page, f'href="{reverse("office:apply")}">List your cars</a>')
+        login = self.client.get(reverse("office:login"))
+        self.assertContains(login, f'href="{reverse("office:apply")}"')
+

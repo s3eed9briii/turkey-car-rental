@@ -639,3 +639,8 @@ h1 {
 .calendar-day[disabled] { color: #B5BAB4; cursor: default; text-decoration: line-through; text-decoration-color: transparent; }
 .calendar-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
 .calendar-close { font-size: 14px; padding: 0 14px; }
+/* "For rental offices" in the tourist header */
+.header-link { margin-left: auto; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.header-link:hover { border-color: var(--primary); }
+.lead a { color: var(--text); }

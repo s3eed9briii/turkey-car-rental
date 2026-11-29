@@ -91,7 +91,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # Our app: cars and (later) reservations.
+    # Our app: offices, cars and bookings.
     'rentals',
 ]
 
@@ -110,7 +110,9 @@ ROOT_URLCONF = 'carrental.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        # Searched before the apps, so rentals/templates/admin/ (Rota look, owner
+        # dashboard) replaces Django's own admin templates.
+        'DIRS': [BASE_DIR / 'rentals' / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [

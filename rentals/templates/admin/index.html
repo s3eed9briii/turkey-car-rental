@@ -1,0 +1,8 @@
+{% extends "admin/index.html" %}
+{% load rentals_admin %}
+{% comment %}The owner's start page: what needs doing first, then the usual lists.{% endcomment %}
+
+{% block content %}
+{% owner_dashboard %}
+{{ block.super }}
+{% endblock %}

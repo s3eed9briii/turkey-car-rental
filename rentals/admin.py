@@ -1,10 +1,34 @@
 from django import forms
 from django.contrib import admin, messages
+from django.contrib.auth.models import Group
+from django.utils.html import format_html
 from django.template.response import TemplateResponse
 from django.utils import timezone
 
 from . import booking, notifications, offices
 from .models import Car, EmailLog, Office, Reservation
+
+
+admin.site.site_header = "Rota"
+admin.site.site_title = "Rota admin"
+admin.site.index_title = "Owner dashboard"
+admin.site.unregister(Group)  # Rota has one owner; groups would only add clutter
+
+PILL_COLOURS = {
+    "applied": "lime", "approved": "green", "rejected": "grey", "suspended": "red",
+    "active": "green", "removed": "grey", "confirmed": "green", "cancelled": "grey",
+    "sent": "green", "failed": "red", "replaced": "grey",
+}
+
+
+def status_pill(obj):
+    """The status as a coloured word, easy to scan in a long list."""
+    colour = PILL_COLOURS.get(obj.status, "grey")
+    return format_html('<span class="rota-pill rota-pill-{}">{}</span>', colour, obj.get_status_display())
+
+
+status_pill.short_description = "Status"
+status_pill.admin_order_field = "status"
 
 
 class OwnerActionsMixin:
@@ -26,8 +50,9 @@ class ReservationAdmin(OwnerActionsMixin, admin.ModelAdmin):
     list_select_related = ["car__office"]
     list_display = [
         "created_at", "office_name", "car_name", "pickup_date", "return_date",
-        "name", "email", "total_try", "total_usd", "status",
+        "name", "email", "total_try", "total_usd", status_pill,
     ]
+    date_hierarchy = "pickup_date"  # jump to a month or a day
     list_filter = ["status", "car__office"]
     search_fields = ["name", "email"]
     ordering = ["-created_at"]
@@ -66,8 +91,8 @@ class OfficeAdmin(OwnerActionsMixin, admin.ModelAdmin):
     call offices.py (AD-6, AD-14).
     """
 
-    list_display = ["name", "status", "permit_number", "email", "phone", "created_at"]
-    list_filter = ["status"]
+    list_display = ["name", status_pill, "district", "permit_number", "email", "phone", "created_at"]
+    list_filter = ["status", "district"]
     search_fields = ["name", "email", "permit_number"]
     readonly_fields = ["status", "user", "created_at"]
     actions = ["approve_offices", "reject_offices", "suspend_offices", "reinstate_offices",
@@ -128,7 +153,7 @@ class OfficeAdmin(OwnerActionsMixin, admin.ModelAdmin):
 class EmailLogAdmin(admin.ModelAdmin):
     """Every email the site tried to send; filter by Failed and resend (AD-10)."""
 
-    list_display = ["created_at", "to", "subject", "status", "error", "office"]
+    list_display = ["created_at", "to", "subject", status_pill, "error", "office"]
     list_filter = ["status"]
     search_fields = ["to", "subject"]
     actions = ["resend_emails"]
@@ -177,7 +202,7 @@ class CarAdmin(OwnerActionsMixin, admin.ModelAdmin):
     """Every office's cars, read-only: offices manage their own cars. The owner can
     remove a listing with a reason (R20, AD-6); its bookings stay valid (AD-3)."""
 
-    list_display = ["name", "office", "status", "daily_rate_try", "transmission", "seats",
+    list_display = ["name", "office", status_pill, "daily_rate_try", "transmission", "seats",
                     "removed_by", "removed_reason"]
     list_filter = ["status", "office"]
     search_fields = ["name", "office__name"]

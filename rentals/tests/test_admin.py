@@ -32,10 +32,11 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, 200)
         changelist = response.context["cl"]
+        names = [getattr(f, "__name__", f) for f in changelist.list_display]  # status is a coloured pill
         self.assertEqual(
-            list(changelist.list_display),
+            names,
             ["action_checkbox", "created_at", "office_name", "car_name", "pickup_date", "return_date",
-             "name", "email", "total_try", "total_usd", "status"],
+             "name", "email", "total_try", "total_usd", "status_pill"],
         )
         # Newest first: Ben booked after Anna.
         self.assertEqual([r.name for r in changelist.result_list], ["Ben Ade", "Anna Becker"])
@@ -99,3 +100,25 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.client.force_login(self.owner)
         page = self.client.get(reverse("admin:rentals_reservation_change", args=[self.reservation.id]))
         self.assertNotContains(page, self.reservation.cancel_token)
+
+
+class OwnerDashboardTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
+    """The admin start page in Rota's look, with what needs the owner first."""
+
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(User.objects.create_superuser("owner", "owner@example.com", "test-only-password"))
+
+    def test_rota_look_and_dashboard(self):
+        from rentals.models import EmailLog, Office
+        Office.objects.create(name="New", address="A", phone="1", email="new@example.com", permit_number="P")
+        EmailLog.objects.create(to="x@example.com", subject="S", body="B", status=EmailLog.Status.FAILED)
+        page = self.client.get(reverse("admin:index"))
+        self.assertContains(page, "/static/rentals/admin.css")
+        self.assertContains(page, "Needs you")
+        self.assertContains(page, "offices waiting for your approval")
+        self.assertContains(page, "?status__exact=applied")
+        self.assertContains(page, "emails that failed to send")
+        self.assertContains(page, "cars tourists can book")
+        self.assertNotContains(page, "Groups")  # one owner: no groups to manage
+        self.assertContains(page, "Bookings")  # friendlier than "Reservations"

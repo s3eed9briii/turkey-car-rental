@@ -99,11 +99,11 @@ class OfficeAdminTests(TestCase):
     def test_owner_sees_each_office_with_status_and_permit_number(self):
         response = self.client.get(reverse("admin:rentals_office_changelist"))
         self.assertEqual(response.status_code, 200)
+        names = [getattr(f, "__name__", f) for f in response.context["cl"].list_display]
         self.assertEqual(
-            list(response.context["cl"].list_display),
-            ["action_checkbox", "name", "status", "permit_number", "email", "phone", "created_at"],
+            names, ["action_checkbox", "name", "status_pill", "district", "permit_number", "email", "phone", "created_at"],
         )
-        self.assertContains(response, '<td class="field-status">Applied</td>', html=True)
+        self.assertContains(response, '<span class="rota-pill rota-pill-lime">Applied</span>', html=True)
         self.assertContains(response, '<td class="field-permit_number">TR-34-0001</td>', html=True)
 
     def test_status_cannot_be_changed_in_the_admin(self):

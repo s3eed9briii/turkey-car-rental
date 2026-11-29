@@ -206,6 +206,7 @@ class Reservation(models.Model):
 
     class Meta:
         ordering = ["pickup_date", "id"]
+        verbose_name = "booking"
 
     def __str__(self):
         return f"{self.car_name or self.car.name}, {self.pickup_date} → {self.return_date}"
@@ -265,6 +266,7 @@ class EmailLog(models.Model):
 
     class Meta:
         ordering = ["-created_at", "-id"]
+        verbose_name = "email"
 
     def __str__(self):
         return f"{self.subject} → {self.to}"

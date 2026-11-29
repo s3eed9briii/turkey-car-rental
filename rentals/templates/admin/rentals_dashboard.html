@@ -1,0 +1,26 @@
+<section class="rota-dash" aria-labelledby="todo-heading">
+  <h2 id="todo-heading">Needs you</h2>
+  <div class="rota-cards">
+    {% for item in todo %}
+      <a class="rota-card {% if item.number %}rota-{{ item.kind }}{% endif %}" href="{{ item.url }}">
+        <span class="rota-number">{{ item.number }}</span>
+        <span class="rota-what">{{ item.what }}</span>
+        {% if item.number %}<span class="rota-go">{{ item.go }} →</span>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+  {% if not todo.0.number and not todo.1.number %}<p class="rota-quiet">Nothing waiting. All good.</p>{% endif %}
+</section>
+
+<section class="rota-dash" aria-labelledby="today-heading">
+  <h2 id="today-heading">Today</h2>
+  <div class="rota-cards">
+    {% for item in numbers %}
+      <a class="rota-card" href="{{ item.url }}">
+        <span class="rota-number">{{ item.number }}</span>
+        <span class="rota-what">{{ item.what }}</span>
+        <span class="rota-go">{{ item.go }} →</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>

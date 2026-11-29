@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% comment %}The owner's admin in Rota's look: logo, Graphite & Lime colours, the site's fonts.{% endcomment %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Rota admin{% endblock %}
+
+{# Light only, like the site: no dark-mode stylesheet and no theme switch. #}
+{% block dark-mode-vars %}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="icon" href="{% static 'rentals/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'rentals/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+  <a href="{% url 'admin:index' %}" class="rota-admin-brand">
+    <svg class="logo" viewBox="0 0 95 52" width="62" height="34" aria-hidden="true" focusable="false">
+      <text x="0" y="40" class="logo-letters">r</text>
+      <circle cx="37" cy="26" r="13" fill="none" stroke="#B5D334" stroke-width="5"/>
+      <circle cx="37" cy="26" r="3" fill="#FFFFFF"/>
+      <path d="M37 13 V23 M26 33 L34 28 M48 33 L40 28" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="53" y="40" class="logo-letters">ta</text>
+    </svg>
+    <span class="rota-admin-label">Owner</span>
+  </a>
+</div>
+{% endblock %}
+
+{% block userlinks %}
+  <a href="/" target="_blank" rel="noopener">View site</a> /
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <button type="submit">Log out</button>
+  </form>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

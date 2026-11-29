@@ -1,0 +1,95 @@
+/* The owner's admin in Rota's Graphite & Lime look (DESIGN.md). Loaded after Django's
+   admin CSS, so these variables replace its blue theme. Light only, like the site. */
+
+@font-face {
+  font-family: "Inter";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin.woff2") format("woff2");
+}
+
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+  --primary: #23272B;
+  --secondary: #23272B;
+  --accent: #B5D334;
+  --primary-fg: #FFFFFF;
+  --body-fg: #1E2226;
+  --body-bg: #FFFFFF;
+  --body-quiet-color: #5A6168;
+  --body-medium-color: #3A4046;
+  --body-loud-color: #1E2226;
+  --header-color: #FFFFFF;
+  --header-branding-color: #FFFFFF;
+  --header-bg: #23272B;
+  --header-link-color: #FFFFFF;
+  --breadcrumbs-fg: #5A6168;
+  --breadcrumbs-link-fg: #23272B;
+  --breadcrumbs-bg: #F5F6F4;
+  --link-fg: #23272B;
+  --link-hover-color: #2E6B3A;
+  --link-selected-fg: #23272B;
+  --hairline-color: #DADDD9;
+  --border-color: #DADDD9;
+  --error-fg: #B3261E;
+  --message-success-bg: #E8F0E2;
+  --message-warning-bg: #FBF3D9;
+  --message-error-bg: #FBEAE9;
+  --darkened-bg: #F5F6F4;
+  --selected-bg: #ECEDEA;
+  --selected-row: #F3F8E4;
+  --button-fg: #FFFFFF;
+  --button-bg: #23272B;
+  --button-hover-bg: #3A4046;
+  --default-button-bg: #23272B;
+  --default-button-hover-bg: #3A4046;
+  --close-button-bg: #5A6168;
+  --close-button-hover-bg: #23272B;
+  --object-tools-fg: #FFFFFF;
+  --object-tools-bg: #5A6168;
+  --object-tools-hover-bg: #23272B;
+  --font-family-primary: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+
+body { background: #F5F6F4; }
+#header { border-bottom: 3px solid #B5D334; padding: 12px 40px; }
+#content { background: #FFFFFF; border-radius: 6px; }
+h1, h2, #site-name, .module caption, .module h2 { font-family: "Space Grotesk", "Inter", system-ui, sans-serif; }
+.module h2, .module caption, .inline-group h2 { background: #23272B; color: #FFFFFF; border-radius: 6px 6px 0 0; }
+.module { border-radius: 6px; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 6px; }
+
+/* Brand */
+.rota-admin-brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.rota-admin-brand .logo-letters { font-family: "Space Grotesk", "Inter", sans-serif; font-size: 40px; font-weight: 700; fill: #FFFFFF; }
+.rota-admin-label { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #B5D334; }
+.theme-toggle { display: none; }
+
+/* Status pills in lists */
+.rota-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.rota-pill-green { background: #E8F0E2; color: #2E6B3A; }
+.rota-pill-grey { background: #ECEDEA; color: #3A4046; }
+.rota-pill-red { background: #FBEAE9; color: #B3261E; }
+.rota-pill-lime { background: #F0F6D6; color: #3A4A0A; }
+
+/* The owner's "today" dashboard */
+.rota-dash { margin: 0 0 24px; }
+.rota-dash h2 { font-size: 20px; margin: 0 0 12px; color: #1E2226; background: none; }
+.rota-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.rota-card { display: block; padding: 16px; border: 1px solid #DADDD9; border-radius: 6px; background: #FFFFFF; color: #1E2226; text-decoration: none; }
+.rota-card:hover { border-color: #23272B; }
+.rota-card .rota-number { display: block; font-family: "Space Grotesk", "Inter", sans-serif; font-size: 32px; font-weight: 700; line-height: 1.1; }
+.rota-card .rota-what { display: block; margin-top: 4px; font-size: 14px; color: #5A6168; }
+.rota-card .rota-go { display: block; margin-top: 10px; font-size: 13px; font-weight: 600; color: #23272B; }
+.rota-card.rota-attention { border-left: 4px solid #B5D334; }
+.rota-card.rota-problem { border-left: 4px solid #B3261E; }
+.rota-quiet { color: #5A6168; font-size: 14px; margin: 8px 0 0; }
+.rota-card, .rota-card span { text-decoration: none !important; }

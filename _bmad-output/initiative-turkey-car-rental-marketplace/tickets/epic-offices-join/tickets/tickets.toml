@@ -1,0 +1,90 @@
+# Stories of epic-offices-join, in build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Tourist pages use Graphite & Lime and views are a package"
+description = "Replaces the Taxi Signal tokens in site.css with DESIGN.md's Graphite & Lime, swaps the pixel car mark for the line icon, loads Space Grotesk and Inter, and splits views.py into views/tourist.py (views/office.py comes in story 2). No behaviour change."
+verify = "All existing tests pass; the search, car list, booking and confirmation pages look like row A of the style canvas on phone and laptop."
+covers = []
+after = []
+hitl = false
+risk = "low"
+references = ["ux-marketplace/DESIGN.md"]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Tracer: an office applies and the owner sees it in the admin"
+description = "Adds the Office model (status applied/approved/rejected/suspended, permit number, application email unique and lower-cased), the /office/apply/ page and an admin list of offices with status and permit number."
+verify = "Submitting the apply form stores an 'applied' office; it appears in the admin offices list with its permit number; a duplicate email is refused."
+covers = ["R1", "R5"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Emails go through one recorded module"
+description = "Adds notifications.py, EmailLog, MAILERS (console locally), SITE_URL and OWNER_EMAIL settings; the owner is emailed when an office applies; failed emails are listed in the admin with a resend action. Later epics add their emails here."
+verify = "Applying sends one email to the owner after the office is saved and writes a 'sent' EmailLog row; a forced send failure writes 'failed' and the application is still saved; resend from the admin works."
+covers = ["R1"]
+after = [2]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "The owner approves or rejects an office and it sets a password"
+description = "Admin approve and reject actions through offices.py (AD-6, AD-14); approval creates the one office user (username = email) with an unusable password and emails a set-password link; the set-password page; rejection emails the office."
+verify = "Approving creates exactly one user and emails a link that sets the password; approving twice does nothing new; rejecting emails the office and no user exists."
+covers = ["R2"]
+after = [3]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "An office user logs in and sees only their office"
+description = "Office login and logout, @office_required (AD-4), the office home page with empty 'Upcoming bookings' and 'Your cars' sections, and the office header."
+verify = "An approved office's user logs in and lands on their home page; an applied or rejected office cannot log in; office pages redirect anonymous visitors to login."
+covers = ["R4"]
+after = [4]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The owner suspends and reinstates an office"
+description = "Admin suspend and reinstate actions; a suspended office's user can log in and sees the paused banner with bookings read-only; reinstating reuses the same user. Hiding its listings is checked again in epic 2 once cars exist."
+verify = "Suspending shows the paused banner and blocks change pages; reinstating restores access with no second user."
+covers = ["R3"]
+after = [5]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The owner resends a set-password link"
+description = "Admin action to email a fresh set-password link to an office user, for forgotten passwords; no self-service reset page exists."
+verify = "The action emails a working link; /office/ has no public 'forgot password' page."
+covers = ["R4"]
+after = [4]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scoped at its start from what earlier plans and reviews deferred; scope pushed out of another story is a new story."
+verify = "All tests pass and the apply-approve-login flow still works end to end."
+covers = []
+after = [1, 2, 3, 4, 5, 6, 7]
+hitl = false
+risk = "low"

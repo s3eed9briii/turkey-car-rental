@@ -1,189 +1,200 @@
-# Putting Istanbul Car Rental online (PythonAnywhere, free plan)
+# Launching the marketplace (PythonAnywhere EU, MySQL, Brevo)
 
-This guide takes the site from your PC to `https://<username>.pythonanywhere.com`.
-Do the steps in order. Every account and password is yours: nobody else signs up or logs in for you.
+This guide takes the marketplace from your PC to your own domain over HTTPS.
+Do the steps in order. Every account and password is yours: you sign up and log in yourself,
+and secrets go only into PythonAnywhere, never into GitHub.
 
-Throughout, replace **`<you>`** with your GitHub username and **`<username>`** with your PythonAnywhere username.
+Replace **`<username>`** with your PythonAnywhere username and **`<domain>`** with your domain
+(for example `istanbulcars.com`).
 
 ---
 
-## 1. Put the code on GitHub (on your PC)
+## 0. Before you start: the launch gate
 
-0. Make sure all your work is committed. In PowerShell, in your project folder:
+The site can be **built and tested** now, but must not **open to the public** until these
+open questions are answered (PRD OQ-5 to OQ-11, OQ-13):
 
-   ```powershell
-   git status
+- A lawyer checks the privacy notice and terms (pages `/privacy/` and `/terms/` say "Draft" until then),
+  and how long tourist data is kept.
+- Your business set-up and any permit you need to run a booking site; what offices must show.
+- The domain name and the sender email address.
+
+When the lawyer has approved the texts, set `DJANGO_LEGAL_TEXT_FINAL=true` (step 5) to remove "Draft".
+
+## 1. Accounts you create (about €10/month in total)
+
+1. **PythonAnywhere, EU system**: sign up at `https://eu.pythonanywhere.com` and choose the
+   **Developer** plan (needed for your own domain and enough MySQL). EU keeps tourist data in Europe.
+2. **Brevo** (`https://www.brevo.com`, free plan, 300 emails a day): for booking and office emails.
+3. **A domain** from any registrar.
+
+## 2. The database (MySQL 8.4)
+
+1. PythonAnywhere → **Databases** tab → set a MySQL password (save it in your password manager).
+2. Create a database named `cars`. Its full name is `<username>$cars`. Also create `test_cars`
+   (full name `<username>$test_cars`) for step 7.
+3. **Reminder: check the version.** Open a MySQL console from the Databases tab and run:
+
+   ```sql
+   SELECT VERSION();
    ```
 
-   It should say `nothing to commit, working tree clean`. If it lists files, commit them first (the server only gets what is committed).
-1. Sign in at <https://github.com> (or create an account) and click **New repository**.
-   - Name: `turkey-car-rental`
-   - **Public**
-   - Do **not** add a README, .gitignore or licence (the project already has them).
-2. In PowerShell, in your project folder, connect it and push:
+   It must be **8.4 or newer** (Django 6.1 needs it). If it is lower, ask PythonAnywhere support to
+   upgrade your account. If they can't, stop and choose with Claude: Postgres add-on or the US system.
 
-   ```powershell
-   git remote add origin https://github.com/<you>/turkey-car-rental.git
-   ```
-   ```powershell
-   git push -u origin master
-   ```
+## 3. Get the code
 
-   The first push opens a GitHub sign-in window. When it finishes, refresh the GitHub page: you should see `carrental/`, `rentals/`, `manage.py`, this `DEPLOY.md` and `_bmad-output/`.
-
-What stays private: `db.sqlite3` (your local bookings), `.venv/`, `test_db.sqlite3`, `staticfiles/` and the BMad tool folders (`.agents/`, `.claude/`, `_bmad/`, `skills-lock.json`) are all in `.gitignore`, so even `git add .` leaves them out.
-
-> The development secret key in `carrental/settings.py` becomes public with the code. That's expected: the live site refuses to start with it and uses its own key (step 5).
-
-## 2. Create the PythonAnywhere account
-
-1. Go to <https://www.pythonanywhere.com/pricing/> and choose the free **Beginner** account.
-2. Pick your username carefully: it becomes your address, `https://<username>.pythonanywhere.com`.
-3. Confirm your email when asked.
-
-## 3. Get the code onto PythonAnywhere
-
-1. Open the **Consoles** tab → **Bash**.
-2. Check Python 3.13 is there (Django 6.1 needs 3.12 or newer):
-
-   ```bash
-   python3.13 --version
-   ```
-
-   If it says "command not found", open **Account → System image** and switch to the newest image, then open a new Bash console.
-3. Download the code:
-
-   ```bash
-   git clone https://github.com/<you>/turkey-car-rental.git
-   ```
-
-## 4. Install Django in a virtual environment
-
-Still in the Bash console:
+Open a **Bash console** on PythonAnywhere:
 
 ```bash
-python3.13 -m venv ~/.virtualenvs/carrental
-```
-```bash
-source ~/.virtualenvs/carrental/bin/activate
-```
-```bash
-pip install -r ~/turkey-car-rental/requirements.txt
+git clone https://github.com/<you>/turkey-car-rental.git
+cd turkey-car-rental
+python3.13 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-production.txt
 ```
 
-The prompt now starts with `(carrental)`. Then create the database (it gets the 5 sample cars automatically) and gather the CSS:
+`requirements-production.txt` adds the MySQL driver (mysqlclient) to Django and Pillow.
+
+## 4. Brevo: sending email from your domain
+
+1. Brevo → **Senders, domains** → add `<domain>` and add the **SPF, DKIM and DMARC** DNS records it
+   shows at your registrar. Wait until Brevo says the domain is authenticated (it can take a few hours).
+2. Add a sender, for example `hello@<domain>`.
+3. Brevo → **SMTP & API** → create an **SMTP key**. Note the SMTP login it shows.
+
+## 5. The settings (environment variables)
+
+PythonAnywhere → **Web** tab → add a new web app → **Manual configuration**, Python 3.13.
+Then open the **WSGI configuration file** link and put these lines **above** the Django lines.
+Generate the secret key in the Bash console with
+`python -c "import secrets; print(secrets.token_urlsafe(50))"`.
+
+```python
+import os
+os.environ["DJANGO_SECRET_KEY"] = "PASTE-THE-LONG-RANDOM-KEY"
+os.environ["DJANGO_ALLOWED_HOSTS"] = "<domain>,www.<domain>"
+os.environ["DJANGO_SITE_URL"] = "https://<domain>"
+os.environ["DJANGO_DB_NAME"] = "<username>$cars"
+os.environ["DJANGO_DB_TEST_NAME"] = "<username>$test_cars"
+os.environ["DJANGO_DB_USER"] = "<username>"
+os.environ["DJANGO_DB_PASSWORD"] = "YOUR-MYSQL-PASSWORD"
+os.environ["DJANGO_DB_HOST"] = "<username>.mysql.eu.pythonanywhere-services.com"
+os.environ["DJANGO_EMAIL_HOST_USER"] = "YOUR-BREVO-SMTP-LOGIN"
+os.environ["DJANGO_EMAIL_HOST_PASSWORD"] = "YOUR-BREVO-SMTP-KEY"
+os.environ["DJANGO_DEFAULT_FROM_EMAIL"] = "Istanbul Car Rental <hello@<domain>>"
+os.environ["DJANGO_OWNER_EMAIL"] = "YOUR-OWN-EMAIL"
+os.environ["DJANGO_CONTACT_EMAIL"] = "hello@<domain>"
+os.environ["DJANGO_SITE_OPERATOR"] = "YOUR NAME OR BUSINESS NAME"
+os.environ["DJANGO_MEDIA_ROOT"] = "/home/<username>/turkey-car-rental/media"
+# os.environ["DJANGO_LEGAL_TEXT_FINAL"] = "true"   # only after the lawyer approved the texts
+```
+
+The Bash console needs the same values for `manage.py` commands. Put the same lines (as
+`export NAME="value"`) at the end of `~/.bashrc`, then run `source ~/.bashrc`.
+Never commit these values to GitHub.
+
+## 6. Set up the database and files
+
+In the Bash console (in `~/turkey-car-rental`, with `.venv` active):
 
 ```bash
-cd ~/turkey-car-rental
-```
-```bash
+python manage.py check --deploy
 python manage.py migrate
-```
-```bash
-python manage.py collectstatic --noinput
-```
-
-Create the **live** owner login (separate from the one on your PC). Choose the password yourself; nothing shows while you type:
-
-```bash
 python manage.py createsuperuser
+python manage.py collectstatic
 ```
 
-## 5. Create the web app
+`check --deploy` must show **no errors** (two warnings about HSTS subdomains and the preload list are fine).
+If it names a setting (rentals.E001 to E003), fix that line in step 5.
+`createsuperuser` makes **your** owner login for `/admin/`; choose the password yourself.
 
-1. Open the **Web** tab → **Add a new web app** → **Next**.
-2. Choose **Manual configuration** (not "Django") → **Python 3.13** → **Next**.
-3. On the web app page, fill in:
-   - **Source code:** `/home/<username>/turkey-car-rental`
-   - **Working directory:** `/home/<username>/turkey-car-rental`
-   - **Virtualenv:** `/home/<username>/.virtualenvs/carrental`
-4. Make a secret key for the live site. In the Bash console:
+## 7. Run the tests once against MySQL
 
-   ```bash
-   python -c "import secrets; print(secrets.token_urlsafe(50))"
-   ```
-
-   Copy the line it prints. Never put it in git or share it.
-5. On the Web tab, click the **WSGI configuration file** link (`/var/www/<username>_pythonanywhere_com_wsgi.py`). Delete everything in it and paste this, filling in your username and the key:
-
-   ```python
-   import os
-   import sys
-
-   path = "/home/<username>/turkey-car-rental"
-   if path not in sys.path:
-       sys.path.insert(0, path)
-
-   os.environ["DJANGO_SETTINGS_MODULE"] = "carrental.settings"
-   # The live site's settings (see carrental/settings.py):
-   os.environ["DJANGO_DEBUG"] = "False"
-   os.environ["DJANGO_SECRET_KEY"] = "PASTE-THE-KEY-FROM-STEP-4-HERE"
-   os.environ["DJANGO_ALLOWED_HOSTS"] = "<username>.pythonanywhere.com"
-
-   from django.core.wsgi import get_wsgi_application
-
-   application = get_wsgi_application()
-   ```
-
-   Click **Save**.
-6. Back on the Web tab, under **Static files**, add one entry:
-   - **URL:** `/static/`
-   - **Directory:** `/home/<username>/turkey-car-rental/staticfiles`
-7. Under **Security**, turn **Force HTTPS** on.
-8. Click the big green **Reload** button at the top.
-
-## 6. Check it works
-
-1. Open `https://<username>.pythonanywhere.com`. You should see **Find a car for your trip** in the Taxi Signal design.
-2. Search a few days ahead, reserve a car with your own name and email, and see the confirmation.
-3. Open `https://<username>.pythonanywhere.com/admin/`, log in with the live owner login, and find that booking under **Reservations**. Delete it if it was just a test.
-4. **The real test:** send the link to a friend who has never seen the app and time them. Booking a car should take under 2 minutes without help.
-
-If you see **"Server Error (500)"**, **"Bad Request (400)"** or another plain error page: on the Web tab, open the **Error log** (bottom of the page), copy the last lines, and ask for help with them. A 400 usually means the address in `DJANGO_ALLOWED_HOSTS` doesn't match your site's address exactly.
-
-**Optional safety check.** In the Bash console (with `(carrental)` active and inside `~/turkey-car-rental`), run Django's deployment check with the same three values as the WSGI file (paste your real key):
+The booking lock (`select_for_update`) only really runs on MySQL, so run the full suite there once:
 
 ```bash
-DJANGO_DEBUG=False DJANGO_SECRET_KEY="PASTE-YOUR-KEY" DJANGO_ALLOWED_HOSTS=<username>.pythonanywhere.com python manage.py check --deploy
+python manage.py test rentals --keepdb
 ```
 
-It should list exactly two warnings (explained in the Notes at the end) and no errors.
+Everything must pass. (`--keepdb` reuses `<username>$test_cars`, which you created in step 2.)
 
-## 7. Keep it online: the monthly "extend"
+## 8. The web app
 
-Free web apps stop after one month unless extended. About once a month, open the **Web** tab and click **Run until 1 month from today**. PythonAnywhere emails a reminder before it expires.
+PythonAnywhere → **Web** tab:
 
-## 8. Updating the site later
+1. **Source code**: `/home/<username>/turkey-car-rental`; **Virtualenv**: `/home/<username>/turkey-car-rental/.venv`.
+2. **Static files**: add two mappings:
+   - URL `/static/` → `/home/<username>/turkey-car-rental/staticfiles`
+   - URL `/media/` → `/home/<username>/turkey-car-rental/media`
+3. **Force HTTPS**: on.
+4. Click **Reload**.
 
-After you commit and push new work from your PC (`git push`), in a PythonAnywhere Bash console:
+## 9. Your domain and HTTPS
+
+1. Web tab → **Add a new domain** `www.<domain>`. PythonAnywhere shows a CNAME target like
+   `webapp-XXXX.eu.pythonanywhere.com`.
+2. At your registrar: a **CNAME** record for `www` pointing to that target, and a redirect from
+   `<domain>` to `www.<domain>` (most registrars offer "URL forwarding").
+3. Back in the Web tab: **HTTPS certificate** → "Auto-renewing Let's Encrypt certificate".
+4. Reload, then open `https://www.<domain>`: the search page appears with the padlock.
+
+## 10. Daily backups
+
+PythonAnywhere → **Tasks** tab → daily scheduled task (for example 03:00):
 
 ```bash
-cd ~/turkey-car-rental
+cd ~/turkey-car-rental && .venv/bin/python manage.py backup
 ```
+
+It writes `db-DATE.sql.gz` and `media-DATE.tar.gz` into `~/backups/` and deletes backups older than
+14 days. (The task needs the environment lines from `~/.bashrc`; if it fails, put
+`source ~/.bashrc &&` at the front of the command.)
+
+**Every week**: Files tab → `backups` → download the newest two files to your PC.
+
+**Test a restore once before launch** (into the test database, so nothing live changes):
+
 ```bash
+gunzip -c ~/backups/db-DATE.sql.gz | mysql -u <username> -h <username>.mysql.eu.pythonanywhere-services.com -p '<username>$test_cars'
+mkdir -p ~/restore-test && tar -xzf ~/backups/media-DATE.tar.gz -C ~/restore-test
+```
+
+If both finish without errors and `~/restore-test/media/cars/` holds the photos, the backups work.
+
+## 11. Before opening: a full walk-through
+
+1. On your phone, open `/office/apply/` and apply as a test office with your own second email.
+2. In `/admin/` → Offices: approve it. The approval email arrives; set the password.
+3. Log in at `/office/login/`, add a car with a photo, block a weekend.
+4. As a tourist, book that car for other dates: both emails arrive.
+5. Cancel through the link in the email: both cancel emails arrive.
+6. In the admin, check **Email logs**: nothing "Failed".
+7. Remove the test office's car in the admin (Remove listing) and suspend the test office.
+
+## 12. Moving off the v1 free site
+
+1. The new site starts from migrations only: no v1 cars or bookings are copied (the sample cars are
+   removed by migration 0011 anyway).
+2. When the new domain works, delete the web app on the old free account
+   (`saeedsabri.pythonanywhere.com`) so there are never two live sites.
+
+## 13. Updating the site later
+
+On your PC: commit and push. Then in the PythonAnywhere Bash console:
+
+```bash
+cd ~/turkey-car-rental && source .venv/bin/activate
 git pull
-```
-```bash
-source ~/.virtualenvs/carrental/bin/activate
-```
-```bash
-pip install -r requirements.txt
-```
-```bash
+pip install -r requirements-production.txt
 python manage.py migrate
-```
-```bash
 python manage.py collectstatic --noinput
 ```
 
-Then click **Reload** on the Web tab.
-
----
+Then **Reload** in the Web tab.
 
 ### Notes
 
-- `python manage.py check --deploy` with the live settings shows two warnings and no errors:
-  - **HTTPS redirect (`SECURE_SSL_REDIRECT`)**: the **Force HTTPS** switch in step 5 does this for you.
-  - **HSTS (`SECURE_HSTS_SECONDS`)**: an extra "always use HTTPS" signal to browsers. It's optional; it's left off because a mistake with it can lock browsers out of the site for months.
-- The live database (`db.sqlite3` on PythonAnywhere) is separate from the one on your PC. Bookings made online stay online.
-- Real car photos (later): add them to the grey photo slots, then commit, push and update as in step 8.
+- Car photos live in `~/turkey-car-rental/media/`: they are in the daily backup, not in GitHub.
+- Failed emails: `/admin/` → Email logs → filter "Failed" → select → "Resend selected failed emails".
+- A forgotten office password: `/admin/` → Offices → select → "Email a new set-password link".

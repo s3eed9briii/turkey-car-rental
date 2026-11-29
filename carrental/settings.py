@@ -161,6 +161,8 @@ if os.environ.get('DJANGO_DB_NAME'):
             'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
         },
         'CONN_MAX_AGE': 60,
+        # PythonAnywhere database names start with "username$"; the test suite needs one too.
+        'TEST': {'NAME': os.environ.get('DJANGO_DB_TEST_NAME') or None},
     }
 
 

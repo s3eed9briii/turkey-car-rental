@@ -3,12 +3,12 @@ title: 'Emails go through one recorded module'
 type: feature
 ticket: '3'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: '5c13ec60fae39d4296171b6b33198b57ec9e9773'
 route: full
 route_source: auto
 risk: medium
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -49,9 +49,16 @@ context:
 
 ## Implementation Notes
 
+- `offices.apply(form)` saves the office and queues the owner email; the view keeps its race handling around it.
+- Production `MAILERS` uses Brevo SMTP (`smtp-relay.brevo.com:587`, TLS) with login from env; development keeps the console mailer; tests use Django's locmem outbox.
+- Email bodies are stored on `EmailLog` for resend; set-password links (story 4) are one-time and expire in 3 days, so a stored body is safe enough.
+- Placeholder settings fail `manage.py check --deploy` (rentals.E001/E002), not start-up, so the running v1 site keeps starting until epic 5's cutover.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit e33a9de), 6 findings; fixed in the story 1.4 commit: (1) any error preparing or logging an email is caught after commit and logged, never a 500; (2) subject flattened to one line and cut to 200; (3) placeholder email settings fail the deploy check; (4) resend sends only failed rows, owner-only permission, skipped rows counted; (5) see 2; (6) tests added for each.
 
 ## Verification
 

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -21,6 +22,12 @@ class Office(models.Model):
     permit_number = models.CharField("rental permit number", max_length=50)
     status = models.CharField(max_length=10, choices=Status, default=Status.APPLIED)
     created_at = models.DateTimeField("applied on", auto_now_add=True)
+    # The office's one login, created on approval (AD-5). PROTECT: deleting the user
+    # by accident would lock the office out; the owner suspends instead.
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        null=True, blank=True, related_name="office",
+    )
 
     class Meta:
         ordering = ["-created_at"]

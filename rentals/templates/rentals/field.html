@@ -10,7 +10,7 @@ and focus (the name of the field that should get autofocus, or nothing).
     type="{{ type }}"
     name="{{ field.html_name }}"
     id="{{ field.id_for_label }}"
-    value="{{ field.value|default_if_none:'' }}"
+    {% if type != "password" %}value="{{ field.value|default_if_none:'' }}"{% endif %}{# never echo a password #}
     {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
     {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}
     {% if focus and focus == field.name %}autofocus{% endif %}

@@ -1,0 +1,6 @@
+{% autoescape off %}Hello {{ office.name }},
+
+Thank you for applying to Istanbul Car Rental. We could not approve your office this time.
+
+If you think this is a mistake, reply to this email.
+{% endautoescape %}

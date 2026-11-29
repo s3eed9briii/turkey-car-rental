@@ -2,7 +2,7 @@ from django.contrib import admin, messages
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 
-from . import notifications
+from . import notifications, offices
 from .models import EmailLog, Office, Reservation
 
 
@@ -48,18 +48,49 @@ class ReservationAdmin(admin.ModelAdmin):
 class OfficeAdmin(admin.ModelAdmin):
     """The owner's list of offices with status and permit number (R5).
 
-    Offices join through /office/apply/, so there is no Add button. Status is
-    read-only here: approve, reject and suspend come as admin actions that call
-    offices.py (AD-6, AD-14, stories 4 and 6).
+    Offices join through /office/apply/, so there is no Add button. Status and the
+    office's user are read-only here: they change only through the actions, which
+    call offices.py (AD-6, AD-14).
     """
 
     list_display = ["name", "status", "permit_number", "email", "phone", "created_at"]
     list_filter = ["status"]
     search_fields = ["name", "email", "permit_number"]
-    readonly_fields = ["status", "created_at"]
+    readonly_fields = ["status", "user", "created_at"]
+    actions = ["approve_offices", "reject_offices"]
 
     def has_add_permission(self, request):
         return False
+
+    def get_readonly_fields(self, request, obj=None):
+        # Once the office has a login, its email is that login: keep them equal (AD-5).
+        if obj and obj.user_id:
+            return [*self.readonly_fields, "email"]
+        return self.readonly_fields
+
+    def _run(self, request, queryset, change, done_word):
+        done, skipped = 0, 0
+        for office in queryset:
+            try:
+                if change(office):
+                    done += 1
+                else:
+                    skipped += 1
+            except offices.OfficeError as error:
+                self.message_user(request, f"{office.name}: {error}", messages.ERROR)
+        text = f"{done_word} {done}."
+        if skipped:
+            text += f" Skipped {skipped} (not in a state for this)."
+        self.message_user(request, text, messages.SUCCESS if done else messages.WARNING)
+
+    @admin.action(description="Approve selected offices (emails a set-password link)",
+                  permissions=["change"])
+    def approve_offices(self, request, queryset):
+        self._run(request, queryset, offices.approve, "Approved")
+
+    @admin.action(description="Reject selected offices (emails them)", permissions=["change"])
+    def reject_offices(self, request, queryset):
+        self._run(request, queryset, offices.reject, "Rejected")
 
 
 @admin.register(EmailLog)
@@ -80,10 +111,15 @@ class EmailLogAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False  # the log is the record of what was sent
 
-    @admin.action(description="Resend selected emails")
+    def has_resend_permission(self, request):
+        return request.user.is_superuser  # sending email is the owner's call
+
+    @admin.action(description="Resend selected failed emails", permissions=["resend"])
     def resend_emails(self, request, queryset):
-        logs = [notifications.resend(log) for log in queryset]
+        failed_logs = [log for log in queryset if log.status == EmailLog.Status.FAILED]
+        logs = [notifications.resend(log) for log in failed_logs]
         sent = sum(log.status == EmailLog.Status.SENT for log in logs)
-        failed = len(logs) - sent
-        self.message_user(request, f"Sent {sent}, failed {failed}.",
-                          messages.SUCCESS if not failed else messages.WARNING)
+        text = f"Sent {sent}, failed {len(logs) - sent}."
+        if skipped := len(queryset) - len(failed_logs):
+            text += f" Skipped {skipped} already sent."
+        self.message_user(request, text, messages.SUCCESS if sent == len(logs) else messages.WARNING)

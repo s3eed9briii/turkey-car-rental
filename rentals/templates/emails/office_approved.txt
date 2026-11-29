@@ -1,0 +1,9 @@
+{% autoescape off %}Hello {{ office.name }},
+
+Your office is approved on Istanbul Car Rental.
+
+Choose your password here (the link works once, for 3 days):
+{{ link }}
+
+Your login is this email address: {{ office.email }}
+{% endautoescape %}

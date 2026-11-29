@@ -1,10 +1,21 @@
 """Office life cycle (architecture AD-14): every Office.status change happens here.
 
-apply() saves a new application; approve, reject, suspend and reinstate follow.
+Allowed changes: applied -> approved | rejected (story 4), approved <-> suspended
+(story 6). Each change locks the office row, re-reads its status, and does nothing
+(returns False) when the change no longer applies, so a double click or two owners
+at once never send a second email or make a second user.
 """
+from django.contrib.auth import get_user_model
 from django.db import transaction
 
 from . import notifications
+from .models import Office
+
+Status = Office.Status
+
+
+class OfficeError(Exception):
+    """A change the owner asked for that can't be made; the message says why."""
 
 
 def apply(form):
@@ -13,3 +24,39 @@ def apply(form):
         office = form.save()
         notifications.queue(notifications.office_applied, office)
     return office
+
+
+def _locked(office):
+    return Office.objects.select_for_update().get(pk=office.pk)
+
+
+def approve(office):
+    """Approve an applied office: create its user and email a set-password link (R2)."""
+    User = get_user_model()
+    with transaction.atomic():
+        office = _locked(office)
+        if office.status != Status.APPLIED:
+            return False
+        if User.objects.filter(username__iexact=office.email).exists():
+            # Never hand an existing account (maybe the owner's) to an office.
+            raise OfficeError(f"A user named {office.email} already exists.")
+        user = User(username=office.email, email=office.email)
+        user.set_unusable_password()  # the office chooses it from the emailed link
+        user.save()
+        office.user = user
+        office.status = Status.APPROVED
+        office.save(update_fields=["user", "status"])
+        notifications.queue(notifications.office_approved, office)
+    return True
+
+
+def reject(office):
+    """Reject an applied office and tell it; no user is made (R2)."""
+    with transaction.atomic():
+        office = _locked(office)
+        if office.status != Status.APPLIED:
+            return False
+        office.status = Status.REJECTED
+        office.save(update_fields=["status"])
+        notifications.queue(notifications.office_rejected, office)
+    return True

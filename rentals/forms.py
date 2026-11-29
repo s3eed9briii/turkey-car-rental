@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.forms import SetPasswordForm
 from django.utils import timezone
 
 from .models import Office
@@ -124,3 +125,12 @@ class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
         if Office.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(DUPLICATE_EMAIL)
         return email
+
+
+class OfficeSetPasswordForm(FirstErrorMixin, SetPasswordForm):
+    """"Choose your password" from the approval email (AD-5)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["new_password1"].label = "New password"
+        self.fields["new_password2"].label = "Repeat the password"

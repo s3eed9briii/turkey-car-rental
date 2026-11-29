@@ -95,3 +95,47 @@ class EmailLogAdminTests(TestCase):
         self.assertEqual(self.client.get(reverse("admin:rentals_emaillog_add")).status_code, 403)
         delete_url = reverse("admin:rentals_emaillog_delete", args=[self.log.pk])
         self.assertEqual(self.client.get(delete_url).status_code, 403)
+
+
+class HardeningTests(TestCase):
+    """Story 3 review: nothing about an email can break the page that caused it."""
+
+    def test_newline_in_office_name_still_gives_a_one_line_subject(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(APPLY_URL, {**VALID, "name": "Bosphorus\nRent"})
+        self.assertEqual(mail.outbox[0].subject, "New office application: Bosphorus Rent")
+
+    def test_a_bug_while_preparing_an_email_is_logged_not_a_500(self):
+        with (
+            mock.patch("rentals.notifications.render_to_string", side_effect=ValueError("bad template")),
+            self.assertLogs("rentals.notifications", "ERROR"),
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            response = self.client.post(APPLY_URL, VALID)
+        self.assertRedirects(response, reverse("office:apply_done"))
+        self.assertEqual(Office.objects.count(), 1)
+
+    def test_resend_skips_emails_already_sent(self):
+        owner = User.objects.create_superuser("owner", "owner@example.com", "test-only-password")
+        self.client.force_login(owner)
+        log = EmailLog.objects.create(to="a@example.com", subject="S", body="B", status=EmailLog.Status.SENT)
+        response = self.client.post(reverse("admin:rentals_emaillog_changelist"),
+                                    {"action": "resend_emails", "_selected_action": [log.pk]}, follow=True)
+        self.assertContains(response, "Skipped 1 already sent.")
+        self.assertEqual(mail.outbox, [])
+
+
+class DeployCheckTests(TestCase):
+    def test_placeholder_email_settings_fail_the_deploy_check(self):
+        from rentals.checks import email_settings_are_real
+        with override_settings(DEBUG=False, SITE_URL="http://localhost:8000", OWNER_EMAIL="owner@example.com",
+                               DEFAULT_FROM_EMAIL="x <noreply@example.com>", MAILERS={"default": {}}):
+            ids = sorted(e.id for e in email_settings_are_real(None))
+        self.assertEqual(ids, ["rentals.E001"] * 3 + ["rentals.E002"])
+
+    def test_real_settings_pass(self):
+        from rentals.checks import email_settings_are_real
+        mailers = {"default": {"OPTIONS": {"username": "u", "password": "p"}}}
+        with override_settings(DEBUG=False, SITE_URL="https://cars.test-site.tr", OWNER_EMAIL="saeed@mail.tr",
+                               DEFAULT_FROM_EMAIL="Cars <hello@cars.tr>", MAILERS=mailers):
+            self.assertEqual(email_settings_are_real(None), [])

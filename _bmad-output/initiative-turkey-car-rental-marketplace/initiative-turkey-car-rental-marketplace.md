@@ -5,6 +5,7 @@ parent: none
 sources:
   - _bmad-output/initiative-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace.md
 companions:
+  - _bmad-output/initiative-turkey-car-rental-marketplace/architecture-marketplace/architecture-marketplace.md
   - _bmad-output/initiative-turkey-car-rental-v1/ux-turkey-car-rental/DESIGN.md
   - _bmad-output/initiative-turkey-car-rental-v1/ux-turkey-car-rental/EXPERIENCE.md
 risk: high
@@ -37,7 +38,7 @@ Tourists can book real cars from 2–3 approved Istanbul offices on one trustwor
 - R13 (FR-13): The office gets an email for each new booking with car, dates, total and the tourist's name and email.
 - R14 (FR-14): The confirmation page shows the office's name, address and phone.
 - R15 (FR-15): A tourist can cancel through the private cancel link until the end of the day before pickup (Istanbul time); the booking becomes "cancelled" and the dates are free.
-- R16 (FR-16): From the day before pickup, the cancel link refuses and shows the office's contact; nothing changes.
+- R16 (FR-16): On the pickup day or later, the cancel link refuses and shows the office's contact; nothing changes.
 - R17 (FR-17): Every cancellation emails the tourist and the office.
 - R18 (FR-18): An office user can see their cars' bookings, upcoming first, with status, and no other office's.
 - R19 (FR-20): The owner can see all bookings across offices in one list, newest first, and search by tourist name or email.
@@ -84,6 +85,7 @@ Tourists can book real cars from 2–3 approved Istanbul offices on one trustwor
 - prd — _bmad-output/initiative-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace.md, sections Features and requirements, Rules, Quality and constraints, MVP scope, Data and compliance, Open questions
 - design — _bmad-output/initiative-turkey-car-rental-v1/ux-turkey-car-rental/DESIGN.md (tourist side)
 - experience — _bmad-output/initiative-turkey-car-rental-v1/ux-turkey-car-rental/EXPERIENCE.md (tourist side)
+- architecture — _bmad-output/initiative-turkey-car-rental-marketplace/architecture-marketplace/architecture-marketplace.md (AD-1 to AD-14)
 - previous initiative — _bmad-output/initiative-turkey-car-rental-v1/initiative-turkey-car-rental-v1.md
 
 ## Notes

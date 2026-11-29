@@ -50,7 +50,7 @@ The first launch proves the three sides work end to end in one city with 2–3 o
 
 **Owner:** Saeed, running the platform alone. Needs to decide who sells, see everything, and remove anything bad quickly.
 
-**UJ-1. Anna books a car, then changes her mind.** Anna, from Germany for a long weekend, opens the site on her phone. She searches her dates, compares cars from two offices, each showing the office, price in TRY and ≈ USD and terms, and reserves one with her name and email. *Climax:* the confirmation page and an email say the booking is saved, with the office's name, address and phone. When her plans change, she cancels through the private link in the email and gets a cancellation email. *Failure:* on the day before pickup or later, the link explains she can no longer cancel online and shows the office's contact. Realized by FR-9–FR-17.
+**UJ-1. Anna books a car, then changes her mind.** Anna, from Germany for a long weekend, opens the site on her phone. She searches her dates, compares cars from two offices, each showing the office, price in TRY and ≈ USD and terms, and reserves one with her name and email. *Climax:* the confirmation page and an email say the booking is saved, with the office's name, address and phone. When her plans change, she cancels through the private link in the email and gets a cancellation email. *Failure:* on the pickup day, the link explains she can no longer cancel online and shows the office's contact. Realized by FR-9–FR-17.
 
 **UJ-2. Mehmet puts his cars on the site.** Mehmet, who runs a small office, applies with his business details and rental permit number. Once Saeed approves him, he gets an email to set his password, logs in, adds three cars with photos, daily prices and terms, and blocks the dates one car is in service. *Climax:* a tourist books; Mehmet gets an email and sees it in his bookings list. Realized by FR-1–FR-8, FR-13, FR-18.
 
@@ -100,7 +100,7 @@ Ordered by dependency; each feature is a likely epic. A listing is what tourists
 ### Cancellation
 
 - **FR-15** A tourist can cancel a confirmed booking through its private cancel link until the end of the day before pickup (Istanbul time). Result: the booking becomes "cancelled" and the dates are free again.
-- **FR-16** From the day before pickup onwards, the cancel link refuses and shows the office's contact details. Result: nothing changes.
+- **FR-16** On the pickup day or later, the cancel link refuses and shows the office's contact details. Result: nothing changes.
 - **FR-17** Every cancellation emails the tourist and the office. Result: both know the car is free.
 
 ### Office bookings

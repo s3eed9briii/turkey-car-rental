@@ -610,3 +610,7 @@ h1 {
 .input[type="date"] { min-width: 0; max-width: 100%; }
 .confirmation-subhead { margin: 22px 0 4px; font-family: var(--display); font-size: 16px; }
 .summary-rows a { color: var(--text); }
+/* Booking page photos (R10): first large, then a row of small ones. */
+.reserve-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin: var(--space-5) 0; }
+.reserve-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rounded-md); display: block; }
+.reserve-photos img:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; }

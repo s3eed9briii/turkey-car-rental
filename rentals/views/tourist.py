@@ -151,6 +151,7 @@ def reserve(request, car_id):
             "days": rental_days(pickup_date, return_date),
             "unavailable": unavailable,
             "price_changed": price_changed,
+            "photos": car.photos.all(),
             # The alert takes focus when the car is taken; otherwise the first field with an error.
             "focus_field": None if unavailable or price_changed else form.first_error_field,
             "form_action": f"{reverse('reserve', args=[car.id])}?{query}",

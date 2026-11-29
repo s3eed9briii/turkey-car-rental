@@ -20,6 +20,16 @@
   {% endif %}
 
   <h1>Reserve {{ car.name }}</h1>
+  <p class="spec office-line">{{ car.office.name }} · <span class="nowrap">Permit {{ car.office.permit_number }}</span></p>
+
+  {% if photos %}
+    {# All of the car's photos (R10); the first is large, the rest small. #}
+    <div class="reserve-photos">
+      {% for photo in photos %}
+        <img src="{{ photo.image.url }}" alt="{{ car.name }}, photo {{ forloop.counter }}"{% if not forloop.first %} loading="lazy"{% endif %}>
+      {% endfor %}
+    </div>
+  {% endif %}
 
   <dl class="summary-rows">
     <div><dt class="label">Car</dt><dd>{{ car.name }}</dd></div>

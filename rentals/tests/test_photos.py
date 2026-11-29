@@ -156,3 +156,19 @@ class PhotoReviewTests(TestCase):
         with mock.patch("rentals.photos._jpeg") as decode:
             self.client.post(reverse("office:photo_add", args=[self.car.pk]), {"photos": image_file("x.png", (20, 20))})
         decode.assert_not_called()
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class BookingPagePhotoTests(TestCase):
+    """Epic 3 story 3: the booking page shows every photo and the office (R10)."""
+
+    def test_three_photos_and_the_office_line(self):
+        # Dates far ahead, so no pinned "today" is needed.
+        office = create_sample_office(cars=[("Opel Corsa", "Manual", 5, 1300, 4000, "F", "U", "I")])
+        car = office.cars.get()
+        for i in range(3):
+            photos.save_photo(car, image_file(f"{i}.png", (40, 30)))
+        page = self.client.get(reverse("reserve", args=[car.pk]) + "?pickup_date=2030-01-10&return_date=2030-01-12")
+        for n in (1, 2, 3):
+            self.assertContains(page, f'alt="Opel Corsa, photo {n}"')
+        self.assertContains(page, "Bosphorus Rent · <span class=\"nowrap\">Permit TR-34-0001</span>")

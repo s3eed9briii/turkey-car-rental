@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -214,3 +215,12 @@ def booking_cancel(request, token):
     response = render(request, "rentals/booking_cancel.html", {"reservation": reservation})
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response
+
+
+def legal_page(request, page):
+    """Privacy notice, terms of use and contact page (R23)."""
+    return render(request, f"rentals/legal/{page}.html", {
+        "operator": settings.SITE_OPERATOR,
+        "contact_email": settings.CONTACT_EMAIL,
+        "legal_draft": not settings.LEGAL_TEXT_FINAL,
+    })

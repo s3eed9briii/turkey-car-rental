@@ -1,0 +1,37 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}Privacy notice · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<article class="narrow-page legal">
+  <h1>Privacy notice</h1>
+  {% include "rentals/legal/draft_note.html" %}
+
+  <h2>Who we are</h2>
+  <p>Istanbul Car Rental is a website where tourists book rental cars from rental offices in Istanbul. The site is run by {{ operator }}. Write to us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+
+  <h2>What we collect, and why</h2>
+  <ul>
+    <li><strong>When you book:</strong> your name, your email, the car and the dates. We need them to make the booking, to send you the confirmation and cancel link, and to tell the rental office who is coming.</li>
+    <li><strong>When an office applies:</strong> the business name, address, phone, email and rental permit number, to check the office and let it sell on the site.</li>
+    <li><strong>Emails we send:</strong> a copy of each email (without private links), so we can see failed emails and send them again.</li>
+    <li><strong>Cookies:</strong> only those the site needs to work (security and, for offices, staying logged in). No advertising or tracking cookies.</li>
+  </ul>
+
+  <h2>Who sees your data</h2>
+  <ul>
+    <li>The rental office you book with sees your name, email, car, dates and total.</li>
+    <li>Our hosting provider stores the site and its database, and our email provider sends the emails.</li>
+    <li>We do not sell your data and do not use it for advertising.</li>
+  </ul>
+
+  <h2>How long we keep it</h2>
+  <p>Bookings are kept so offices and tourists have a record. How long, and when personal details are removed, is being decided with legal advice.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask to see, correct or delete your data, or object to how we use it, by writing to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. You can also complain to the data protection authority (in Türkiye, the KVKK; in the EU, your country's authority).</p>
+
+  <h2>Changes</h2>
+  <p>If this notice changes, the new version appears on this page with its date.</p>
+</article>
+{% endblock %}

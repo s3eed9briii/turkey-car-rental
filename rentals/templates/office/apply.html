@@ -15,6 +15,7 @@
     {% include "rentals/field.html" with field=form.phone type="tel" autocomplete="tel" focus=form.first_error_field %}
     {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=form.first_error_field %}
     {% include "rentals/field.html" with field=form.permit_number type="text" focus=form.first_error_field %}
+    <p class="hint consent">By applying you accept the <a href="{% url 'terms' %}">terms</a>; see the <a href="{% url 'privacy' %}">privacy notice</a>.</p>
     <button type="submit" class="button">Apply</button>
   </form>
 </div>

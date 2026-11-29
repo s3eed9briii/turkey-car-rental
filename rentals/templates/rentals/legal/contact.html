@@ -1,0 +1,13 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}Contact · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<article class="narrow-page legal">
+  <h1>Contact</h1>
+  <p>Questions about a booking, an office or your data? Write to us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. We answer in English.</p>
+  <p>For the car itself (pickup time, the car, the deposit), the rental office is quickest: its phone is in your confirmation email.</p>
+  <p>To cancel a booking, use the private link in your confirmation email.</p>
+  <p>Rental office? <a href="{% url 'office:apply' %}">List your cars</a> or <a href="{% url 'office:login' %}">log in</a>.</p>
+</article>
+{% endblock %}

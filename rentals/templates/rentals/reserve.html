@@ -46,6 +46,7 @@
     {# focus_field: the first field with an error, or none when the alert above takes focus. #}
     {% include "rentals/field.html" with field=form.name type="text" autocomplete="name" focus=focus_field %}
     {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=focus_field %}
+    <p class="hint consent">By reserving you accept the <a href="{% url 'terms' %}">terms</a>. We share your name and email with the rental office; see the <a href="{% url 'privacy' %}">privacy notice</a>.</p>
     {# A taken car can't be booked: keep the details visible but don't invite a submit that must fail. #}
     <button type="submit" class="button"{% if unavailable %} disabled{% endif %}>Reserve</button>
   </form>

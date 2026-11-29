@@ -222,3 +222,10 @@ OWNER_EMAIL = os.environ.get('DJANGO_OWNER_EMAIL', 'owner@example.com')
 # On your PC Django serves them; on PythonAnywhere a static files mapping serves /media/.
 MEDIA_URL = 'media/'
 MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'media'))
+
+# ---- Legal pages (R23) ----
+# Shown on the privacy notice and contact page. Set them on the live site.
+SITE_OPERATOR = os.environ.get('DJANGO_SITE_OPERATOR', 'the site owner')
+CONTACT_EMAIL = os.environ.get('DJANGO_CONTACT_EMAIL', OWNER_EMAIL)
+# The privacy notice and terms say "Draft" until the lawyer has checked them.
+LEGAL_TEXT_FINAL = os.environ.get('DJANGO_LEGAL_TEXT_FINAL', '').lower() in ('true', '1', 'yes')

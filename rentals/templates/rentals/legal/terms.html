@@ -1,0 +1,33 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}Terms of use · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<article class="narrow-page legal">
+  <h1>Terms of use</h1>
+  {% include "rentals/legal/draft_note.html" %}
+
+  <h2>What this site does</h2>
+  <p>Istanbul Car Rental lists cars from approved rental offices in Istanbul. When you book, your rental contract is with the rental office, not with us. The office hands over the car, takes payment and the deposit, and is responsible for the car.</p>
+
+  <h2>Booking</h2>
+  <ul>
+    <li>A booking is confirmed at once. No payment is taken on this site; you pay the office when you collect the car.</li>
+    <li>The price, deposit and terms shown when you book are the ones that apply to your booking.</li>
+    <li>Prices in US dollars are approximate; the price in Turkish lira counts.</li>
+    <li>Bring what the office asks for, such as your driving licence and passport.</li>
+  </ul>
+
+  <h2>Cancelling</h2>
+  <p>You can cancel free of charge with the private link in your confirmation email until the end of the day before pickup (Istanbul time). From the pickup day on, please call the office.</p>
+
+  <h2>Rental offices</h2>
+  <p>Offices must hold a valid rental permit, keep their cars, prices and dates correct, and honour every confirmed booking. We may pause an office or remove a listing that breaks these terms.</p>
+
+  <h2>Our responsibility</h2>
+  <p>We check offices before they can sell, but we do not own or inspect the cars. Questions about a car or a rental go to the office first; write to us if you can't solve them together.</p>
+
+  <h2>Contact</h2>
+  <p><a href="{% url 'contact' %}">Contact us</a>.</p>
+</article>
+{% endblock %}

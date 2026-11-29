@@ -1,28 +1,42 @@
-"""Story 1: the sample cars and the car list's term rows."""
+"""Cars belong to offices; only listed cars reach tourists (epic 2 story 1: R7, AD-7, AD-13)."""
+from io import StringIO
+
+from django.contrib.auth.models import User
 from django.core.management import call_command
 from django.test import TestCase
+from django.urls import reverse
 
-from rentals.models import Car
+from rentals.booking import BookingUnavailable, create_reservation
+from rentals.models import Car, Office
+from rentals.samples import create_sample_office
 
-from .helpers import car_list_url
+from .helpers import FRI_4, SUN_6, PinnedTodayMixin, SampleCarsMixin, car_list_url
 
 
-class SampleCarsTests(TestCase):
-    """The test database is built by running all migrations, so the seed runs too."""
+class FreshDatabaseTests(TestCase):
+    def test_fresh_database_has_no_cars(self):
+        # The v1 sample cars are deleted by migration 0011 (AD-13).
+        self.assertEqual(Car.objects.count(), 0)
 
-    def test_fresh_database_has_exactly_five_cars(self):
-        self.assertEqual(Car.objects.count(), 5)
+    def test_seed_demo_adds_a_demo_office_with_five_cars_once(self):
+        with self.settings(DEBUG=True):
+            call_command("seed_demo", stdout=StringIO())
+            call_command("seed_demo", stdout=StringIO())
+        office = Office.objects.get(email="demo-office@example.com")
+        self.assertEqual(office.status, Office.Status.APPROVED)
+        self.assertEqual(office.cars.count(), 5)
 
-    def test_running_migrate_again_does_not_add_cars(self):
-        call_command("migrate", verbosity=0)
-        self.assertEqual(Car.objects.count(), 5)
+    def test_seed_demo_refuses_on_the_live_site(self):
+        from django.core.management import CommandError
+        with self.settings(DEBUG=False), self.assertRaises(CommandError):
+            call_command("seed_demo")
 
+
+class CarListPageTests(SampleCarsMixin, TestCase):
     def test_deposit_shows_thousands_separator(self):
         car = Car.objects.get(name="Toyota Corolla")
         self.assertEqual(car.deposit_display(), "5,000 TRY")
 
-
-class CarListPageTests(TestCase):
     def test_car_list_shows_every_car_with_its_four_terms(self):
         response = self.client.get(car_list_url())
         self.assertEqual(response.status_code, 200)
@@ -40,10 +54,59 @@ class CarListPageTests(TestCase):
             ):
                 self.assertIn(f"<dt>{term}</dt><dd>{value}</dd>", card)
 
-    def test_cars_appear_in_seed_order(self):
-        response = self.client.get(car_list_url())
-        page = response.content.decode()
-        # The order the seed migration adds them in, written out on purpose.
-        seed_order = ["Toyota Corolla", "Renault Clio", "Hyundai i20", "Fiat Egea", "Dacia Duster"]
-        positions = [page.index(name) for name in seed_order]
+    def test_cars_appear_in_the_order_they_were_added(self):
+        page = self.client.get(car_list_url()).content.decode()
+        order = ["Toyota Corolla", "Renault Clio", "Hyundai i20", "Fiat Egea", "Dacia Duster"]
+        positions = [page.index(name) for name in order]
         self.assertEqual(positions, sorted(positions))
+
+    def test_every_card_names_its_office_and_permit(self):
+        response = self.client.get(car_list_url())
+        self.assertContains(response, "Bosphorus Rent · Permit TR-34-0001", count=5)
+
+
+class ListedCarsTests(PinnedTodayMixin, TestCase):
+    """Only active cars of approved offices are listed and bookable (AD-7)."""
+
+    def setUp(self):
+        super().setUp()  # today is 1 Dec 2026
+        self.open = create_sample_office(cars=[("Open Car", "Manual", 5, 1000, 1000, "F", "U", "I")])
+        self.paused = create_sample_office(
+            name="Paused Rent", email="paused@example.com", status=Office.Status.SUSPENDED,
+            cars=[("Paused Car", "Manual", 5, 1000, 1000, "F", "U", "I")])
+        self.applied = create_sample_office(
+            name="New Rent", email="new@example.com", status=Office.Status.APPLIED,
+            cars=[("Applied Car", "Manual", 5, 1000, 1000, "F", "U", "I")])
+        self.removed = Car.objects.create(
+            office=self.open, name="Removed Car", transmission="Manual", seats=5, daily_rate_try=1,
+            deposit_try=1, fuel_policy="F", mileage_limit="U", included="I", status=Car.Status.REMOVED)
+
+    def test_listed_is_only_active_cars_of_approved_offices(self):
+        self.assertEqual([c.name for c in Car.objects.listed()], ["Open Car"])
+
+    def test_car_list_hides_unlisted_cars(self):
+        response = self.client.get(car_list_url())
+        self.assertContains(response, "Open Car")
+        for name in ("Paused Car", "Applied Car", "Removed Car"):
+            self.assertNotContains(response, name)
+
+    def test_booking_page_of_an_unlisted_car_is_404(self):
+        query = f"?pickup_date={FRI_4}&return_date={SUN_6}"
+        for name in ("Paused Car", "Removed Car"):
+            car = Car.objects.get(name=name)
+            self.assertEqual(self.client.get(reverse("reserve", args=[car.pk]) + query).status_code, 404)
+
+    def test_create_reservation_refuses_an_unlisted_car(self):
+        for name in ("Paused Car", "Removed Car"):
+            with self.assertRaises(BookingUnavailable):
+                create_reservation(Car.objects.get(name=name), FRI_4, SUN_6, "Anna", "anna@example.com")
+
+    def test_office_home_lists_only_its_own_cars(self):
+        user = User.objects.create_user("o@example.com", "o@example.com", "test-only-password")
+        Office.objects.filter(pk=self.open.pk).update(user=user)
+        self.client.force_login(user)
+        response = self.client.get(reverse("office:home"))
+        self.assertContains(response, "Open Car")
+        self.assertContains(response, "Removed Car")  # the office still sees it, marked removed
+        self.assertNotContains(response, "Paused Car")
+        self.assertNotContains(response, "No cars yet.")

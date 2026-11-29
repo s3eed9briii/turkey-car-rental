@@ -33,3 +33,16 @@ class PinnedTodayMixin:
         patcher = mock.patch("django.utils.timezone.localdate", return_value=date(2026, 12, 1))
         patcher.start()
         self.addCleanup(patcher.stop)
+
+
+class SampleCarsMixin:
+    """An approved office with the five sample cars (rentals/samples.py), for each test.
+
+    Since epic 2 a fresh database has no cars (AD-13); tests that need some use this.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        from rentals.samples import create_sample_office
+        cls.sample_office = create_sample_office()

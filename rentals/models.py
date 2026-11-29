@@ -57,19 +57,34 @@ class Office(models.Model):
         super().save(*args, **kwargs)
 
 
-class Car(models.Model):
-    """One rental car with its price and the four short terms a tourist sees."""
+class CarQuerySet(models.QuerySet):
+    def listed(self):
+        """The cars tourists may see and book: active, of an approved office (AD-7)."""
+        return self.filter(status=Car.Status.ACTIVE, office__status=Office.Status.APPROVED)
 
+
+class Car(models.Model):
+    """One rental car of an office, with its price and the four short terms a tourist sees."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "active", "Active"
+        REMOVED = "removed", "Removed"  # only offices.remove_car sets this (AD-14)
+
+    # PROTECT: an office with cars is suspended, never deleted.
+    office = models.ForeignKey(Office, on_delete=models.PROTECT, related_name="cars")
+    status = models.CharField(max_length=10, choices=Status, default=Status.ACTIVE)
     name = models.CharField(max_length=60)
     transmission = models.CharField(max_length=20)  # "Automatic" or "Manual"
     seats = models.PositiveSmallIntegerField()
-    # Prices are set in Turkish lira; USD is calculated from it later (story 6).
+    # Prices are set in Turkish lira; USD is worked out by pricing.py.
     daily_rate_try = models.PositiveIntegerField()
     # The four terms (R7), one short line each.
     deposit_try = models.PositiveIntegerField()
     fuel_policy = models.CharField(max_length=60)
     mileage_limit = models.CharField(max_length=60)
     included = models.CharField(max_length=60)
+
+    objects = CarQuerySet.as_manager()
 
     class Meta:
         ordering = ["id"]  # always list cars in the order they were added

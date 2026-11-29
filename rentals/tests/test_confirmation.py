@@ -7,11 +7,11 @@ from django.urls import reverse
 
 from rentals.models import Car, Reservation
 
-from .helpers import PinnedTodayMixin
+from .helpers import SampleCarsMixin, PinnedTodayMixin
 
 
 @override_settings(TRY_PER_USD=Decimal("43"))
-class ConfirmationPageTests(PinnedTodayMixin, TestCase):
+class ConfirmationPageTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
     def setUp(self):
         super().setUp()  # PinnedTodayMixin: today is 1 Dec 2026
         corolla = Car.objects.get(name="Toyota Corolla")

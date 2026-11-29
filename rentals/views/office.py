@@ -101,5 +101,6 @@ class LogoutView(auth_views.LogoutView):
 
 @office_required
 def home(request):
-    """Upcoming bookings first, then cars (EXPERIENCE.md). Both arrive in epics 2 and 3."""
-    return render(request, "office/home.html", {"office": request.office})
+    """Upcoming bookings first, then cars (EXPERIENCE.md). Bookings arrive in epic 3."""
+    cars = request.office.cars.all()  # only this office's cars (AD-4)
+    return render(request, "office/home.html", {"office": request.office, "cars": cars})

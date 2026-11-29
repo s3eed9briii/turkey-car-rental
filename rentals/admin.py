@@ -3,7 +3,7 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 
 from . import notifications, offices
-from .models import EmailLog, Office, Reservation
+from .models import Car, EmailLog, Office, Reservation
 
 
 @admin.register(Reservation)
@@ -153,3 +153,22 @@ class EmailLogAdmin(admin.ModelAdmin):
             text += f" Skipped {not_failed} not failed."
         ok = sent == len(results)
         self.message_user(request, text, messages.SUCCESS if ok else messages.WARNING)
+
+
+@admin.register(Car)
+class CarAdmin(admin.ModelAdmin):
+    """Every office's cars, read-only: offices manage their own cars; the owner's
+    "remove listing" action arrives with epic 4 (AD-6)."""
+
+    list_display = ["name", "office", "status", "daily_rate_try", "transmission", "seats"]
+    list_filter = ["status", "office"]
+    search_fields = ["name", "office__name"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

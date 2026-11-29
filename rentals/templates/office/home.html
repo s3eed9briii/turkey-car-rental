@@ -1,4 +1,5 @@
 {% extends "office/base.html" %}
+{% load rentals_extras %}
 
 {% block title %}{{ office.name }} · Istanbul Car Rental{% endblock %}
 
@@ -12,6 +13,21 @@
 
 <section class="office-section" aria-labelledby="cars-heading">
   <h2 id="cars-heading">Your cars</h2>
-  <p class="office-empty">No cars yet.</p>
+  {% if cars %}
+    <table class="office-table">
+      <thead><tr><th scope="col">Car</th><th scope="col">Daily price</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        {% for car in cars %}
+          <tr>
+            <td data-label="Car">{{ car.name }}</td>
+            <td data-label="Daily price">{{ car.daily_rate_try|thousands }} TRY</td>
+            <td data-label="Status"><span class="status-tag status-{{ car.status }}">{{ car.get_status_display }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="office-empty">No cars yet.</p>
+  {% endif %}
 </section>
 {% endblock %}

@@ -7,6 +7,7 @@
   <div>
     <h2>{{ car.name }}</h2>
     <p class="spec">{{ car.transmission }} · {{ car.seats }} seats</p>
+    <p class="spec office-line">{{ car.office.name }} · Permit {{ car.office.permit_number }}</p>
   </div>
   {% if car.available %}
     <span class="status"><span class="status-dot" aria-hidden="true"><i></i></span>Available</span>

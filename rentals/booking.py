@@ -1,12 +1,12 @@
 """The booking rule (R10) and the only place a reservation is saved (R9)."""
 from django.db import transaction
 
-from .models import Reservation
+from .models import Car, Reservation
 from .pricing import trip_total_try, try_to_usd
 
 
 class BookingUnavailable(Exception):
-    """The car already has a reservation that overlaps these dates."""
+    """The car is taken for these dates, or no longer listed (removed, or its office paused)."""
 
 
 def overlapping(car, pickup_date, return_date):
@@ -25,15 +25,20 @@ def overlapping(car, pickup_date, return_date):
 def create_reservation(car, pickup_date, return_date, name, email):
     """Save a reservation, or raise BookingUnavailable if the dates are taken.
 
-    The check and the save run in one transaction. Because SQLite is set to
-    IMMEDIATE mode, the transaction takes the write lock first, so a second
-    booking made at the same moment waits, then sees this one and is refused.
+    The check and the save run in one transaction that first locks the car's row
+    (AD-1: select_for_update on MySQL; on SQLite, IMMEDIATE mode takes the write
+    lock), so a second booking made at the same moment waits, then sees this one
+    and is refused. The car is re-read through Car.objects.listed() (AD-7), so a car
+    removed or an office suspended a moment ago can't be booked.
     """
     if return_date <= pickup_date:
         raise ValueError("The return date must be after the pickup date.")
 
-    total_try = trip_total_try(car, pickup_date, return_date)
     with transaction.atomic():
+        car = Car.objects.listed().select_for_update().filter(pk=car.pk).first()
+        if car is None:
+            raise BookingUnavailable("This car is no longer available")
+        total_try = trip_total_try(car, pickup_date, return_date)
         if overlapping(car, pickup_date, return_date).exists():
             raise BookingUnavailable("These dates aren't available")
         return Reservation.objects.create(

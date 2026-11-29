@@ -7,10 +7,10 @@ from django.urls import reverse
 
 from rentals.models import Car, Reservation
 
-from .helpers import FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin
+from .helpers import SampleCarsMixin, FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin
 
 
-class CarAvailabilityTests(PinnedTodayMixin, TestCase):
+class CarAvailabilityTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
     """Dates are 4 -> 6 Dec 2026, with "today" pinned to 1 Dec so they stay in the future."""
 
     def setUp(self):
@@ -108,7 +108,7 @@ class CarAvailabilityTests(PinnedTodayMixin, TestCase):
 
 
 @override_settings(TRY_PER_USD=Decimal("43"))
-class CarCardPriceTests(PinnedTodayMixin, TestCase):
+class CarCardPriceTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
     def get_list(self, pickup=FRI_4, return_date=SUN_6):
         return self.client.get(
             reverse("car_list"),

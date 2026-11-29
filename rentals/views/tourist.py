@@ -64,7 +64,7 @@ def car_list(request):
     # Each car with a flag. The same overlap rule the booking uses (story 2),
     # so the list and the booking can never disagree.
     cars = []
-    for car in Car.objects.all():
+    for car in Car.objects.listed().select_related("office"):
         car.available = not overlapping(car, pickup_date, return_date).exists()
         add_prices(car, pickup_date, return_date)
         car.reserve_url = f"{reverse('reserve', args=[car.id])}?{query}"
@@ -86,7 +86,7 @@ def car_list(request):
 
 def reserve(request, car_id):
     """The booking form for one car and the chosen dates (R8, R10)."""
-    car = get_object_or_404(Car, pk=car_id)
+    car = get_object_or_404(Car.objects.listed().select_related("office"), pk=car_id)
     dates = SearchForm(request.GET)
     if not dates.is_valid():
         # The dates are part of the address; without valid ones start again at Search,

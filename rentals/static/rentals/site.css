@@ -553,3 +553,31 @@ h1 {
 .office-empty { margin: 0; color: var(--text-muted); }
 .office-apply-link { margin-top: var(--space-6); }
 .office-apply-link a { color: var(--text); }
+
+/* Office tables (EXPERIENCE.md: white card, 1px rules, status at the right; cards on a phone). */
+.office-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.office-table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.office-table td { padding: var(--space-5) var(--space-4) var(--space-5) 0; border-bottom: 1px solid var(--line); }
+.office-table tr:last-child td { border-bottom: 0; }
+/* Status tag: a word in its status colour, never colour alone (DESIGN.md). */
+.status-tag { font-weight: 600; font-size: 14px; }
+.status-active, .status-approved, .status-confirmed { color: var(--success); }
+.status-removed, .status-applied, .status-cancelled { color: var(--text-muted); }
+.status-suspended { color: var(--danger); }
+.office-line { margin-top: 2px; }
+@media (max-width: 767px) {
+  .office-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .office-table tr { display: block; padding: var(--space-4) 0; border-bottom: 1px solid var(--line); }
+  .office-table tr:last-child { border-bottom: 0; }
+  .office-table td { display: flex; justify-content: space-between; gap: var(--space-5); padding: var(--space-2) 0; border: 0; }
+  .office-table td::before { content: attr(data-label); color: var(--text-muted); font-size: 13px; }
+}

@@ -13,11 +13,11 @@ from rentals.booking import BookingUnavailable, create_reservation
 from rentals.models import Car, Reservation
 from rentals.pricing import rental_days, trip_total_try, try_to_usd
 
-from .helpers import FRI_4, MON_7, SAT_5, SUN_6, TUE_8
+from .helpers import FRI_4, MON_7, SAT_5, SUN_6, TUE_8, SampleCarsMixin
 
 
 @override_settings(TRY_PER_USD=Decimal("43"))
-class PricingTests(TestCase):
+class PricingTests(SampleCarsMixin, TestCase):
     def test_rental_days_counts_days_between_pickup_and_return(self):
         # Mon 7 Dec -> Thu 10 Dec is 3 days.
         self.assertEqual(rental_days(MON_7, date(2026, 12, 10)), 3)
@@ -38,7 +38,7 @@ class PricingTests(TestCase):
 
 
 @override_settings(TRY_PER_USD=Decimal("43"))
-class BookingRuleTests(TestCase):
+class BookingRuleTests(SampleCarsMixin, TestCase):
     def setUp(self):
         self.corolla = Car.objects.get(name="Toyota Corolla")
         self.clio = Car.objects.get(name="Renault Clio")
@@ -92,10 +92,10 @@ class BookingRuleTests(TestCase):
 class SimultaneousBookingTests(TransactionTestCase):
     """Two people book the same car for the same dates at the same moment."""
 
-    # TransactionTestCase empties tables after each test; this puts the seeded cars back.
-    serialized_rollback = True
-
     def test_only_one_of_two_simultaneous_bookings_is_saved(self):
+        # TransactionTestCase empties every table after each test, so build the cars here.
+        from rentals.samples import create_sample_office
+        create_sample_office()
         corolla = Car.objects.get(name="Toyota Corolla")
         start_together = threading.Barrier(2)
         results = []

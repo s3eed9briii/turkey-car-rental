@@ -6,10 +6,10 @@ from django.urls import reverse
 from rentals.booking import create_reservation
 from rentals.models import Car, Reservation
 
-from .helpers import FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin
+from .helpers import SampleCarsMixin, FRI_4, MON_7, SAT_5, SUN_6, PinnedTodayMixin
 
 
-class OwnerAdminTests(PinnedTodayMixin, TestCase):
+class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
     def setUp(self):
         super().setUp()  # PinnedTodayMixin: today is 1 Dec 2026
         self.owner = User.objects.create_superuser("owner", "owner@example.com", "test-only-password")

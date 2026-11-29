@@ -26,33 +26,21 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         login_page = self.client.get(reverse("admin:login"))
         self.assertNotContains(login_page, "anna@example.com")
 
-    def test_owner_sees_every_field_of_every_reservation_newest_first(self):
+    def test_owner_sees_every_booking_newest_first_in_compact_columns(self):
         book(Car.objects.get(name="Renault Clio"), SAT_5, MON_7, "Ben Ade", "ben@example.com")
         self.client.force_login(self.owner)
         response = self.client.get(self.list_url)
         self.assertEqual(response.status_code, 200)
         changelist = response.context["cl"]
-        names = [getattr(f, "__name__", f) for f in changelist.list_display]  # status is a coloured pill
-        self.assertEqual(
-            names,
-            ["action_checkbox", "created_at", "office_name", "car_name", "pickup_date", "return_date",
-             "name", "email", "total_try", "total_usd", "status_pill"],
-        )
+        names = [getattr(f, "__name__", f) for f in changelist.list_display]
+        self.assertEqual(names, ["action_checkbox", "booked", "car_and_office", "dates", "tourist", "total",
+                                 "status_pill"])
         # Newest first: Ben booked after Anna.
         self.assertEqual([r.name for r in changelist.result_list], ["Ben Ade", "Anna Becker"])
-        # Each row's cells, read from the rendered table.
-        for car, pickup, return_date, name, email, total_try, total_usd in (
-            ("Toyota Corolla", "Dec. 4, 2026", "Dec. 6, 2026", "Anna Becker", "anna@example.com", "2900", "67"),
-            ("Renault Clio", "Dec. 5, 2026", "Dec. 7, 2026", "Ben Ade", "ben@example.com", "2500", "58"),
-        ):
-            self.assertContains(response, f'<td class="field-pickup_date nowrap">{pickup}</td>', html=True)
-            self.assertContains(response, f'<td class="field-return_date nowrap">{return_date}</td>', html=True)
-            self.assertContains(response, f'<td class="field-name">{name}</td>', html=True)
-            self.assertContains(response, f'<td class="field-email">{email}</td>', html=True)
-            self.assertContains(response, f'<td class="field-total_try">{total_try}</td>', html=True)
-            self.assertContains(response, f'<td class="field-total_usd">{total_usd}</td>', html=True)
-            self.assertContains(response, car)
-        self.assertContains(response, 'class="field-created_at nowrap"', count=2)
+        for text in ("<strong>Toyota Corolla</strong>", "Bosphorus Rent", "Fri 4 Dec → Sun 6 Dec 2026", "2 days",
+                     "Anna Becker", "mailto:anna@example.com", "<strong>2,900 TRY</strong>", "≈ $67",
+                     "<strong>2,500 TRY</strong>", "Confirmed"):
+            self.assertContains(response, text)
 
     def test_owner_cannot_add_or_edit_reservations(self):
         self.client.force_login(self.owner)
@@ -94,7 +82,7 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.client.force_login(self.owner)
         response = self.client.get(self.list_url, {"q": "anna@example.com"})
         self.assertEqual([r.name for r in response.context["cl"].result_list], ["Anna Becker"])
-        self.assertContains(response, '<td class="field-office_name">Bosphorus Rent</td>', html=True)
+        self.assertContains(response, "Bosphorus Rent")
 
     def test_the_private_link_is_not_shown_in_the_admin(self):
         self.client.force_login(self.owner)

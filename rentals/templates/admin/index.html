@@ -1,8 +1,12 @@
 {% extends "admin/index.html" %}
 {% load rentals_admin %}
-{% comment %}The owner's start page: what needs doing first, then the usual lists.{% endcomment %}
+{% comment %}The owner's start page: what needs doing first, then today's numbers. The menu at
+the top replaces Django's list of apps; "recent actions" is left out to keep it calm.{% endcomment %}
+
+{% block coltype %}colM{% endblock %}
 
 {% block content %}
 {% owner_dashboard %}
-{{ block.super }}
 {% endblock %}
+
+{% block sidebar %}{% endblock %}

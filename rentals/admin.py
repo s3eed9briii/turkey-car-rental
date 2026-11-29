@@ -12,6 +12,7 @@ from .models import Car, EmailLog, Office, Reservation
 admin.site.site_header = "Rota"
 admin.site.site_title = "Rota admin"
 admin.site.index_title = "Owner dashboard"
+admin.site.enable_nav_sidebar = False  # a simple menu at the top instead (base_site.html)
 admin.site.unregister(Group)  # Rota has one owner; groups would only add clutter
 
 PILL_COLOURS = {
@@ -31,7 +32,29 @@ status_pill.short_description = "Status"
 status_pill.admin_order_field = "status"
 
 
-class OwnerActionsMixin:
+class UsedDistrictFilter(admin.SimpleListFilter):
+    """Filter offices by district, listing only districts that have an office."""
+
+    title = "district"
+    parameter_name = "district"
+
+    def lookups(self, request, model_admin):
+        used = set(Office.objects.exclude(district="").values_list("district", flat=True))
+        return [(value, label) for value, label in Office._meta.get_field("district").choices if value in used]
+
+    def queryset(self, request, queryset):
+        return queryset.filter(district=self.value()) if self.value() else queryset
+
+
+class PlainTitleMixin:
+    """List pages titled "Bookings", not Django's "Select booking to view"."""
+
+    def changelist_view(self, request, extra_context=None):
+        title = str(self.model._meta.verbose_name_plural).capitalize()
+        return super().changelist_view(request, {"title": title, **(extra_context or {})})
+
+
+class OwnerActionsMixin(PlainTitleMixin):
     """Actions marked permissions=["owner"] are for the owner (a superuser) only (AD-6)."""
 
     def has_owner_permission(self, request):
@@ -48,10 +71,8 @@ class ReservationAdmin(OwnerActionsMixin, admin.ModelAdmin):
     """
 
     list_select_related = ["car__office"]
-    list_display = [
-        "created_at", "office_name", "car_name", "pickup_date", "return_date",
-        "name", "email", "total_try", "total_usd", status_pill,
-    ]
+    list_display = ["booked", "car_and_office", "dates", "tourist", "total", status_pill]
+    list_display_links = ["booked"]
     date_hierarchy = "pickup_date"  # jump to a month or a day
     list_filter = ["status", "car__office"]
     search_fields = ["name", "email"]
@@ -67,6 +88,32 @@ class ReservationAdmin(OwnerActionsMixin, admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False  # AD-3
+
+    # Compact columns, so the list fits a laptop screen without scrolling sideways.
+    @admin.display(description="Booked", ordering="created_at")
+    def booked(self, r):
+        return f"{timezone.localtime(r.created_at):%d %b, %H:%M}"
+
+    @admin.display(description="Car and office", ordering="car_name")
+    def car_and_office(self, r):
+        return format_html("<strong>{}</strong><br><span class=\"rota-sub\">{}</span>", r.car_name, r.office_name)
+
+    @admin.display(description="Dates", ordering="pickup_date")
+    def dates(self, r):
+        days = (r.return_date - r.pickup_date).days
+        return format_html("{} → {}<br><span class=\"rota-sub\">{} day{}</span>",
+                           f"{r.pickup_date:%a} {r.pickup_date.day} {r.pickup_date:%b}",
+                           f"{r.return_date:%a} {r.return_date.day} {r.return_date:%b %Y}",
+                           days, "" if days == 1 else "s")
+
+    @admin.display(description="Tourist", ordering="name")
+    def tourist(self, r):
+        return format_html("{}<br><a class=\"rota-sub\" href=\"mailto:{}\">{}</a>", r.name, r.email, r.email)
+
+    @admin.display(description="Total", ordering="total_try")
+    def total(self, r):
+        return format_html("<strong>{} TRY</strong><br><span class=\"rota-sub\">≈ ${}</span>",
+                           f"{r.total_try:,}", f"{r.total_usd:,}")
 
 
     @admin.action(description="Cancel selected bookings (emails tourist and office)", permissions=["owner"])
@@ -91,8 +138,9 @@ class OfficeAdmin(OwnerActionsMixin, admin.ModelAdmin):
     call offices.py (AD-6, AD-14).
     """
 
-    list_display = ["name", status_pill, "district", "permit_number", "email", "phone", "created_at"]
-    list_filter = ["status", "district"]
+    list_display = ["office", status_pill, "permit_number", "contact", "applied"]
+    list_display_links = ["office"]
+    list_filter = ["status", UsedDistrictFilter]
     search_fields = ["name", "email", "permit_number"]
     readonly_fields = ["status", "user", "created_at"]
     actions = ["approve_offices", "reject_offices", "suspend_offices", "reinstate_offices",
@@ -105,6 +153,18 @@ class OfficeAdmin(OwnerActionsMixin, admin.ModelAdmin):
         # Deleting would orphan the office's login; the owner suspends instead.
         return False
 
+    @admin.display(description="Office", ordering="name")
+    def office(self, o):
+        return format_html("<strong>{}</strong><br><span class=\"rota-sub\">{}</span>", o.name,
+                           o.get_district_display() or "No district yet")
+
+    @admin.display(description="Contact", ordering="email")
+    def contact(self, o):
+        return format_html("<a href=\"mailto:{}\">{}</a><br><span class=\"rota-sub\">{}</span>", o.email, o.email, o.phone)
+
+    @admin.display(description="Applied", ordering="created_at")
+    def applied(self, o):
+        return f"{timezone.localtime(o.created_at):%d %b %Y}"
 
     def get_readonly_fields(self, request, obj=None):
         # Once the office has a login, its email is that login: keep them equal (AD-5).
@@ -150,7 +210,7 @@ class OfficeAdmin(OwnerActionsMixin, admin.ModelAdmin):
 
 
 @admin.register(EmailLog)
-class EmailLogAdmin(admin.ModelAdmin):
+class EmailLogAdmin(PlainTitleMixin, admin.ModelAdmin):
     """Every email the site tried to send; filter by Failed and resend (AD-10)."""
 
     list_display = ["created_at", "to", "subject", status_pill, "error", "office"]

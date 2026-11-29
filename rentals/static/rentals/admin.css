@@ -98,3 +98,55 @@ h1, h2, #site-name, .module caption, .module h2 { font-family: "Plus Jakarta San
 .rota-card.rota-problem { border-left: 4px solid #B3261E; }
 .rota-quiet { color: #5A6168; font-size: 14px; margin: 8px 0 0; }
 .rota-card, .rota-card span { text-decoration: none !important; }
+
+/* ---- Round 2: top menu, calmer lists ---- */
+.rota-menu { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 40px 10px; background: #23272B; }
+.rota-menu a { padding: 8px 14px; border-radius: 6px; color: #D9DCD7; font-weight: 600; font-size: 14px; text-decoration: none; }
+.rota-menu a:hover { background: #3A4046; color: #FFFFFF; }
+.rota-menu a[aria-current="page"] { background: #B5D334; color: #23272B; }
+#header { padding-bottom: 8px; border-bottom: 0; }
+.rota-menu { border-bottom: 3px solid #B5D334; }
+div.breadcrumbs { background: transparent; color: #5A6168; padding: 14px 40px 0; border: 0; }
+div.breadcrumbs a { color: #5A6168; }
+#content { padding: 20px 40px; margin: 12px 24px 24px; border: 1px solid #DADDD9; }
+#content h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; }
+
+/* Search bar and actions */
+#changelist #toolbar { background: transparent; border: 0; padding: 0 0 12px; }
+#changelist #toolbar form input[type="text"] { height: 40px; border-radius: 6px; border: 1px solid #DADDD9; padding: 0 12px; min-width: 320px; }
+#changelist #toolbar form input[type="submit"] { height: 40px; border-radius: 6px; padding: 0 16px; background: #23272B; color: #FFF; border: 0; }
+#changelist .actions { background: #F5F6F4; border: 1px solid #DADDD9; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; }
+#changelist .actions select { height: 36px; border-radius: 6px; border: 1px solid #DADDD9; }
+#changelist .actions .button { height: 36px; border-radius: 6px; }
+.xfull { width: auto; }
+
+/* Table */
+#changelist table thead th { background: #F5F6F4; color: #5A6168; font-size: 12px; letter-spacing: 0.04em; border-bottom: 1px solid #DADDD9; }
+#changelist table tbody td, #changelist table tbody th { padding: 12px 10px; vertical-align: top; border-bottom: 1px solid #ECEDEA; font-size: 14px; }
+#changelist table tbody tr:hover { background: #FAFBF8; }
+.rota-sub { color: #5A6168; font-size: 13px; }
+#changelist .paginator { border: 0; color: #5A6168; }
+
+/* Date jump (bookings) */
+.xfull ul.toplinks, #changelist .xfull ul.toplinks { padding: 0; }
+ul.toplinks li a, ul.toplinks li span { display: inline-block; padding: 4px 12px; border: 1px solid #DADDD9; border-radius: 999px; color: #23272B; text-decoration: none; font-weight: 600; font-size: 13px; }
+
+/* Filter panel */
+#changelist-filter { background: #FFFFFF; border: 1px solid #DADDD9; border-radius: 6px; }
+#changelist-filter h2 { background: #23272B; color: #FFF; border-radius: 6px 6px 0 0; font-size: 14px; }
+#changelist-filter details summary, #changelist-filter h3 { font-size: 13px; font-weight: 700; color: #1E2226; margin: 14px 16px 6px; }
+#changelist-filter ul { padding: 0 12px 8px; border-bottom: 1px solid #ECEDEA; }
+#changelist-filter li { list-style: none; margin: 2px 0; padding: 0; }
+#changelist-filter li a { display: block; padding: 6px 10px; border-radius: 6px; color: #23272B; text-decoration: none; }
+#changelist-filter li a:hover { background: #F5F6F4; }
+#changelist-filter li.selected { border-left: 0; padding-left: 0; margin-left: 0; }
+#changelist-filter li.selected a { background: #F0F6D6; color: #23272B; font-weight: 700; }
+#changelist-filter #changelist-filter-extra-actions, #changelist-filter .help { padding: 8px 16px; }
+#changelist-filter a.hidelink, #changelist-filter #changelist-filter-extra-actions a { color: #5A6168; }
+
+@media (max-width: 767px) {
+  .rota-menu { padding: 0 12px 10px; }
+  #content { margin: 8px; padding: 16px; }
+  #changelist #toolbar form input[type="text"] { min-width: 0; width: 100%; }
+}
+.dashboard #content { width: auto; max-width: 960px; }

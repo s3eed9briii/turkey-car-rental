@@ -101,7 +101,7 @@ class OfficeAdminTests(TestCase):
         self.assertEqual(response.status_code, 200)
         names = [getattr(f, "__name__", f) for f in response.context["cl"].list_display]
         self.assertEqual(
-            names, ["action_checkbox", "name", "status_pill", "district", "permit_number", "email", "phone", "created_at"],
+            names, ["action_checkbox", "office", "status_pill", "permit_number", "contact", "applied"],
         )
         self.assertContains(response, '<span class="rota-pill rota-pill-lime">Applied</span>', html=True)
         self.assertContains(response, '<td class="field-permit_number">TR-34-0001</td>', html=True)

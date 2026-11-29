@@ -35,4 +35,16 @@
   </form>
 {% endblock %}
 
-{% block nav-global %}{% endblock %}
+{% block nav-global %}
+  {% if user.is_active and user.is_staff %}
+    {% url 'admin:index' as home_url %}
+    <nav class="rota-menu" aria-label="Admin menu">
+      <a href="{{ home_url }}"{% if request.path == home_url %} aria-current="page"{% endif %}>Dashboard</a>
+      <a href="{% url 'admin:rentals_office_changelist' %}"{% if '/office/' in request.path %} aria-current="page"{% endif %}>Offices</a>
+      <a href="{% url 'admin:rentals_car_changelist' %}"{% if '/car/' in request.path %} aria-current="page"{% endif %}>Cars</a>
+      <a href="{% url 'admin:rentals_reservation_changelist' %}"{% if '/reservation/' in request.path %} aria-current="page"{% endif %}>Bookings</a>
+      <a href="{% url 'admin:rentals_emaillog_changelist' %}"{% if '/emaillog/' in request.path %} aria-current="page"{% endif %}>Emails</a>
+      <a href="{% url 'admin:auth_user_changelist' %}"{% if '/auth/' in request.path %} aria-current="page"{% endif %}>Logins</a>
+    </nav>
+  {% endif %}
+{% endblock %}

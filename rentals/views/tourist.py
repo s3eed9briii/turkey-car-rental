@@ -204,17 +204,13 @@ def booking_cancel(request, token):
     reservation = get_object_or_404(Reservation, cancel_token=token)
     if request.method == "POST":
         try:
-            cancel_reservation(reservation, by=Reservation.CancelledBy.TOURIST)
+            if cancel_reservation(reservation, by=Reservation.CancelledBy.TOURIST):
+                messages.success(request, "Your booking is cancelled.")
         except TooLateToCancel:
             pass  # the booking page explains and shows the office's phone
-        else:
-            messages.success(request, "Your booking is cancelled.")
         return redirect("booking", token)
     if not reservation.tourist_can_cancel:
         return redirect("booking", token)
-    response = render(request, "rentals/booking_cancel.html", {
-        "reservation": reservation,
-        "days": rental_days(reservation.pickup_date, reservation.return_date),
-    })
+    response = render(request, "rentals/booking_cancel.html", {"reservation": reservation})
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response

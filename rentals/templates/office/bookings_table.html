@@ -1,0 +1,25 @@
+{% load rentals_extras %}
+{% comment %}Bookings of this office's cars (EXPERIENCE.md office bookings table). Include with: bookings, empty.{% endcomment %}
+{% if bookings %}
+  <table class="office-table">
+    <thead><tr>
+      <th scope="col">Car</th><th scope="col">Pickup</th><th scope="col">Return</th>
+      <th scope="col">Tourist</th><th scope="col">Email</th><th scope="col">Total</th><th scope="col">Status</th>
+    </tr></thead>
+    <tbody>
+      {% for r in bookings %}
+        <tr>
+          <td data-label="Car">{{ r.car_name }}</td>
+          <td data-label="Pickup">{{ r.pickup_date|date:"D j M" }}</td>
+          <td data-label="Return">{{ r.return_date|date:"D j M" }}</td>
+          <td data-label="Tourist">{{ r.name }}</td>
+          <td data-label="Email"><a href="mailto:{{ r.email }}">{{ r.email }}</a></td>
+          <td data-label="Total">{{ r.total_try|thousands }} TRY</td>
+          <td data-label="Status"><span class="status-tag status-{{ r.status }}">{{ r.get_status_display }}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="office-empty">{{ empty }}</p>
+{% endif %}

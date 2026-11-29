@@ -7,6 +7,7 @@ app_name = "office"
 
 urlpatterns = [
     path("", office.home, name="home"),
+    path("bookings/", office.bookings, name="bookings"),
     path("cars/", office.cars, name="cars"),
     path("cars/new/", office.car_add, name="car_add"),
     path("cars/<int:car_id>/edit/", office.car_edit, name="car_edit"),

@@ -211,7 +211,9 @@ def booking_cancelled_to_tourist(reservation):
     return _send(
         reservation.email, f"Your booking is cancelled: {reservation.car_name}, {_day(reservation.pickup_date)}",
         "booking_cancelled_tourist", {"r": reservation},
-        office=reservation.car.office, reservation=reservation, reply_to=reservation.car.office.email,
+        office=reservation.car.office, reservation=reservation,
+        # The owner cancelled: questions go to the owner; otherwise to the office.
+        reply_to=settings.OWNER_EMAIL if reservation.cancelled_by == "owner" else reservation.car.office.email,
     )
 
 

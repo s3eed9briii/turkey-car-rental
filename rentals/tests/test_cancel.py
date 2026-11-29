@@ -53,6 +53,7 @@ class CancelTests(PinnedTodayMixin, TestCase):
         with on(date(2026, 12, 3)), self.captureOnCommitCallbacks(execute=True):
             self.client.post(self.cancel)
         self.assertEqual(Reservation.objects.get().status, Reservation.Status.CANCELLED)
+        self.assertEqual(len(mail.outbox), 2)
 
     def test_on_the_pickup_day_it_refuses_and_shows_the_phone(self):
         with on(date(2026, 12, 4)):
@@ -76,3 +77,28 @@ class CancelTests(PinnedTodayMixin, TestCase):
     def test_a_wrong_token_cannot_cancel(self):
         self.assertEqual(self.client.post(reverse("booking_cancel", args=["nope"])).status_code, 404)
         self.assertEqual(Reservation.objects.get().status, Reservation.Status.CONFIRMED)
+
+    def test_confirm_page_on_the_pickup_day_goes_back_to_the_booking(self):
+        with on(date(2026, 12, 4)):
+            self.assertRedirects(self.client.get(self.cancel), self.page)
+
+    def test_posting_again_after_a_cancel_shows_no_new_success(self):
+        cancel_reservation(self.r, by=TOURIST)
+        page = self.client.post(self.cancel, follow=True)
+        self.assertNotContains(page, "Your booking is cancelled.")
+        self.assertContains(page, "This booking is cancelled.")
+
+    def test_owner_cancel_email_replies_go_to_the_owner(self):
+        with self.settings(OWNER_EMAIL="saeed@example.com"), self.captureOnCommitCallbacks(execute=True):
+            cancel_reservation(self.r, by=Reservation.CancelledBy.OWNER)
+        tourist = next(m for m in mail.outbox if m.to == ["anna@example.com"])
+        self.assertEqual(tourist.reply_to, ["saeed@example.com"])
+
+    def test_office_cancel_email_is_rebuilt_on_resend_only_once_cancelled(self):
+        from smtplib import SMTPException
+        from rentals import notifications
+        from rentals.models import EmailLog
+        with mock.patch("rentals.notifications.send_mail", side_effect=SMTPException("down")),                 self.captureOnCommitCallbacks(execute=True):
+            cancel_reservation(self.r, by=TOURIST)
+        failed = EmailLog.objects.get(kind="booking_cancelled_office")
+        self.assertEqual(notifications.resend(failed).status, EmailLog.Status.SENT)

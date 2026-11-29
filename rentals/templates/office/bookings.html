@@ -1,0 +1,15 @@
+{% extends "office/base.html" %}
+
+{% block title %}Bookings · Istanbul Car Rental{% endblock %}
+
+{% block office_content %}
+<h1>Bookings</h1>
+<section class="office-section" aria-labelledby="upcoming-heading">
+  <h2 id="upcoming-heading">Upcoming</h2>
+  {% include "office/bookings_table.html" with bookings=upcoming empty="No upcoming bookings." %}
+</section>
+<section class="office-section" aria-labelledby="past-heading">
+  <h2 id="past-heading">Past</h2>
+  {% include "office/bookings_table.html" with bookings=past empty="No past bookings." %}
+</section>
+{% endblock %}

@@ -3,12 +3,12 @@ title: 'A tourist cancels through the private link'
 type: feature
 ticket: '1'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: 'c36ad0a'
 route: full
 route_source: auto
 risk: medium
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -55,6 +55,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit 998fafd), 3 minor findings, fixed in the story 4.2 commit: an owner cancel email's replies go to the owner; unused context removed; more tests, one of which found a real bug (a second cancel POST showed "Your booking is cancelled." again; now only a real cancel does).
 
 ## Verification
 

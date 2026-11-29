@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from .. import booking, offices, photos
 from ..forms import DUPLICATE_EMAIL, BlockForm, CarForm, OfficeApplyForm, OfficeLoginForm, OfficeSetPasswordForm
-from ..models import Block, Car, CarPhoto, Office
+from ..models import Block, Car, CarPhoto, Office, Reservation
 
 
 def apply(request):
@@ -101,11 +101,40 @@ class LogoutView(auth_views.LogoutView):
     next_page = reverse_lazy("office:login")
 
 
+def _bookings(office):
+    """This office's bookings only (AD-4), read from their snapshot (AD-8)."""
+    return Reservation.objects.filter(car__office=office)
+
+
+def _upcoming(office):
+    """Not yet returned, soonest first."""
+    return _bookings(office).filter(return_date__gte=timezone.localdate()).order_by("pickup_date", "id")
+
+
+HOME_BOOKINGS = 10
+
+
 @office_required
 def home(request):
-    """Upcoming bookings first, then cars (EXPERIENCE.md). Bookings arrive in epic 3."""
-    cars = request.office.cars.all()  # only this office's cars (AD-4)
-    return render(request, "office/home.html", {"office": request.office, "cars": cars})
+    """Upcoming bookings first, then cars (EXPERIENCE.md)."""
+    upcoming = list(_upcoming(request.office)[:HOME_BOOKINGS + 1])
+    return render(request, "office/home.html", {
+        "office": request.office,
+        "bookings": upcoming[:HOME_BOOKINGS],
+        "more_bookings": len(upcoming) > HOME_BOOKINGS,
+        "cars": request.office.cars.all(),  # only this office's cars (AD-4)
+    })
+
+
+@office_required
+def bookings(request):
+    """All of this office's bookings: upcoming first, then past ones, newest first (R18)."""
+    today = timezone.localdate()
+    return render(request, "office/bookings.html", {
+        "office": request.office,
+        "upcoming": _upcoming(request.office),
+        "past": _bookings(request.office).filter(return_date__lt=today).order_by("-pickup_date", "-id"),
+    })
 
 
 @office_required

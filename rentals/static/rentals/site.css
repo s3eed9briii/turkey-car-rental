@@ -623,3 +623,9 @@ h1 {
 .legal h2 { margin: var(--space-7) 0 var(--space-3); font-family: var(--display); font-size: 18px; }
 .legal p, .legal li { line-height: 1.55; }
 .legal ul { padding-left: 1.2em; }
+
+/* Grey 2D car in the photo slot until the office adds a photo. */
+.placeholder-car { position: absolute; left: 50%; bottom: 12%; width: 64%; transform: translateX(-50%); }
+.car-card-unavailable .placeholder-car { opacity: 0.6; }
+/* The slot outside a card (booking page, office edit page): no bleed, all corners round. */
+.photo-slot-page { margin: var(--space-5) 0; border-radius: var(--rounded-md); border: 1px solid var(--line); }

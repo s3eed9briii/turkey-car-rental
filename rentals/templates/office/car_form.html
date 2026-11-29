@@ -65,7 +65,8 @@
           {% endfor %}
         </ol>
       {% else %}
-        <p class="office-empty">No photos yet. Tourists see a grey box until you add one.</p>
+        <div class="photo-slot photo-slot-page" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</div>
+        <p class="office-empty">No photos yet. Tourists see this grey car until you add one.</p>
       {% endif %}
       {% if not read_only and photos|length < max_photos %}
         <form method="post" action="{% url 'office:photo_add' car.pk %}" enctype="multipart/form-data" class="photo-upload">

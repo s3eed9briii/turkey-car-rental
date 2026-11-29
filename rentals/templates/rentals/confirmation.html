@@ -17,7 +17,7 @@
       <div class="photo-slot photo-slot-small has-photo"><img src="{{ photo.image.url }}" alt="{{ reservation.car_name }}, photo 1"></div>
     {% else %}
       {# Grey placeholder when the office has no photo; decorative, so screen readers skip it. #}
-      <div class="photo-slot photo-slot-small" aria-hidden="true"></div>
+      <div class="photo-slot photo-slot-small" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</div>
     {% endif %}
 
     {# Everything below comes from the saved booking, so it's exactly what was stored. #}

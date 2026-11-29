@@ -22,6 +22,9 @@
   <h1>Reserve {{ car.name }}</h1>
   <p class="spec office-line">{{ car.office.name }} · <span class="nowrap">Permit {{ car.office.permit_number }}</span></p>
 
+  {% if not photos %}
+    <div class="photo-slot photo-slot-page" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</div>
+  {% endif %}
   {% if photos %}
     {# All of the car's photos (R10); the first is large, the rest small. #}
     <div class="reserve-photos">

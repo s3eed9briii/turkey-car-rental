@@ -5,7 +5,7 @@
     <div class="photo-slot has-photo"><img src="{{ photo.image.url }}" alt="{{ car.name }}, photo 1" loading="lazy"></div>
   {% else %}
     {# Grey placeholder until the office adds a photo; decorative, so screen readers skip it. #}
-    <div class="photo-slot" aria-hidden="true"></div>
+    <div class="photo-slot" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</div>
   {% endif %}
 {% endwith %}
 

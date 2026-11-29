@@ -172,3 +172,10 @@ class BookingPagePhotoTests(TestCase):
         for n in (1, 2, 3):
             self.assertContains(page, f'alt="Opel Corsa, photo {n}"')
         self.assertContains(page, "Bosphorus Rent · <span class=\"nowrap\">Permit TR-34-0001</span>")
+
+
+class PlaceholderCarTests(TestCase):
+    def test_a_car_without_photos_shows_the_grey_car(self):
+        create_sample_office(cars=[("Opel Corsa", "Manual", 5, 1300, 4000, "F", "U", "I")])
+        page = self.client.get(reverse("car_list") + "?pickup_date=2030-01-10&return_date=2030-01-12")
+        self.assertContains(page, 'class="placeholder-car"')

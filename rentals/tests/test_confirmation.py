@@ -38,7 +38,7 @@ class ConfirmationPageTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertContains(response, "2,900 TRY · ≈ $67")
         self.assertContains(response, "Prices in USD are approximate.")
         self.assertContains(response, "No payment needed now. Pay the office when you collect the car.")
-        self.assertContains(response, '<div class="stamp-box" aria-hidden="true">')
+        self.assertContains(response, '<svg class="check" viewBox="0 0 52 52" aria-hidden="true"')
         self.assertContains(response, '<div class="photo-slot photo-slot-small" aria-hidden="true">')
         self.assertContains(response, 'class="placeholder-car"')
 
@@ -58,18 +58,11 @@ class ConfirmationPageTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         response = Client().get(reverse("confirmation"))
         self.assertRedirects(response, reverse("search"))
 
-    def test_stamp_plays_once_and_respects_reduced_motion(self):
+    def test_check_mark_draws_once_and_respects_reduced_motion(self):
         with open(finders.find("rentals/site.css"), encoding="utf-8") as css_file:
             css = css_file.read()
-        stamp_rule = css[css.index(".stamp {"): css.index("}", css.index(".stamp {"))]
-        self.assertIn("animation-iteration-count: 1", stamp_rule)
-        self.assertIn("animation-duration: 0.4s", stamp_rule)
-        self.assertIn("steps(", stamp_rule)
-        # The three stepped frames, then the resting frame.
-        keyframes = css[css.index("@keyframes stamp {"): css.index("@media (prefers-reduced-motion")]
-        for frame in ("scale(2.2)", "scale(1.6)", "scale(0.85)", "100%  { transform: scale(1); opacity: 1; }".replace("  ", " ")):
-            self.assertIn(frame, keyframes.replace("  ", " "))
-        # Inside the reduced-motion block: no animation, final frame shown.
+        rule = css[css.index(".check-mark {"): css.index("}", css.index(".check-mark {"))]
+        self.assertIn("animation: check-draw 0.45s ease-out 0.15s 1 forwards", rule)  # once, never loops
         start = css.index("@media (prefers-reduced-motion: reduce)")
         block = css[start: css.index("\n}", start)]
-        self.assertIn(".stamp { animation: none; transform: none; opacity: 1; }", block)
+        self.assertIn(".check-mark { animation: none; stroke-dashoffset: 0; }", block)

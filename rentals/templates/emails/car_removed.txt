@@ -1,6 +1,6 @@
 {% autoescape off %}Hello {{ office.name }},
 
-We removed your car "{{ car.name }}" from Istanbul Car Rental. Tourists can't see or book it any more.
+We removed your car "{{ car.name }}" from Rota. Tourists can't see or book it any more.
 
 Reason: {{ car.removed_reason }}
 

@@ -21,14 +21,14 @@ class BaseDesignTests(TestCase):
         response = self.client.get(car_list_url())
         self.assertTemplateUsed(response, "rentals/base.html")
 
-    def test_header_has_wordmark_link_and_hidden_car_icon(self):
+    def test_header_has_the_rota_logo_and_its_name(self):
         response = self.client.get(car_list_url())
         html = response.content.decode()
         start = html.index('<a class="wordmark" href="/">')
         link = html[start:html.index("</a>", start)]
-        self.assertIn('<svg class="car-icon"', link)
+        self.assertIn('<svg class="logo"', link)
         self.assertIn('aria-hidden="true"', link)
-        self.assertIn("Istanbul Car Rental", link)
+        self.assertIn('<span class="visually-hidden">Rota</span>', link)  # the name for screen readers
 
     def test_page_links_the_stylesheet_and_django_finds_it(self):
         response = self.client.get(car_list_url())
@@ -50,3 +50,8 @@ class BaseDesignTests(TestCase):
         self.assertEqual(len(urls), 2)
         for url in urls:  # each @font-face URL, relative to site.css, points at a real file
             self.assertIsNotNone(finders.find("rentals/" + url), url)
+
+    def test_every_page_has_the_rota_favicon(self):
+        response = self.client.get(car_list_url())
+        self.assertContains(response, 'rel="icon" href="/static/rentals/favicon.svg"')
+        self.assertIsNotNone(finders.find("rentals/favicon.svg"))

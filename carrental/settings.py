@@ -238,7 +238,7 @@ if not DEBUG:
         },
     }
 DEFAULT_FROM_EMAIL = os.environ.get(
-    'DJANGO_DEFAULT_FROM_EMAIL', 'Istanbul Car Rental <noreply@example.com>'
+    'DJANGO_DEFAULT_FROM_EMAIL', 'Rota <noreply@example.com>'
 )
 # Where links in emails point (no trailing slash).
 SITE_URL = os.environ.get('DJANGO_SITE_URL', 'http://localhost:8000').rstrip('/')

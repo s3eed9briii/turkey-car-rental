@@ -157,7 +157,7 @@ def office_password_link(office):
 
 def office_rejected(office):
     """Tell an office its application was not approved (R2)."""
-    return _to_office(office, "Your application to Istanbul Car Rental", "office_rejected")
+    return _to_office(office, "Your application to Rota", "office_rejected")
 
 
 def office_suspended(office):

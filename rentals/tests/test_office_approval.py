@@ -55,7 +55,7 @@ class ApproveRejectTests(TestCase):
         self.office.refresh_from_db()
         self.assertEqual(self.office.status, Office.Status.REJECTED)
         self.assertFalse(User.objects.exists())
-        self.assertEqual(mail.outbox[0].subject, "Your application to Istanbul Car Rental")
+        self.assertEqual(mail.outbox[0].subject, "Your application to Rota")
 
     def test_a_rejected_office_cannot_be_approved_and_vice_versa(self):
         self.reject()

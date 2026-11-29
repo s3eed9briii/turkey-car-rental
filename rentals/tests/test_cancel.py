@@ -69,7 +69,7 @@ class CancelTests(PinnedTodayMixin, TestCase):
     def test_the_owner_can_cancel_on_the_pickup_day(self):
         with on(date(2026, 12, 4)), self.captureOnCommitCallbacks(execute=True):
             self.assertTrue(cancel_reservation(self.r, by=Reservation.CancelledBy.OWNER))
-        self.assertIn("by Istanbul Car Rental", mail.outbox[0].body)
+        self.assertIn("by Rota", mail.outbox[0].body)
 
     def test_page_says_until_when_it_is_free(self):
         self.assertContains(self.client.get(self.page), "Free cancellation until the end of Thursday 3 December")

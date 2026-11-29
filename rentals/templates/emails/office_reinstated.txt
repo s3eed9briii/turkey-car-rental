@@ -1,5 +1,5 @@
 {% autoescape off %}Hello {{ office.name }},
 
-Your office is active again on Istanbul Car Rental. Log in here:
+Your office is active again on Rota. Log in here:
 {{ login_link }}
 {% endautoescape %}

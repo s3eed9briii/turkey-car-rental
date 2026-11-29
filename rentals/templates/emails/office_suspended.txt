@@ -1,6 +1,6 @@
 {% autoescape off %}Hello {{ office.name }},
 
-Your office is paused on Istanbul Car Rental. Your cars are hidden from tourists for now.
+Your office is paused on Rota. Your cars are hidden from tourists for now.
 Your existing bookings stay valid, and you can still see them after logging in:
 {{ login_link }}
 

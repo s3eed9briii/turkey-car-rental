@@ -1,14 +1,17 @@
 {% extends "rentals/base.html" %}
 {% load rentals_extras %}
 
-{% block title %}Reservation saved · Istanbul Car Rental{% endblock %}
+{% block title %}Reservation saved · Rota{% endblock %}
 
 {% block content %}
 <div class="narrow-page">
   <div class="confirmation">
     <div class="stamp-row">
-      {# The pixel checkmark stamps in once; it's decoration, the heading says it. #}
-      <div class="stamp-box" aria-hidden="true"><div class="stamp"><div class="stamp-pixels"></div></div></div>
+      {# A check mark that draws itself once; decoration, the heading says it. #}
+      <svg class="check" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+        <circle class="check-circle" cx="26" cy="26" r="24"/>
+        <path class="check-mark" d="M15 27 L23 35 L38 18"/>
+      </svg>
       <h1>Your reservation is saved</h1>
     </div>
     <p class="lead">Here are the details of your booking.</p>

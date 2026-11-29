@@ -1,4 +1,4 @@
-/* Istanbul Car Rental: Graphite & Lime design.
+/* Rota: Graphite & Lime design.
    Every value below comes from the marketplace DESIGN.md (the spine wins over any mock).
    Light mode only. Fonts are self-hosted (static/rentals/fonts, SIL OFL): nothing loads from Google. */
 
@@ -112,7 +112,8 @@ h1 {
   font-weight: 700;
 }
 /* Line car icon in the header (components.header mark). */
-.car-icon { flex: none; color: var(--primary); }
+.logo { display: block; }
+.logo-letters { font-family: var(--display); font-size: 40px; font-weight: 700; fill: var(--primary); }
 
 /* ---- Focus ring, on every focusable element ---- */
 :focus-visible {
@@ -481,50 +482,25 @@ h1 {
   border-radius: var(--rounded-md);
 }
 
-/* ---- Pixel checkmark stamp (components.checkmark-stamp) ----
-   4px pixels, 28 x 24px, in a 44px box. Stamps in ONCE in about 0.4s,
-   in 3 chunky stepped frames, then stays. Never loops. */
-.stamp-box {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--success-tint);
-  border: 1px solid var(--success);
-  border-radius: var(--rounded-sm);
+/* ---- Confirmation check mark: the circle fills, then the tick draws itself, once ---- */
+.check { width: 48px; height: 48px; flex: none; }
+.check-circle { fill: var(--success-tint); stroke: var(--success); stroke-width: 2; }
+.check-mark {
+  fill: none;
+  stroke: var(--success);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: check-draw 0.45s ease-out 0.15s 1 forwards;
 }
-.stamp {
-  position: relative;
-  width: 28px;
-  height: 24px;
-  animation-name: stamp;
-  animation-duration: 0.4s;
-  animation-iteration-count: 1;
-  animation-fill-mode: both;
-  animation-timing-function: steps(1, end);
+@keyframes check-draw {
+  to { stroke-dashoffset: 0; }
 }
-.stamp-pixels {
-  width: 4px;
-  height: 4px;
-  box-shadow:
-    24px 0 0 0 var(--success),
-    20px 4px 0 0 var(--success), 24px 4px 0 0 var(--success),
-    0 8px 0 0 var(--success), 16px 8px 0 0 var(--success), 20px 8px 0 0 var(--success),
-    0 12px 0 0 var(--success), 4px 12px 0 0 var(--success), 12px 12px 0 0 var(--success), 16px 12px 0 0 var(--success),
-    4px 16px 0 0 var(--success), 8px 16px 0 0 var(--success), 12px 16px 0 0 var(--success),
-    8px 20px 0 0 var(--success);
-}
-@keyframes stamp {
-  0%   { transform: scale(2.2); opacity: 0; }
-  33%  { transform: scale(1.6); opacity: 0.5; }
-  66%  { transform: scale(0.85); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-/* Reduced motion: no animation, just the finished checkmark. */
+/* Reduced motion: no animation, just the finished check mark. */
 @media (prefers-reduced-motion: reduce) {
-  .stamp { animation: none; transform: none; opacity: 1; }
+  .check-mark { animation: none; stroke-dashoffset: 0; }
 }
 
 /* ---- Office pages (EXPERIENCE.md: laptop first, usable on a phone) ---- */

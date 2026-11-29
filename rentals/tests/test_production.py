@@ -16,7 +16,7 @@ LIVE = {
     "DJANGO_ALLOWED_HOSTS": "cars.example.org",
     "DJANGO_SITE_URL": "https://cars.example.org",
     "DJANGO_OWNER_EMAIL": "saeed@cars.example.org",
-    "DJANGO_DEFAULT_FROM_EMAIL": "Istanbul Car Rental <hello@cars.example.org>",
+    "DJANGO_DEFAULT_FROM_EMAIL": "Rota <hello@cars.example.org>",
     "DJANGO_CONTACT_EMAIL": "hello@cars.example.org",
     "DJANGO_SITE_OPERATOR": "Saeed (test)",
     "DJANGO_EMAIL_HOST_USER": "brevo-login",

@@ -93,7 +93,8 @@ Flat. Borders and white cards on the light grey page; no shadows.
 
 ## Components
 
-- **Header:** white, car line icon, "Istanbul Car Rental", 3px lime bottom rule. Office pages add "Office" and a Log out button at the right.
+- **Header:** white, the Rota logo (Saeed's choice, 2026-11-29: "r", a lime steering wheel as the "o", "ta"; favicon = the wheel on a graphite tile), 3px lime bottom rule.
+- **Confirmation check:** a green circle whose tick draws itself once (0.45s), no pixel art; still with reduced motion. Office pages add "Office" and a Log out button at the right.
 - **Car card (tourist):** photo, name, "Available", spec line with office name and permit number, price block (daily rate, total, ≈ USD), terms line, Reserve button.
 - **Car card (unavailable):** greyed, dashed border, disabled Reserve, red "Not available for these dates".
 - **Office table:** white card, one row per booking or car, 1px rules, status tag at the right; stacks into cards on phone.

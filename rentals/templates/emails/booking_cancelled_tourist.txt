@@ -1,6 +1,6 @@
 {% autoescape off %}{% load rentals_extras %}Hello {{ r.name }},
 
-Your booking is cancelled{% if r.cancelled_by_owner %} by Istanbul Car Rental{% endif %}. The car is free again for others.
+Your booking is cancelled{% if r.cancelled_by_owner %} by Rota{% endif %}. The car is free again for others.
 
 Car: {{ r.car_name }}
 Pickup: {{ r.pickup_date|date:"l j F Y" }}

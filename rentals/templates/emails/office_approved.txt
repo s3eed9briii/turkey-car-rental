@@ -1,6 +1,6 @@
 {% autoescape off %}Hello {{ office.name }},
 
-Your office is approved on Istanbul Car Rental.
+Your office is approved on Rota.
 
 Choose your password here (the link works once, for 3 days):
 {{ link }}

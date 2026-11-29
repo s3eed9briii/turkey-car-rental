@@ -1,35 +1,52 @@
-/* Istanbul Car Rental: Taxi Signal base design.
-   Every value below comes from DESIGN.md (the spine wins over the mockup).
-   Light mode only. No web fonts, no animation. */
+/* Istanbul Car Rental: Graphite & Lime design.
+   Every value below comes from the marketplace DESIGN.md (the spine wins over any mock).
+   Light mode only. Fonts are self-hosted (static/rentals/fonts, SIL OFL): nothing loads from Google. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin.woff2") format("woff2");
+}
 
 /* ---- Tokens (DESIGN.md frontmatter) ---- */
 :root {
   /* colors */
-  --primary: #F4C400;          /* taxi yellow: Search / Reserve buttons and small tags only */
-  --on-primary: #1D1F22;       /* graphite: text and 1px outline on yellow, car mark, focus ring */
-  --background: #F8F7F3;       /* off-white page canvas */
-  --surface: #FFFFFF;          /* cards, inputs, panels */
-  --text: #1F2226;
-  --text-muted: #565B61;
-  --line: #D8D8D2;             /* thin decorative rules only */
-  --success: #2B6A3F;
-  --success-tint: #E5EFE6;
+  --primary: #23272B;          /* graphite: buttons, focus ring */
+  --on-primary: #FFFFFF;       /* text on graphite */
+  --accent: #B5D334;           /* lime: header rule and small tags only, never a text colour */
+  --background: #F5F6F4;       /* page canvas */
+  --surface: #FFFFFF;          /* cards, inputs, panels, header */
+  --text: #1E2226;
+  --text-muted: #5A6168;
+  --line: #DADDD9;             /* 1px rules and card borders */
+  --success: #2E6B3A;
+  --success-tint: #E8F0E2;
   --danger: #B3261E;
-  --surface-unavailable: #EEEEEA;
-  --disabled: #E0E0DB;
-  --disabled-text: #6A6E72;
+  --surface-unavailable: #ECEDEA;
+  --unavailable-border: #8A9097;
+  --disabled: #DADDD9;
+  --disabled-text: #5A6168;
   --photo-backdrop-top: #FBFBF9;
   --photo-backdrop-mid: #F2F2EF;
   --photo-backdrop-floor: #E9E9E5;
   --photo-backdrop-bottom: #E4E4DF;
 
   /* typography stacks */
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --display: "Space Grotesk", "Inter", system-ui, sans-serif;   /* headings */
 
   /* rounded */
-  --rounded-sm: 2px;
-  --rounded-md: 3px;
+  --rounded-sm: 4px;
+  --rounded-md: 6px;
 
   /* spacing scale: spacing.1 ... spacing.9 */
   --space-1: 2px;
@@ -68,6 +85,7 @@ main {
 
 /* One heading per page (typography.heading). */
 h1 {
+  font-family: var(--display);
   font-size: 22px;
   font-weight: 700;
   line-height: 1.25;
@@ -80,8 +98,8 @@ h1 {
   align-items: center;
   gap: 10px;
   padding: 14px var(--gutter-phone);
-  border-bottom: 1px solid var(--line);
-  background: var(--background);
+  border-bottom: 3px solid var(--accent);
+  background: var(--surface);
 }
 .wordmark {
   display: inline-flex;
@@ -89,55 +107,25 @@ h1 {
   gap: 10px;
   color: var(--text);
   text-decoration: none;
-  font-size: 16px;
+  font-family: var(--display);
+  font-size: 17px;
   font-weight: 700;
-  letter-spacing: 0.01em;
 }
+/* Line car icon in the header (components.header mark). */
+.car-icon { flex: none; color: var(--primary); }
 
-/* ---- Static pixel car mark (components.pixel-car-mark) ----
-   2px pixels on a 9 x 5 grid = 18 x 10px, drawn with box-shadow. Never animated. */
-.car-mark {
-  position: relative;
-  width: 18px;
-  height: 10px;
-  flex: none;
-}
-.car-mark i {
-  position: absolute;
-  left: -2px;
-  top: -2px;
-  width: 2px;
-  height: 2px;
-  box-shadow:
-    /* roof */
-    8px 2px 0 var(--on-primary), 10px 2px 0 var(--on-primary), 12px 2px 0 var(--on-primary),
-    /* cabin with two taxi-yellow windows */
-    6px 4px 0 var(--on-primary), 8px 4px 0 var(--primary), 10px 4px 0 var(--on-primary),
-    12px 4px 0 var(--primary), 14px 4px 0 var(--on-primary),
-    /* body */
-    2px 6px 0 var(--on-primary), 4px 6px 0 var(--on-primary), 6px 6px 0 var(--on-primary),
-    8px 6px 0 var(--on-primary), 10px 6px 0 var(--on-primary), 12px 6px 0 var(--on-primary),
-    14px 6px 0 var(--on-primary), 16px 6px 0 var(--on-primary), 18px 6px 0 var(--on-primary),
-    2px 8px 0 var(--on-primary), 4px 8px 0 var(--on-primary), 6px 8px 0 var(--on-primary),
-    8px 8px 0 var(--on-primary), 10px 8px 0 var(--on-primary), 12px 8px 0 var(--on-primary),
-    14px 8px 0 var(--on-primary), 16px 8px 0 var(--on-primary), 18px 8px 0 var(--on-primary),
-    /* wheels */
-    4px 10px 0 var(--on-primary), 6px 10px 0 var(--on-primary),
-    14px 10px 0 var(--on-primary), 16px 10px 0 var(--on-primary);
-}
-
-/* ---- Focus ring (components.focus-ring), on every focusable element ---- */
+/* ---- Focus ring, on every focusable element ---- */
 :focus-visible {
-  outline: 2px solid var(--on-primary);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
-/* ---- Small uppercase monospace label (typography.label) ---- */
+/* ---- Small uppercase label (typography.label) ---- */
 .label {
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-family: var(--sans);
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -147,16 +135,14 @@ h1 {
   display: block;
   width: 100%;
   padding: 14px;
-  font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
   background: var(--primary);
   color: var(--on-primary);
-  border: 1px solid var(--on-primary);  /* yellow on white is only 1.65:1, so it always gets an outline */
+  border: 1px solid var(--primary);
   border-radius: var(--rounded-md);
   cursor: pointer;
 }
@@ -171,14 +157,13 @@ h1 {
 .tag {
   display: inline-block;
   padding: var(--space-1) var(--space-3);
-  font-family: var(--mono);
-  font-size: 10.5px;
+  font-family: var(--sans);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  background: var(--primary);
-  color: var(--on-primary);
-  border: 1px solid var(--on-primary);
+  background: var(--accent);   /* lime with graphite text, 8.8:1 */
+  color: var(--primary);
   border-radius: var(--rounded-sm);
 }
 
@@ -197,6 +182,7 @@ h1 {
   padding: var(--card-padding);
 }
 .car-card h2 {
+  font-family: var(--display);
   font-size: 19px;              /* typography.card-title */
   font-weight: 700;
   line-height: 1.2;
@@ -250,7 +236,7 @@ h1 {
 .price-block .label { margin: 0; }
 .amount {
   margin: 3px 0 0;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 17px;              /* typography.amount */
   font-weight: 700;
   color: var(--text);
@@ -315,7 +301,7 @@ h1 {
 /* ---- Unavailable car (components.car-card-unavailable) ---- */
 .car-card-unavailable {
   background: var(--surface-unavailable);
-  border: 1px dashed var(--text-muted);
+  border: 1px dashed var(--unavailable-border);
 }
 .unavailable-message {
   margin: var(--space-5) 0 0;
@@ -347,7 +333,7 @@ h1 {
   justify-self: start;
   min-height: 44px;             /* touch target */
   padding: 12px 10px;
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 11px;              /* typography.link-caps */
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -448,7 +434,7 @@ h1 {
 .summary-rows dt { margin: 0; }
 .summary-rows dd { margin: 0; font-weight: 600; text-align: right; }
 .summary-rows .total {
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-size: 16px;              /* typography.amount-total */
   font-weight: 700;
 }

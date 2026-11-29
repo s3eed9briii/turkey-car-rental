@@ -1,16 +1,17 @@
 """Office pages at /office/. Apply, login and set-password are public; the rest use @office_required."""
 from functools import partial, wraps
 
+from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 
 from .. import offices
-from ..forms import DUPLICATE_EMAIL, OfficeApplyForm, OfficeLoginForm, OfficeSetPasswordForm
-from ..models import Office
+from ..forms import DUPLICATE_EMAIL, CarForm, OfficeApplyForm, OfficeLoginForm, OfficeSetPasswordForm
+from ..models import Car, Office
 
 
 def apply(request):
@@ -104,3 +105,41 @@ def home(request):
     """Upcoming bookings first, then cars (EXPERIENCE.md). Bookings arrive in epic 3."""
     cars = request.office.cars.all()  # only this office's cars (AD-4)
     return render(request, "office/home.html", {"office": request.office, "cars": cars})
+
+
+
+@office_required
+def cars(request):
+    """The office's cars, with "Add a car" (EXPERIENCE.md)."""
+    return render(request, "office/cars.html", {"office": request.office, "cars": request.office.cars.all()})
+
+
+@office_required(changes=True)
+def car_add(request):
+    form = CarForm(request.POST if request.method == "POST" else None)
+    if form.is_bound and form.is_valid():
+        car = form.save(commit=False)
+        car.office = request.office  # never from the form (AD-4)
+        car.save()
+        messages.success(request, "Car saved.")
+        return redirect("office:car_edit", car.pk)
+    return render(request, "office/car_form.html", {"office": request.office, "form": form})
+
+
+@office_required
+def car_edit(request, car_id):
+    """Edit one of this office's cars; removed cars, or a paused office, see it read-only."""
+    car = get_object_or_404(Car, pk=car_id, office=request.office)  # another office's car: 404
+    read_only = car.status == Car.Status.REMOVED or request.office.status != Office.Status.APPROVED
+    if request.method == "POST":
+        if read_only:
+            raise PermissionDenied
+        form = CarForm(request.POST, instance=car)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Car saved.")
+            return redirect("office:car_edit", car.pk)
+    else:
+        form = CarForm(instance=car)
+    return render(request, "office/car_form.html",
+                  {"office": request.office, "form": form, "car": car, "read_only": read_only})

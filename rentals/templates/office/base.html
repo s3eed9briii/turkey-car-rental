@@ -20,5 +20,8 @@ paused banner while the office is suspended. Pages fill the office_content block
       <p>Your office is paused. You can see your bookings; contact us to reactivate.</p>
     </div>
   {% endif %}
+  {% for message in messages %}
+    <div class="page-message page-message-success" role="status"><p>{{ message }}</p></div>
+  {% endfor %}
   {% block office_content %}{% endblock %}
 {% endblock %}

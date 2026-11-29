@@ -15,6 +15,7 @@ class ReservationAdmin(admin.ModelAdmin):
     reservation cancels it and frees the car for those dates.
     """
 
+    list_select_related = ["car__office"]
     list_display = [
         "car",
         "pickup_date",

@@ -1,0 +1,15 @@
+{% extends "office/base.html" %}
+
+{% block title %}Your cars · Istanbul Car Rental{% endblock %}
+
+{% block office_content %}
+<div class="section-head">
+  <h1>Your cars</h1>
+  {% if office.status == "approved" %}
+    <a class="button button-inline" href="{% url 'office:car_add' %}">Add a car</a>
+  {% endif %}
+</div>
+<section class="office-section" aria-label="Cars">
+  {% include "office/cars_table.html" %}
+</section>
+{% endblock %}

@@ -7,6 +7,9 @@ app_name = "office"
 
 urlpatterns = [
     path("", office.home, name="home"),
+    path("cars/", office.cars, name="cars"),
+    path("cars/new/", office.car_add, name="car_add"),
+    path("cars/<int:car_id>/edit/", office.car_edit, name="car_edit"),
     path("apply/", office.apply, name="apply"),
     path("apply/done/", office.apply_done, name="apply_done"),
     path("login/", office.LoginView.as_view(), name="login"),

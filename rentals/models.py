@@ -90,7 +90,8 @@ class Car(models.Model):
         ordering = ["id"]  # always list cars in the order they were added
 
     def __str__(self):
-        return self.name
+        # With the office: two offices may both rent a "Toyota Corolla".
+        return f"{self.name} ({self.office.name})"
 
     def deposit_display(self):
         """Deposit with a thousands separator, e.g. "5,000 TRY"."""

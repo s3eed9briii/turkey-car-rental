@@ -1,0 +1,45 @@
+{% extends "office/base.html" %}
+
+{% block title %}{% if car %}{{ car.name }}{% else %}Add a car{% endif %} · Istanbul Car Rental{% endblock %}
+
+{% block office_content %}
+<div class="narrow-page">
+  <p class="back-link"><a href="{% url 'office:cars' %}">← Your cars</a></p>
+  <h1>{% if car %}{{ car.name }}{% else %}Add a car{% endif %}</h1>
+
+  {% if read_only %}
+    <p class="lead">This car is removed. You can see its details but not change them.</p>
+  {% endif %}
+
+  {# novalidate: we show our own friendly messages instead of the browser's. #}
+  <form method="post" novalidate class="booking-form">
+    {% csrf_token %}
+    <fieldset class="plain-fieldset"{% if read_only %} disabled{% endif %}>
+      {% include "rentals/field.html" with field=form.name type="text" focus=form.first_error_field %}
+      <div class="field">
+        <label class="label" for="{{ form.transmission.id_for_label }}">{{ form.transmission.label }}</label>
+        <div class="select-wrap">
+          <select class="select{% if form.transmission.errors %} input-error{% endif %}"
+                  name="{{ form.transmission.html_name }}" id="{{ form.transmission.id_for_label }}"
+                  {% if form.transmission.errors %}aria-invalid="true" aria-describedby="{{ form.transmission.id_for_label }}-error"{% endif %}
+                  {% if form.first_error_field == "transmission" %}autofocus{% endif %}>
+            {% for value, label in form.transmission.field.choices %}
+              <option value="{{ value }}"{% if form.transmission.value == value %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% for error in form.transmission.errors %}
+          <p class="field-error" id="{{ form.transmission.id_for_label }}-error">{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% include "rentals/field.html" with field=form.seats type="number" focus=form.first_error_field %}
+      {% include "rentals/field.html" with field=form.daily_rate_try type="number" focus=form.first_error_field %}
+      {% include "rentals/field.html" with field=form.deposit_try type="number" focus=form.first_error_field %}
+      {% include "rentals/field.html" with field=form.fuel_policy type="text" focus=form.first_error_field %}
+      {% include "rentals/field.html" with field=form.mileage_limit type="text" focus=form.first_error_field %}
+      {% include "rentals/field.html" with field=form.included type="text" focus=form.first_error_field %}
+      {% if not read_only %}<button type="submit" class="button">Save car</button>{% endif %}
+    </fieldset>
+  </form>
+</div>
+{% endblock %}

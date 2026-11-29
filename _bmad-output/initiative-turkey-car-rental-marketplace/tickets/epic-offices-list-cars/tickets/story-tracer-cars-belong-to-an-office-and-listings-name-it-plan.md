@@ -3,12 +3,12 @@ title: 'Tracer: cars belong to an office and listings name it'
 type: feature
 ticket: '1'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: 'bcac492'
 route: full
 route_source: auto
 risk: medium
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -58,6 +58,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit 8c14b72), 5 findings. Fixed in the story 2.2 commit: lock only the car row (`select_for_update(of=("self",))`); a car removed or paused mid-booking says "This car is no longer available" (`CarNotListed`); `Car.__str__` names the office, reservation admin selects related. Deferred to the 2.6 sweep: one availability query per car on the list (fine at launch size); a migration test for 0011.
 
 ## Verification
 

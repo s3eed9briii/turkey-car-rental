@@ -3,7 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
 from django.contrib.auth.models import User
 from django.utils import timezone
 
-from .models import Office
+from .models import Car, Office
 
 
 class DateInput(forms.DateInput):
@@ -166,3 +166,46 @@ class OfficeLoginForm(FirstErrorMixin, AuthenticationForm):
             raise forms.ValidationError(self.error_messages["invalid_login"], code="invalid_login")
         if office.status not in office.CAN_LOG_IN:
             raise forms.ValidationError(NOT_APPROVED, code="not_approved")
+
+
+
+class CarForm(FirstErrorMixin, forms.ModelForm):
+    """An office's car: details, daily price and the four terms (R5, R6)."""
+
+    transmission = forms.ChoiceField(
+        label="Transmission",
+        choices=[("Automatic", "Automatic"), ("Manual", "Manual")],
+        error_messages={"required": "Please choose a transmission",
+                        "invalid_choice": "Please choose a transmission"},
+    )
+    seats = forms.IntegerField(
+        label="Seats", min_value=1, max_value=9,
+        error_messages={"required": "Please enter the number of seats",
+                        "invalid": "Please enter the number of seats",
+                        "min_value": "Please enter 1 to 9 seats", "max_value": "Please enter 1 to 9 seats"},
+    )
+    daily_rate_try = forms.IntegerField(
+        label="Daily price (TRY)", min_value=1, max_value=1_000_000,
+        error_messages={"required": "Please enter the daily price in TRY",
+                        "invalid": "Please enter the daily price as a whole number of TRY",
+                        "min_value": "Please enter a price above 0", "max_value": "Please enter a smaller price"},
+    )
+    deposit_try = forms.IntegerField(
+        label="Deposit (TRY)", min_value=0, max_value=10_000_000,
+        error_messages={"required": "Please enter the deposit in TRY (0 for none)",
+                        "invalid": "Please enter the deposit as a whole number of TRY",
+                        "min_value": "Please enter 0 or more", "max_value": "Please enter a smaller deposit"},
+    )
+
+    class Meta:
+        model = Car
+        fields = ["name", "transmission", "seats", "daily_rate_try", "deposit_try",
+                  "fuel_policy", "mileage_limit", "included"]
+        labels = {"name": "Car name", "fuel_policy": "Fuel policy", "mileage_limit": "Mileage limit",
+                  "included": "What's included"}
+        error_messages = {
+            "name": {"required": "Please enter the car's name, e.g. Toyota Corolla"},
+            "fuel_policy": {"required": "Please enter the fuel policy, e.g. Full-to-full"},
+            "mileage_limit": {"required": "Please enter the mileage limit, e.g. Unlimited"},
+            "included": {"required": "Please say what's included, e.g. Basic insurance"},
+        }

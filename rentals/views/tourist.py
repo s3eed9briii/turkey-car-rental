@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from ..booking import BookingUnavailable, create_reservation, overlapping
+from ..booking import BookingUnavailable, CarNotListed, create_reservation, overlapping
 from ..forms import ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -105,6 +105,9 @@ def reserve(request, car_id):
                     car, pickup_date, return_date,
                     form.cleaned_data["name"], form.cleaned_data["email"],
                 )
+            except CarNotListed:
+                # Removed, or its office paused, while the form was open.
+                unavailable = "This car is no longer available"
             except BookingUnavailable:
                 # Someone else booked it first: stay here, keep the details, save nothing.
                 unavailable = True

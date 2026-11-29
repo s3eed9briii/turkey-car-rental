@@ -1,0 +1,18 @@
+{% load rentals_extras %}
+{% comment %}The office's cars: name (links to edit), daily price, status. Include with: cars.{% endcomment %}
+{% if cars %}
+  <table class="office-table">
+    <thead><tr><th scope="col">Car</th><th scope="col">Daily price</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      {% for car in cars %}
+        <tr>
+          <td data-label="Car"><a href="{% url 'office:car_edit' car.pk %}">{{ car.name }}</a></td>
+          <td data-label="Daily price">{{ car.daily_rate_try|thousands }} TRY</td>
+          <td data-label="Status"><span class="status-tag status-{{ car.status }}">{{ car.get_status_display }}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="office-empty">No cars yet.</p>
+{% endif %}

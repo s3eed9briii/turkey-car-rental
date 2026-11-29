@@ -6,7 +6,11 @@ from .pricing import trip_total_try, try_to_usd
 
 
 class BookingUnavailable(Exception):
-    """The car is taken for these dates, or no longer listed (removed, or its office paused)."""
+    """The car is taken for these dates."""
+
+
+class CarNotListed(BookingUnavailable):
+    """The car was removed, or its office paused, after the page was opened."""
 
 
 def overlapping(car, pickup_date, return_date):
@@ -35,9 +39,10 @@ def create_reservation(car, pickup_date, return_date, name, email):
         raise ValueError("The return date must be after the pickup date.")
 
     with transaction.atomic():
-        car = Car.objects.listed().select_for_update().filter(pk=car.pk).first()
+        # of=("self",): lock only the car's row, not its office's (the query joins it).
+        car = Car.objects.listed().select_for_update(of=("self",)).filter(pk=car.pk).first()
         if car is None:
-            raise BookingUnavailable("This car is no longer available")
+            raise CarNotListed("This car is no longer available")
         total_try = trip_total_try(car, pickup_date, return_date)
         if overlapping(car, pickup_date, return_date).exists():
             raise BookingUnavailable("These dates aren't available")

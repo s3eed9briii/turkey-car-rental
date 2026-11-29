@@ -581,3 +581,10 @@ h1 {
   .office-table td { display: flex; justify-content: space-between; gap: var(--space-5); padding: var(--space-2) 0; border: 0; }
   .office-table td::before { content: attr(data-label); color: var(--text-muted); font-size: 13px; }
 }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
+.section-head h1, .section-head h2 { margin-bottom: 0; }
+.link-quiet, .back-link a, .office-table a { color: var(--text); }
+.back-link { margin: 0 0 var(--space-4); font-size: 14px; }
+.button-inline { width: auto; padding: 10px 18px; }
+.plain-fieldset { display: grid; gap: var(--field-gap); margin: 0; padding: 0; border: 0; min-width: 0; }

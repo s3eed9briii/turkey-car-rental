@@ -1,0 +1,45 @@
+# Stories of epic-tourists-book-across-offices, in build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A booking stores what the tourist saw, and the confirmation shows the office"
+description = "Reservation snapshots totals, car details, the four terms and the office's name, address, phone and email (AD-8); gets status (confirmed) and a secret cancel_token (AD-9); create_reservation refuses when the price changed since the page ('The price changed; please check it again.'); the confirmation page shows the office's name, address and phone and the car's first photo (R14)."
+verify = "A booking keeps its stored terms and office after the office edits the car; a booking posted with an old total is refused with the price-changed message; the confirmation shows the office's address and phone."
+covers = ["R11", "R14"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The tourist and the office are emailed about each booking"
+description = "notifications.booking_confirmed to the tourist (car, office name, address and phone, dates, total, private cancel link; replies go to the office) and notifications.booking_received to the office (car, dates, total, tourist's name and email; replies go to the tourist), queued after commit and logged with the reservation."
+verify = "One booking sends exactly two emails after commit with the right content; a refused booking sends none; the cancel link is never stored in the log."
+covers = ["R12", "R13"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The booking page shows the car's photos and office"
+description = "The reserve page shows all of the car's photos (up to 5, with alt text) and the office's name and permit number, so the tourist sees what and from whom they book (R10)."
+verify = "A car with three photos shows three images with alt text on its booking page, plus the office line."
+covers = ["R10"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scoped at its start from what earlier plans and reviews deferred; scope pushed out of another story is a new story."
+verify = "All tests pass and the search, book, email and confirmation flow works end to end across two offices."
+covers = []
+after = [1, 2, 3]
+hitl = false
+risk = "low"

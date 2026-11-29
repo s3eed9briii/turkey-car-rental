@@ -96,6 +96,7 @@ class EmailLog(models.Model):
     class Status(models.TextChoices):
         SENT = "sent", "Sent"
         FAILED = "failed", "Failed"
+        REPLACED = "replaced", "Replaced by a new email"  # resent with a fresh link
 
     to = models.EmailField()
     subject = models.CharField(max_length=200)

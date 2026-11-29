@@ -3,12 +3,12 @@ title: 'An office user logs in and sees only their office'
 type: feature
 ticket: '5'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: 'a4c4e3344daa31cda535495a4de827c04174e8f6'
 route: full
 route_source: auto
 risk: medium
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -50,9 +50,15 @@ context:
 
 ## Implementation Notes
 
+- `@office_required` raises 403 for a logged-in non-office account without logging it out, so the owner's admin session survives a visit to /office/.
+- Not-approved message shows only after a correct password; applied offices have no usable password, so it reveals nothing.
+- Office header and sections reuse `.page-message`, new `.button-secondary` and `.office-section`; checked at laptop and phone width with a dev session.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit 0fb04f0), 8 findings. Fixed in the story 1.6 commit: data migration 0009 removes links from bodies stored before redaction; resend rebuilds an approval email only for a still-approved office; the replaced row gets status "replaced" with the new row's id; a link missing from the body is logged and not stored; dead "inactive" message removed; office email limited to 150 characters (username size); stronger resend tests. Accepted: not-approved message after a correct password (no enumeration risk).
 
 ## Verification
 

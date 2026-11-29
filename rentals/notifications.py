@@ -66,7 +66,11 @@ def _send(to, subject, template, context, *, office=None, secret=None):
     # One line (a newline in an office name would break the header), and it fits the column.
     subject = " ".join(subject.split())[:SUBJECT_MAX]
     body = render_to_string(f"emails/{template}.txt", context)
-    stored = body.replace(secret, LINK_REMOVED) if secret else body
+    if secret and secret not in body:
+        logger.error("Email %s: one-time link not found in the body; not stored", template)
+        stored = LINK_REMOVED
+    else:
+        stored = body.replace(secret, LINK_REMOVED) if secret else body
     log = EmailLog(to=to, subject=subject, kind=template, body=stored, office=office)
     return _deliver(log, body)
 
@@ -74,16 +78,20 @@ def _send(to, subject, template, context, *, office=None, secret=None):
 def resend(log):
     """Send a failed email again (owner's admin action). Sent ones are left alone.
 
-    An email with a one-time link is rebuilt with a fresh link, as a new log row;
-    the old row is marked sent if the new one went out.
+    An email with a one-time link is rebuilt with a fresh link, as a new log row,
+    and the old row becomes "replaced"; only while the office is still approved
+    (any other office could not use the link).
     """
     if log.status != EmailLog.Status.FAILED:
         return log
-    if log.kind in REBUILT_ON_RESEND and log.office is not None:
-        new_log = REBUILT_ON_RESEND[log.kind](log.office)
-        if new_log.status == EmailLog.Status.SENT:
-            log.status, log.error, log.sent_at = new_log.status, "", new_log.sent_at
-            log.save()
+    if log.kind in REBUILT_ON_RESEND:
+        office = log.office
+        if office is None or office.status != office.Status.APPROVED or office.user is None:
+            return log  # nothing useful to send; stays failed
+        new_log = REBUILT_ON_RESEND[log.kind](office)
+        log.status = EmailLog.Status.REPLACED
+        log.error = f"Resent as email #{new_log.pk} ({new_log.get_status_display().lower()})."
+        log.save()
         return new_log
     return _deliver(log)
 
@@ -134,6 +142,18 @@ def office_rejected(office):
         office=office,
     )
 
+
+
+def office_suspended(office):
+    """Tell an office it is paused (R3)."""
+    return _send(office.email, "Your office is paused", "office_suspended",
+                 {"office": office, "login_link": absolute(reverse("office:login"))}, office=office)
+
+
+def office_reinstated(office):
+    """Tell an office it is active again (R3)."""
+    return _send(office.email, "Your office is active again", "office_reinstated",
+                 {"office": office, "login_link": absolute(reverse("office:login"))}, office=office)
 
 # Emails whose one-time link must be fresh when resent.
 REBUILT_ON_RESEND = {"office_approved": office_approved}

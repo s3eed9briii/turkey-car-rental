@@ -1,5 +1,5 @@
 """Office pages at /office/. Apply, login and set-password are public; the rest use @office_required."""
-from functools import wraps
+from functools import partial, wraps
 
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.views import redirect_to_login
@@ -61,13 +61,17 @@ def set_password_done(request):
 
 # ---- Logged-in office pages (AD-4) ----
 
-def office_required(view):
+def office_required(view=None, *, changes=False):
     """Every office page but apply, login and set-password uses this (AD-4).
 
     It sets request.office; views fetch only through it. Anonymous visitors go to
     the login page. Any other account (the owner, or an office not approved or
     suspended) gets 403 and is not logged out, so the owner's admin session stays.
+    With changes=True (pages that change cars, photos or blocks) a suspended office
+    gets 403 too: it may look, not change (R3).
     """
+    if view is None:
+        return partial(office_required, changes=changes)
 
     @wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -75,6 +79,8 @@ def office_required(view):
             return redirect_to_login(request.get_full_path(), reverse("office:login"))
         office = getattr(request.user, "office", None)
         if office is None or office.status not in Office.CAN_LOG_IN:
+            raise PermissionDenied
+        if changes and office.status != Office.Status.APPROVED:
             raise PermissionDenied
         request.office = office
         return view(request, *args, **kwargs)

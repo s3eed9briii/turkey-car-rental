@@ -185,7 +185,25 @@ class ApprovalReviewTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertRegex(mail.outbox[0].body, r"/office/set-password/\S+/\S+/")
         failed.refresh_from_db()
-        self.assertEqual(failed.status, EmailLog.Status.SENT)
+        self.assertEqual(failed.status, EmailLog.Status.REPLACED)
+        new = EmailLog.objects.exclude(pk=failed.pk).get()
+        self.assertEqual(new.status, EmailLog.Status.SENT)
+        self.assertIn(f"#{new.pk}", failed.error)
+        for log in (failed, new):
+            self.assertNotIn("/set-password/", log.body)
+
+    def test_resend_for_an_office_no_longer_approved_sends_nothing(self):
+        from smtplib import SMTPException
+        from unittest import mock
+        from rentals import notifications
+        with mock.patch("rentals.notifications.send_mail", side_effect=SMTPException("down")):
+            self.approve()
+        Office.objects.filter(pk=self.office.pk).update(status=Office.Status.SUSPENDED)
+        failed = EmailLog.objects.get()
+        notifications.resend(failed)
+        self.assertEqual(mail.outbox, [])
+        failed.refresh_from_db()
+        self.assertEqual(failed.status, EmailLog.Status.FAILED)
 
     def test_set_password_link_refuses_the_owner_and_suspended_offices(self):
         from django.contrib.auth.tokens import default_token_generator

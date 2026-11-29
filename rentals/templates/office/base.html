@@ -1,5 +1,8 @@
 {% extends "rentals/base.html" %}
-{% comment %}Logged-in office pages: "Office" and Log out at the right of the header.{% endcomment %}
+{% comment %}
+Logged-in office pages: "Office" and Log out at the right of the header, and the
+paused banner while the office is suspended. Pages fill the office_content block.
+{% endcomment %}
 
 {% block header_extra %}
   <span class="header-side">
@@ -9,4 +12,13 @@
       <button type="submit" class="button-secondary">Log out</button>
     </form>
   </span>
+{% endblock %}
+
+{% block content %}
+  {% if office.status == "suspended" %}
+    <div class="page-message page-message-error" role="status">
+      <p>Your office is paused. You can see your bookings; contact us to reactivate.</p>
+    </div>
+  {% endif %}
+  {% block office_content %}{% endblock %}
 {% endblock %}

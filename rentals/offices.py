@@ -64,3 +64,24 @@ def reject(office):
         office.save(update_fields=["status"])
         notifications.queue(notifications.office_rejected, office)
     return True
+
+
+def _move(office, from_status, to_status, email_function):
+    with transaction.atomic():
+        office = _locked(office)
+        if office.status != from_status:
+            return False
+        office.status = to_status
+        office.save(update_fields=["status"])
+        notifications.queue(email_function, office)
+    return True
+
+
+def suspend(office):
+    """Pause an approved office: it keeps its login and bookings, read-only (R3)."""
+    return _move(office, Status.APPROVED, Status.SUSPENDED, notifications.office_suspended)
+
+
+def reinstate(office):
+    """Make a suspended office active again, with the same user (R3)."""
+    return _move(office, Status.SUSPENDED, Status.APPROVED, notifications.office_reinstated)

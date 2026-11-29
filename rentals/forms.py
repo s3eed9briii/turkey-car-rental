@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
+from django.contrib.auth.models import User
 from django.utils import timezone
 
 from .models import Office
@@ -99,6 +100,7 @@ class ReservationForm(FirstErrorMixin, forms.Form):
 
 
 DUPLICATE_EMAIL = "An office with this email has already applied"
+USERNAME_MAX = User._meta.get_field("username").max_length
 
 
 class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
@@ -122,6 +124,8 @@ class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
     def clean_email(self):
         # One login per email, whatever its case (AD-5), so store it lower-cased.
         email = self.cleaned_data["email"].lower()
+        if len(email) > USERNAME_MAX:  # it becomes the office's login (AD-5)
+            raise forms.ValidationError(f"Please use an email of at most {USERNAME_MAX} characters")
         if Office.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(DUPLICATE_EMAIL)
         return email
@@ -144,7 +148,6 @@ class OfficeLoginForm(FirstErrorMixin, AuthenticationForm):
 
     error_messages = {
         "invalid_login": "Please enter the email and password of your office account.",
-        "inactive": NOT_APPROVED,
     }
 
     def __init__(self, *args, **kwargs):

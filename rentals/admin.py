@@ -57,7 +57,7 @@ class OfficeAdmin(admin.ModelAdmin):
     list_filter = ["status"]
     search_fields = ["name", "email", "permit_number"]
     readonly_fields = ["status", "user", "created_at"]
-    actions = ["approve_offices", "reject_offices"]
+    actions = ["approve_offices", "reject_offices", "suspend_offices", "reinstate_offices"]
 
     def has_add_permission(self, request):
         return False
@@ -94,6 +94,14 @@ class OfficeAdmin(admin.ModelAdmin):
     @admin.action(description="Reject selected offices (emails them)", permissions=["owner"])
     def reject_offices(self, request, queryset):
         self._run(request, queryset, offices.reject, "Rejected")
+
+    @admin.action(description="Suspend selected offices (emails them)", permissions=["owner"])
+    def suspend_offices(self, request, queryset):
+        self._run(request, queryset, offices.suspend, "Suspended")
+
+    @admin.action(description="Reinstate selected offices (emails them)", permissions=["owner"])
+    def reinstate_offices(self, request, queryset):
+        self._run(request, queryset, offices.reinstate, "Reinstated")
 
 
 @admin.register(EmailLog)

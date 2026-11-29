@@ -181,8 +181,7 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-# The site sends no email in v1. On your PC any email would print to the console;
-# the live site keeps Django's normal (SMTP) backend, which v1 never uses.
+# On your PC every email prints to the console; the live site uses Brevo SMTP (below).
 if DEBUG:
     MAILERS = {
         'default': {

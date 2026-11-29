@@ -22,11 +22,6 @@ from .models import EmailLog
 
 logger = logging.getLogger(__name__)
 
-
-def send_mail(subject, body, to):
-    """Send one plain-text email; replies go to the owner (the sender is a no-reply address)."""
-    EmailMessage(subject, body, to=to, reply_to=[settings.OWNER_EMAIL]).send()
-
 SUBJECT_MAX = EmailLog._meta.get_field("subject").max_length
 
 
@@ -43,6 +38,11 @@ def queue(email_function, *args, **kwargs):
     transaction.on_commit(partial(_never_raise, email_function, *args, **kwargs))
 
 
+def send_mail(subject, body, to, reply_to):
+    """Send one plain-text email. The sender is a no-reply address, so replies go to reply_to."""
+    EmailMessage(subject, body, to=to, reply_to=reply_to).send()
+
+
 def absolute(path):
     """A full link for an email, e.g. https://example.com/office/login/."""
     return settings.SITE_URL + path
@@ -51,10 +51,17 @@ def absolute(path):
 LINK_REMOVED = "[one-time link removed]"
 
 
+def _reply_to(log):
+    # The owner replies to the office; everyone else replies to the owner.
+    if log.to == settings.OWNER_EMAIL and log.office is not None:
+        return [log.office.email]
+    return [settings.OWNER_EMAIL]
+
+
 def _deliver(log, body=None):
-    """Try to send one logged email (body: the real text, if the saved one hides a link)."""
+    """Try to send one logged email (body: the real text, when the stored one hides a link)."""
     try:
-        send_mail(log.subject, body or log.body, [log.to])
+        send_mail(log.subject, body if body is not None else log.body, [log.to], _reply_to(log))
     except Exception as error:  # SMTP down, bad login, timeout...: record, never raise
         log.status = EmailLog.Status.FAILED
         log.error = f"{type(error).__name__}: {error}"
@@ -92,7 +99,7 @@ def resend(log):
         return None
     if log.kind in REBUILT_ON_RESEND:
         office = log.office
-        if office is None or office.status != office.Status.APPROVED or office.user is None:
+        if office is None or not office.can_get_password_link:
             return None  # the link would be refused; stays failed
         try:
             new_log = REBUILT_ON_RESEND[log.kind](office)
@@ -107,20 +114,6 @@ def resend(log):
 
 # ---- The emails ----
 
-def office_applied(office):
-    """Tell the owner a new office applied (R1)."""
-    return _send(
-        settings.OWNER_EMAIL,
-        f"New office application: {office.name}",
-        "office_applied",
-        {
-            "office": office,
-            "admin_link": absolute(reverse("admin:rentals_office_change", args=[office.pk])),
-        },
-        office=office,
-    )
-
-
 def set_password_link(user):
     """An absolute one-time link where an office user chooses a password (AD-5)."""
     path = reverse("office:set_password", kwargs={
@@ -130,52 +123,49 @@ def set_password_link(user):
     return absolute(path)
 
 
+def _to_office(office, subject, template, **context):
+    return _send(office.email, subject, template, {"office": office, **context}, office=office)
+
+
+def _to_office_with_link(office, subject, template):
+    link = set_password_link(office.user)
+    return _send(office.email, subject, template, {"office": office, "link": link},
+                 office=office, secret=link)
+
+
+def office_applied(office):
+    """Tell the owner a new office applied (R1)."""
+    admin_link = absolute(reverse("admin:rentals_office_change", args=[office.pk]))
+    return _send(settings.OWNER_EMAIL, f"New office application: {office.name}", "office_applied",
+                 {"office": office, "admin_link": admin_link}, office=office)
+
+
 def office_approved(office):
     """Tell an approved office it can choose its password (R2)."""
-    return _send(
-        office.email,
-        "Your office is approved",
-        "office_approved",
-        {"office": office, "link": (link := set_password_link(office.user))},
-        office=office,
-        secret=link,
-    )
-
-
-def office_rejected(office):
-    """Tell an office its application was not approved (R2)."""
-    return _send(
-        office.email,
-        "Your application to Istanbul Car Rental",
-        "office_rejected",
-        {"office": office},
-        office=office,
-    )
-
-
-
-def office_suspended(office):
-    """Tell an office it is paused (R3)."""
-    return _send(office.email, "Your office is paused", "office_suspended",
-                 {"office": office, "login_link": absolute(reverse("office:login"))}, office=office)
-
-
-def office_reinstated(office):
-    """Tell an office it is active again (R3)."""
-    return _send(office.email, "Your office is active again", "office_reinstated",
-                 {"office": office, "login_link": absolute(reverse("office:login"))}, office=office)
+    return _to_office_with_link(office, "Your office is approved", "office_approved")
 
 
 def office_password_link(office):
     """A fresh set-password link the owner sends on request (R4)."""
-    return _send(
-        office.email,
-        "Choose a new password",
-        "office_password_link",
-        {"office": office, "link": (link := set_password_link(office.user))},
-        office=office,
-        secret=link,
-    )
+    return _to_office_with_link(office, "Choose a new password", "office_password_link")
+
+
+def office_rejected(office):
+    """Tell an office its application was not approved (R2)."""
+    return _to_office(office, "Your application to Istanbul Car Rental", "office_rejected")
+
+
+def office_suspended(office):
+    """Tell an office it is paused (R3)."""
+    return _to_office(office, "Your office is paused", "office_suspended",
+                      login_link=absolute(reverse("office:login")))
+
+
+def office_reinstated(office):
+    """Tell an office it is active again (R3)."""
+    return _to_office(office, "Your office is active again", "office_reinstated",
+                      login_link=absolute(reverse("office:login")))
+
 
 # Emails whose one-time link must be fresh when resent.
 REBUILT_ON_RESEND = {"office_approved": office_approved, "office_password_link": office_password_link}

@@ -63,6 +63,10 @@ class OfficeAdmin(admin.ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    def has_delete_permission(self, request, obj=None):
+        # Deleting would orphan the office's login; the owner suspends instead.
+        return False
+
     def has_owner_permission(self, request):
         return request.user.is_superuser  # approving creates a login: the owner's call
 
@@ -144,7 +148,7 @@ class EmailLogAdmin(admin.ModelAdmin):
         sent = sum(log.status == EmailLog.Status.SENT for log in tried)
         text = f"Sent {sent}, failed {len(tried) - sent}."
         if not_tried := len(results) - len(tried):
-            text += f" Not resent {not_tried} (the office is no longer approved)."
+            text += f" Not resent {not_tried} (office no longer approved, or an error; see the log)."
         if not_failed := len(queryset) - len(failed_logs):
             text += f" Skipped {not_failed} not failed."
         ok = sent == len(results)

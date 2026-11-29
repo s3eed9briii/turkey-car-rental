@@ -3,12 +3,12 @@ title: 'The owner resends a set-password link'
 type: feature
 ticket: '7'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: 'cd49629'
 route: full
 route_source: auto
 risk: low
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -53,6 +53,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Reviewed together with the epic (1 lens, after commit 1dc0d31): no bugs in this story's code; epic findings went to story 1.8.
 
 ## Verification
 

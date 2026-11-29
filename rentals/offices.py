@@ -1,7 +1,7 @@
 """Office life cycle (architecture AD-14): every Office.status change happens here.
 
-Allowed changes: applied -> approved | rejected (story 4), approved <-> suspended
-(story 6). Each change locks the office row, re-reads its status, and does nothing
+Allowed changes: applied -> approved | rejected, approved <-> suspended. It also
+sends set-password links on the owner's request. Each change locks the office row, re-reads its status, and does nothing
 (returns False) when the change no longer applies, so a double click or two owners
 at once never send a second email or make a second user.
 """
@@ -90,7 +90,7 @@ def reinstate(office):
 def send_password_link(office):
     """Email an approved office a fresh set-password link (R4: the owner resets passwords)."""
     office.refresh_from_db()
-    if office.status != Status.APPROVED or office.user is None:
+    if not office.can_get_password_link:
         return False
     notifications.queue(notifications.office_password_link, office)
     return True

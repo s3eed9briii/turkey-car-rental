@@ -1,11 +1,12 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
 class Office(models.Model):
     """A rental office that applied to sell on the site (R1).
 
-    Only offices.py changes `status` (AD-14, from story 4); the admin shows it read-only.
+    Only offices.py changes `status` (AD-14); the admin shows it read-only.
     """
 
     class Status(models.TextChoices):
@@ -37,6 +38,18 @@ class Office(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def can_get_password_link(self):
+        """Only an approved office with its user can use a set-password link (AD-5)."""
+        return self.status == self.Status.APPROVED and self.user_id is not None
+
+    def clean(self):
+        # The email becomes the office's login, whose username holds at most 150 characters.
+        from django.contrib.auth.models import User
+        limit = User._meta.get_field("username").max_length
+        if self.email and len(self.email) > limit:
+            raise ValidationError({"email": f"Please use an email of at most {limit} characters"})
 
     def save(self, *args, **kwargs):
         # Lower-cased on every save (apply form and admin), so "unique" means any case.

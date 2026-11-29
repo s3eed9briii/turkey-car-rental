@@ -1,2 +1,4 @@
-"""Views, one module per side: tourist.py (/) and office.py (/office/)."""
+"""Views, one module per side: tourist.py (/) and office.py (/office/).
+
+The office views are imported by office_urls.py directly."""
 from .tourist import back_to_search, car_list, confirmation, reserve, search  # noqa: F401

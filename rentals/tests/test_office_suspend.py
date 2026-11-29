@@ -118,4 +118,4 @@ class SuspendReviewTests(TestCase):
         log = EmailLog.objects.get(kind="office_password_link")
         response = self.client.post(reverse("admin:rentals_emaillog_changelist"),
                                     {"action": "resend_emails", "_selected_action": [log.pk]}, follow=True)
-        self.assertContains(response, "Not resent 1 (the office is no longer approved).")
+        self.assertContains(response, "Not resent 1 (office no longer approved, or an error; see the log).")

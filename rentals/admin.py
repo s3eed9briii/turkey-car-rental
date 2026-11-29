@@ -1,4 +1,6 @@
+from django import forms
 from django.contrib import admin, messages
+from django.template.response import TemplateResponse
 
 from . import booking, notifications, offices
 from .models import Car, EmailLog, Office, Reservation
@@ -156,12 +158,46 @@ class EmailLogAdmin(admin.ModelAdmin):
         self.message_user(request, text, messages.SUCCESS if ok else messages.WARNING)
 
 
+class RemoveReasonForm(forms.Form):
+    reason = forms.CharField(label="Reason (sent to the office)", max_length=200,
+                             widget=forms.TextInput(attrs={"size": 60}))
+
+
 @admin.register(Car)
 class CarAdmin(admin.ModelAdmin):
-    """Every office's cars, read-only: offices manage their own cars; the owner's
-    "remove listing" action arrives with epic 4 (AD-6)."""
+    """Every office's cars, read-only: offices manage their own cars. The owner can
+    remove a listing with a reason (R20, AD-6); its bookings stay valid (AD-3)."""
 
-    list_display = ["name", "office", "status", "daily_rate_try", "transmission", "seats"]
+    list_display = ["name", "office", "status", "daily_rate_try", "transmission", "seats",
+                    "removed_by", "removed_reason"]
+    actions = ["remove_listings"]
+
+    def has_owner_permission(self, request):
+        return request.user.is_superuser
+
+    @admin.action(description="Remove selected listings (asks for a reason, emails the office)",
+                  permissions=["owner"])
+    def remove_listings(self, request, queryset):
+        """First shows a page asking for the reason, then removes the cars."""
+        form = RemoveReasonForm(request.POST if "apply" in request.POST else None)
+        if form.is_bound and form.is_valid():
+            removed = sum(
+                offices.remove_car(car, by=Car.RemovedBy.OWNER, reason=form.cleaned_data["reason"])
+                for car in queryset
+            )
+            text = f"Removed {removed}."
+            if skipped := len(queryset) - removed:
+                text += f" Skipped {skipped} already removed."
+            self.message_user(request, text, messages.SUCCESS if removed else messages.WARNING)
+            return None  # back to the list
+        return TemplateResponse(request, "admin/rentals/car/remove_reason.html", {
+            **self.admin_site.each_context(request),
+            "title": "Remove listings",
+            "cars": queryset,
+            "form": form,
+            "action_checkbox_name": admin.helpers.ACTION_CHECKBOX_NAME,
+            "opts": self.model._meta,
+        })
     list_filter = ["status", "office"]
     search_fields = ["name", "office__name"]
 

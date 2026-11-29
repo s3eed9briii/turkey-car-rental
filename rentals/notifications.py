@@ -227,6 +227,12 @@ def booking_cancelled_to_office(reservation):
     )
 
 
+def car_removed_by_owner(car):
+    """Tell an office the owner took one of its cars off the site, and why (R20)."""
+    return _to_office(car.office, f"Your car was removed: {car.name}", "car_removed",
+                      car=car, cars_link=absolute(reverse("office:cars")))
+
+
 # Emails rebuilt when resent: their private link was never stored, or their address
 # may have changed. Each maps to (email function, what it is about).
 REBUILT_ON_RESEND = {

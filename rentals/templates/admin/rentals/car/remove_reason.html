@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% comment %}The owner's "remove listings" action: one reason for the selected cars (R20).{% endcomment %}
+
+{% block content %}
+<p>These cars will leave the tourist site at once. Their bookings stay valid. Each office is emailed the reason.</p>
+<ul>{% for car in cars %}<li>{{ car.name }} ({{ car.office.name }})</li>{% endfor %}</ul>
+<form method="post">
+  {% csrf_token %}
+  {% for car in cars %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ car.pk }}">{% endfor %}
+  <input type="hidden" name="action" value="remove_listings">
+  {{ form.as_p }}
+  <input type="submit" name="apply" value="Remove listings">
+  <a href="{% url 'admin:rentals_car_changelist' %}">Keep them</a>
+</form>
+{% endblock %}

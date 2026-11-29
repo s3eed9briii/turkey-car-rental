@@ -1,0 +1,11 @@
+{% autoescape off %}Hello {{ office.name }},
+
+We removed your car "{{ car.name }}" from Istanbul Car Rental. Tourists can't see or book it any more.
+
+Reason: {{ car.removed_reason }}
+
+Bookings already made for this car stay valid: please honour them.
+Your cars: {{ cars_link }}
+
+Questions? Reply to this email.
+{% endautoescape %}

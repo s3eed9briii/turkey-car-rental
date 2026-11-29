@@ -123,6 +123,8 @@ def remove_car(car, by, reason=""):
         car.removed_reason = reason
         car.removed_at = timezone.now()
         car.save(update_fields=["status", "removed_by", "removed_reason", "removed_at"])
+        if by == Car.RemovedBy.OWNER:
+            notifications.queue(notifications.car_removed_by_owner, car)  # with the reason (R20)
     return True
 
 

@@ -3,12 +3,12 @@ title: 'A booking stores what the tourist saw, and the confirmation shows the of
 type: feature
 ticket: '1'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: '1fd8d34'
 route: full
 route_source: auto
 risk: medium
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -56,6 +56,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit 17ba38a), 4 findings, fixed in the story 3.2 commit: a field error after a price change now also shows the price-changed alert; dates are checked before price (a taken car never says "price changed" first); reservation admin docstring no longer claims delete cancels (epic 4 replaces delete); tests for the hidden total on GET and on errors, and cancelled bookings in every check. Not done: a test for data migration 0017 (production starts empty).
 
 ## Verification
 

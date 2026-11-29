@@ -221,6 +221,10 @@ class EmailLog(models.Model):
     office = models.ForeignKey(
         Office, on_delete=models.SET_NULL, null=True, blank=True, related_name="emails"
     )
+    reservation = models.ForeignKey(
+        "Reservation", on_delete=models.SET_NULL, null=True, blank=True, related_name="emails"
+    )
+    reply_to = models.EmailField(blank=True)  # where replies go; empty = the owner
     created_at = models.DateTimeField(auto_now_add=True)
     sent_at = models.DateTimeField(null=True, blank=True)
 

@@ -8,4 +8,6 @@ urlpatterns = [
     path("cars/<int:car_id>/reserve/", views.reserve, name="reserve"),
     # No id in this address: the visitor's own booking is found through their session.
     path("reservation/confirmed/", views.confirmation, name="confirmation"),
+    # The tourist's private link from the confirmation email (AD-9).
+    path("booking/<str:token>/", views.booking, name="booking"),
 ]

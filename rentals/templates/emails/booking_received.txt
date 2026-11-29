@@ -1,0 +1,14 @@
+{% autoescape off %}{% load rentals_extras %}Hello {{ r.office_name }},
+
+You have a new booking.
+
+Car: {{ r.car_name }}
+Pickup: {{ r.pickup_date|date:"l j F Y" }}
+Return: {{ r.return_date|date:"l j F Y" }}
+Total: {{ r.total_try|thousands }} TRY
+
+Tourist: {{ r.name }}, {{ r.email }}
+Reply to this email to write to the tourist.
+
+All your bookings: {{ office_link }}
+{% endautoescape %}

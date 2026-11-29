@@ -1,0 +1,26 @@
+{% load rentals_extras %}
+{% comment %}A saved booking's snapshot: car, dates, total, office, terms. Include with: reservation, days.{% endcomment %}
+<dl class="summary-rows">
+  <div><dt class="label">Car</dt><dd>{{ reservation.car_name }} · {{ reservation.transmission }}</dd></div>
+  <div><dt class="label">Pickup</dt><dd>{{ reservation.pickup_date|date:"D j M" }} · Istanbul</dd></div>
+  <div><dt class="label">Return</dt><dd>{{ reservation.return_date|date:"D j M" }} · Istanbul</dd></div>
+  <div><dt class="label">Name</dt><dd>{{ reservation.name }}</dd></div>
+  <div><dt class="label">Email</dt><dd>{{ reservation.email }}</dd></div>
+  <div><dt class="label">Total · {{ days }} day{{ days|pluralize }}</dt><dd class="total">{{ reservation.total_try|thousands }} TRY · ≈ ${{ reservation.total_usd|thousands }}</dd></div>
+</dl>
+<p class="usd-note">Prices in USD are approximate.</p>
+
+<h2 class="confirmation-subhead">Collect your car at</h2>
+<dl class="summary-rows">
+  <div><dt class="label">Office</dt><dd>{{ reservation.office_name }}</dd></div>
+  <div><dt class="label">Address</dt><dd>{{ reservation.office_address }}</dd></div>
+  <div><dt class="label">Phone</dt><dd><a href="tel:{{ reservation.office_phone }}">{{ reservation.office_phone }}</a></dd></div>
+</dl>
+
+<h2 class="confirmation-subhead">Terms</h2>
+<dl class="summary-rows">
+  <div><dt class="label">Deposit</dt><dd>{{ reservation.deposit_display }}</dd></div>
+  <div><dt class="label">Fuel</dt><dd>{{ reservation.fuel_policy }}</dd></div>
+  <div><dt class="label">Mileage</dt><dd>{{ reservation.mileage_limit }}</dd></div>
+  <div><dt class="label">Included</dt><dd>{{ reservation.included }}</dd></div>
+</dl>

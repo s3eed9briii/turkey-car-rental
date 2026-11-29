@@ -52,7 +52,10 @@ LINK_REMOVED = "[one-time link removed]"
 
 
 def _reply_to(log):
-    # The owner replies to the office; everyone else replies to the owner.
+    # Stored per email (tourist <-> office); otherwise the owner replies to the office
+    # and everyone else replies to the owner.
+    if log.reply_to:
+        return [log.reply_to]
     if log.to == settings.OWNER_EMAIL and log.office is not None:
         return [log.office.email]
     return [settings.OWNER_EMAIL]
@@ -73,7 +76,7 @@ def _deliver(log, body=None):
     return log
 
 
-def _send(to, subject, template, context, *, office=None, secret=None):
+def _send(to, subject, template, context, *, office=None, reservation=None, reply_to="", secret=None):
     """Render, send and log one email. `secret` (a one-time link) is sent but never stored."""
     # One line (a newline in an office name would break the header), and it fits the column.
     subject = " ".join(subject.split())[:SUBJECT_MAX]
@@ -83,7 +86,8 @@ def _send(to, subject, template, context, *, office=None, secret=None):
         stored = LINK_REMOVED
     else:
         stored = body.replace(secret, LINK_REMOVED) if secret else body
-    log = EmailLog(to=to, subject=subject, kind=template, body=stored, office=office)
+    log = EmailLog(to=to, subject=subject, kind=template, body=stored, office=office,
+                   reservation=reservation, reply_to=reply_to)
     return _deliver(log, body)
 
 
@@ -98,11 +102,16 @@ def resend(log):
     if log.status != EmailLog.Status.FAILED:
         return None
     if log.kind in REBUILT_ON_RESEND:
-        office = log.office
-        if office is None or not office.can_get_password_link:
-            return None  # the link would be refused; stays failed
+        if log.kind in BOOKING_EMAILS:
+            about = log.reservation
+            if about is None:
+                return None
+        else:
+            about = log.office
+            if about is None or not about.can_get_password_link:
+                return None  # the link would be refused; stays failed
         try:
-            new_log = REBUILT_ON_RESEND[log.kind](office)
+            new_log = REBUILT_ON_RESEND[log.kind](about)
         except Exception:
             logger.exception("Could not rebuild email %s", log.pk)
             return None
@@ -167,5 +176,45 @@ def office_reinstated(office):
                       login_link=absolute(reverse("office:login")))
 
 
-# Emails whose one-time link must be fresh when resent.
-REBUILT_ON_RESEND = {"office_approved": office_approved, "office_password_link": office_password_link}
+def _day(day):
+    """e.g. "Fri 4 Dec" (no leading zero, the same on every system)."""
+    return f"{day:%a} {day.day} {day:%b}"
+
+
+def booking_link(reservation):
+    """The tourist's private booking page, where they can cancel (AD-9)."""
+    return absolute(reverse("booking", args=[reservation.cancel_token]))
+
+
+def booking_confirmed(reservation):
+    """Tell the tourist their booking, where to collect the car and how to cancel (R12)."""
+    from .booking import last_cancel_day  # booking.py imports this module
+    link = booking_link(reservation)
+    return _send(
+        reservation.email,
+        f"Your booking: {reservation.car_name}, {_day(reservation.pickup_date)}",
+        "booking_confirmed",
+        {"r": reservation, "link": link, "last_cancel_day": last_cancel_day(reservation)},
+        office=reservation.car.office, reservation=reservation,
+        reply_to=reservation.office_email, secret=link,
+    )
+
+
+def booking_received(reservation):
+    """Tell the office about a new booking of one of its cars (R13)."""
+    return _send(
+        reservation.office_email,
+        f"New booking: {reservation.car_name}, {_day(reservation.pickup_date)} to {_day(reservation.return_date)}",
+        "booking_received",
+        {"r": reservation, "office_link": absolute(reverse("office:home"))},
+        office=reservation.car.office, reservation=reservation, reply_to=reservation.email,
+    )
+
+
+# Emails whose private link must be rebuilt when resent (it was never stored).
+REBUILT_ON_RESEND = {
+    "office_approved": office_approved,
+    "office_password_link": office_password_link,
+    "booking_confirmed": booking_confirmed,
+}
+BOOKING_EMAILS = {"booking_confirmed"}

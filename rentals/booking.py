@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
 
+from . import notifications
 from .models import Block, Car, Reservation
 from .pricing import trip_total_try, try_to_usd
 
@@ -88,13 +89,14 @@ def create_reservation(car, pickup_date, return_date, name, email, shown_total_t
                .filter(pk=car.pk).first())
         if car is None:
             raise CarNotListed("This car is no longer available")
+        # Dates first: a taken car can't be booked at any price.
+        if not is_available(car, pickup_date, return_date):
+            raise BookingUnavailable("These dates aren't available")
         total_try = trip_total_try(car, pickup_date, return_date)
         if total_try != shown_total_try:
             raise PriceChanged("The price changed; please check it again.")
-        if not is_available(car, pickup_date, return_date):
-            raise BookingUnavailable("These dates aren't available")
         office = car.office
-        return Reservation.objects.create(
+        reservation = Reservation.objects.create(
             car=car,
             pickup_date=pickup_date,
             return_date=return_date,
@@ -113,6 +115,10 @@ def create_reservation(car, pickup_date, return_date, name, email, shown_total_t
             office_phone=office.phone,
             office_email=office.email,
         )
+        # After commit, so a booking that fails to save sends nothing (AD-10).
+        notifications.queue(notifications.booking_confirmed, reservation)
+        notifications.queue(notifications.booking_received, reservation)
+        return reservation
 
 
 def has_future_bookings(car):
@@ -149,3 +155,8 @@ def remove_block(block):
         if not car.can_change:
             raise BookingUnavailable(car.read_only_reason)
         block.delete()
+
+
+def last_cancel_day(reservation):
+    """The last day a tourist may cancel online: the day before pickup, Istanbul (AD-9)."""
+    return reservation.pickup_date - timedelta(days=1)

@@ -1,0 +1,14 @@
+{% extends "rentals/base.html" %}
+{% load rentals_extras %}
+
+{% block title %}Your booking · Istanbul Car Rental{% endblock %}
+
+{% block content %}
+<div class="narrow-page">
+  <h1>Your booking</h1>
+  {% if reservation.status == "cancelled" %}
+    <div class="page-message page-message-error" role="status"><p>This booking is cancelled.</p></div>
+  {% endif %}
+  {% include "rentals/booking_summary.html" %}
+</div>
+{% endblock %}

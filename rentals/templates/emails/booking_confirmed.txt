@@ -1,0 +1,22 @@
+{% autoescape off %}{% load rentals_extras %}Hello {{ r.name }},
+
+Your car is booked.
+
+Car: {{ r.car_name }} ({{ r.transmission }})
+Pickup: {{ r.pickup_date|date:"l j F Y" }}, Istanbul
+Return: {{ r.return_date|date:"l j F Y" }}, Istanbul
+Total: {{ r.total_try|thousands }} TRY (about ${{ r.total_usd|thousands }}). No payment now; pay the office when you collect the car.
+
+Collect your car at:
+{{ r.office_name }}
+{{ r.office_address }}
+Phone: {{ r.office_phone }}
+
+Terms: deposit {{ r.deposit_display }}; fuel {{ r.fuel_policy }}; mileage {{ r.mileage_limit }}; included {{ r.included }}.
+
+Your booking, and free cancellation until the end of {{ last_cancel_day|date:"l j F" }} (Istanbul time):
+{{ link }}
+Keep this link private: anyone with it can cancel your booking.
+
+Questions about the car? Reply to this email to reach {{ r.office_name }}.
+{% endautoescape %}

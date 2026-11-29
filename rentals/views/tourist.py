@@ -128,6 +128,8 @@ def reserve(request, car_id):
                 request.session["reservation_id"] = reservation.id
                 return redirect("confirmation")
         else:
+            # Also say if the price changed meanwhile, then carry the current one.
+            price_changed = form.data.get("shown_total_try") != str(car.total_try)
             form.data = form.data.copy()
             form.data["shown_total_try"] = str(car.total_try)
             # A field error: also say if the car is taken, so Anna isn't sent to fix a form that can't succeed.
@@ -173,3 +175,12 @@ def confirmation(request):
             "days": rental_days(reservation.pickup_date, reservation.return_date),
         },
     )
+
+
+def booking(request, token):
+    """The tourist's own booking, found only by its secret token (AD-9)."""
+    reservation = get_object_or_404(Reservation, cancel_token=token)
+    return render(request, "rentals/booking.html", {
+        "reservation": reservation,
+        "days": rental_days(reservation.pickup_date, reservation.return_date),
+    })

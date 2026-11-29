@@ -11,8 +11,8 @@ class ReservationAdmin(admin.ModelAdmin):
     """The owner's list of every booking (R11), behind the admin login.
 
     Read-only apart from delete: adding or editing here would skip the overlap
-    rule (booking.py), so bookings are only made through the site. Deleting a
-    reservation cancels it and frees the car for those dates.
+    rule (booking.py), so bookings are only made through the site. Deleting is
+    replaced by a "Cancel booking" action in epic 4 (AD-3: bookings are never deleted).
     """
 
     list_select_related = ["car__office"]

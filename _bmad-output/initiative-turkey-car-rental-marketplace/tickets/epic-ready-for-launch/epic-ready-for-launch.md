@@ -31,3 +31,7 @@ The marketplace can open to the public once the launch-gate questions are answer
 
 - parent — _bmad-output/initiative-turkey-car-rental-marketplace/initiative-turkey-car-rental-marketplace.md, section Requirements
 - prd — _bmad-output/initiative-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace.md
+
+## Notes
+
+- Reminder (Saeed asked, 2026-11-29): before launch, check the EU server's MySQL is 8.4 or newer (`SELECT VERSION();` in a MySQL console). Django 6.1 needs it. If lower, ask PythonAnywhere support to upgrade; if they can't, Saeed chooses the Postgres add-on or the US system (architecture AD-12).

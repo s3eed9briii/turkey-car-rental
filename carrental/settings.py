@@ -73,6 +73,14 @@ CSRF_COOKIE_SECURE = not DEBUG
 # form-safety (CSRF) check instead of failing with "403 Forbidden".
 CSRF_TRUSTED_ORIGINS = [] if DEBUG else [f'https://{host}' for host in ALLOWED_HOSTS]
 
+# HTTPS on the live site (R24). PythonAnywhere tells Django the visitor used
+# https with this header; Django then sends plain-http visitors to https and
+# tells browsers to use https only (HSTS) for 30 days.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', 60 * 60 * 24 * 30))
+
 
 # Application definition
 
@@ -137,6 +145,23 @@ DATABASES = {
         },
     }
 }
+
+# The live site uses MySQL 8.4 on PythonAnywhere (architecture AD-12): set
+# DJANGO_DB_NAME, DJANGO_DB_USER, DJANGO_DB_PASSWORD and DJANGO_DB_HOST there.
+# Without them (your PC, the tests) the SQLite file above is used.
+if os.environ.get('DJANGO_DB_NAME'):
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.environ['DJANGO_DB_NAME'],
+        'USER': os.environ.get('DJANGO_DB_USER', ''),
+        'PASSWORD': os.environ.get('DJANGO_DB_PASSWORD', ''),
+        'HOST': os.environ.get('DJANGO_DB_HOST', ''),
+        'OPTIONS': {
+            'charset': 'utf8mb4',  # every character, Turkish letters and emoji included
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
+        'CONN_MAX_AGE': 60,
+    }
 
 
 # Password validation

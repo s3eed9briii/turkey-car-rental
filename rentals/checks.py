@@ -13,13 +13,18 @@ def email_settings_are_real(app_configs, **kwargs):
     if settings.DEBUG:
         return []
     errors = []
-    for name in ("SITE_URL", "OWNER_EMAIL", "DEFAULT_FROM_EMAIL"):
+    for name in ("SITE_URL", "OWNER_EMAIL", "DEFAULT_FROM_EMAIL", "CONTACT_EMAIL"):
         value = getattr(settings, name, "")
         if not value or any(p in value for p in PLACEHOLDERS):
             errors.append(Error(
                 f"{name} is still a placeholder ({value!r}).",
                 hint=f"Set DJANGO_{name} on the live site.", id="rentals.E001",
             ))
+    if getattr(settings, "SITE_OPERATOR", "") in ("", "the site owner"):
+        errors.append(Error(
+            "SITE_OPERATOR is not set: the privacy notice must name who runs the site.",
+            hint="Set DJANGO_SITE_OPERATOR on the live site.", id="rentals.E003",
+        ))
     options = getattr(settings, "MAILERS", {}).get("default", {}).get("OPTIONS", {})
     if not (options.get("username") and options.get("password")):
         errors.append(Error(

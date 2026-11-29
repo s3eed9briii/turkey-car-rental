@@ -129,13 +129,16 @@ class DeployCheckTests(TestCase):
     def test_placeholder_email_settings_fail_the_deploy_check(self):
         from rentals.checks import email_settings_are_real
         with override_settings(DEBUG=False, SITE_URL="http://localhost:8000", OWNER_EMAIL="owner@example.com",
-                               DEFAULT_FROM_EMAIL="x <noreply@example.com>", MAILERS={"default": {}}):
+                               DEFAULT_FROM_EMAIL="x <noreply@example.com>", CONTACT_EMAIL="owner@example.com",
+                               SITE_OPERATOR="the site owner", MAILERS={"default": {}}):
             ids = sorted(e.id for e in email_settings_are_real(None))
-        self.assertEqual(ids, ["rentals.E001"] * 3 + ["rentals.E002"])
+        # SITE_URL, OWNER_EMAIL, DEFAULT_FROM_EMAIL, CONTACT_EMAIL; email login; operator.
+        self.assertEqual(ids, ["rentals.E001"] * 4 + ["rentals.E002", "rentals.E003"])
 
     def test_real_settings_pass(self):
         from rentals.checks import email_settings_are_real
         mailers = {"default": {"OPTIONS": {"username": "u", "password": "p"}}}
         with override_settings(DEBUG=False, SITE_URL="https://cars.test-site.tr", OWNER_EMAIL="saeed@mail.tr",
-                               DEFAULT_FROM_EMAIL="Cars <hello@cars.tr>", MAILERS=mailers):
+                               DEFAULT_FROM_EMAIL="Cars <hello@cars.tr>", CONTACT_EMAIL="hello@cars.tr",
+                               SITE_OPERATOR="Saeed", MAILERS=mailers):
             self.assertEqual(email_settings_are_real(None), [])

@@ -1,0 +1,4 @@
+# The live site (PythonAnywhere EU): everything in requirements.txt plus the MySQL driver.
+# Install there with: pip install -r requirements-production.txt
+-r requirements.txt
+mysqlclient==2.3.2

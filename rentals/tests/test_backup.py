@@ -21,8 +21,9 @@ class BackupTests(TransactionTestCase):
         self.addCleanup(shutil.rmtree, self.folder, True)
         self.addCleanup(shutil.rmtree, self.media, True)
 
-    def backup(self, **kwargs):
-        with override_settings(MEDIA_ROOT=self.media):
+    def backup(self, debug=True, **kwargs):
+        # debug=True: a SQLite backup is only allowed on a PC (the test runner turns debug off).
+        with override_settings(MEDIA_ROOT=self.media, DEBUG=debug):
             call_command("backup", dir=str(self.folder), stdout=StringIO(), **kwargs)
 
     def test_writes_a_database_copy_and_a_photo_archive(self):
@@ -50,3 +51,31 @@ class BackupTests(TransactionTestCase):
         self.assertFalse(old.exists())
         self.assertTrue(recent.exists())
         self.assertTrue(other.exists())  # not ours: never deleted
+
+    def test_the_live_site_refuses_to_back_up_a_local_file(self):
+        from django.core.management import CommandError
+        with self.assertRaises(CommandError):
+            self.backup(debug=False)
+
+    def test_mysql_dump_is_a_real_gzip_and_the_password_is_not_on_the_command_line(self):
+        import gzip
+        from io import BytesIO
+        from unittest import mock
+
+        class FakeDump:
+            def __init__(self, command, **kwargs):
+                FakeDump.command = command
+                self.stdout, self.stderr = BytesIO(b"CREATE TABLE x;\n"), BytesIO(b"")
+                self.returncode = 0
+
+            def wait(self):
+                return 0
+
+        from rentals.management.commands.backup import Command
+        db = {"USER": "saeed", "HOST": "db.example.org", "NAME": "saeed$cars", "PASSWORD": "secret-pw"}
+        with mock.patch("subprocess.Popen", FakeDump):
+            target = Command().dump_mysql(db, self.folder / "db-test.sql.gz")
+        with gzip.open(target) as f:
+            self.assertEqual(f.read(), b"CREATE TABLE x;\n")
+        self.assertNotIn("secret-pw", " ".join(FakeDump.command))
+        self.assertTrue(any(a.startswith("--defaults-extra-file=") for a in FakeDump.command))

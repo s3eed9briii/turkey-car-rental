@@ -1,14 +1,17 @@
 """manage.py backup: a dated copy of the database and the car photos (architecture AD-12).
 
 On PythonAnywhere a daily scheduled task runs:
-    cd ~/turkey-car-rental && .venv/bin/python manage.py backup
+    source ~/.cars-env && cd ~/turkey-car-rental && .venv/bin/python manage.py backup
 It writes  db-YYYY-MM-DD.sql.gz  (MySQL, via mysqldump) or  db-YYYY-MM-DD.sqlite3  (your PC)
 and  media-YYYY-MM-DD.tar.gz  into ~/backups/, then deletes backups older than 14 days.
 """
 import gzip
 import os
+import shutil
+import sqlite3
 import subprocess
 import tarfile
+import tempfile
 import time
 from datetime import date
 from pathlib import Path
@@ -40,28 +43,43 @@ class Command(BaseCommand):
     def back_up_database(self, folder, today):
         db = settings.DATABASES["default"]
         if connection.vendor == "mysql":
-            target = folder / f"db-{today}.sql.gz"
-            command = ["mysqldump", "--single-transaction", "--no-tablespaces",
-                       "--user", db["USER"], "--host", db["HOST"], db["NAME"]]
-            # The password goes in the environment, never on the command line (other users can see that).
-            env = {**os.environ, "MYSQL_PWD": db["PASSWORD"]}
-            with gzip.open(target, "wb") as out:
-                result = subprocess.run(command, stdout=out, stderr=subprocess.PIPE, env=env)
-            if result.returncode != 0:
-                target.unlink(missing_ok=True)
-                raise CommandError(f"mysqldump failed: {result.stderr.decode(errors='replace').strip()}")
-            return target
+            return self.dump_mysql(db, folder / f"db-{today}.sql.gz")
         if connection.vendor == "sqlite":
+            if not settings.DEBUG:
+                # On the live site this means the settings were not loaded (see DEPLOY.md step 10):
+                # backing up an empty local file would look like success.
+                raise CommandError("The live settings are missing: run `source ~/.cars-env` first.")
             target = folder / f"db-{today}.sqlite3"
-            connection.ensure_connection()
             # SQLite's own backup copies a consistent snapshot even while the site runs.
-            import sqlite3
-            source = sqlite3.connect(db["NAME"])
-            with sqlite3.connect(target) as copy:
+            source, copy = sqlite3.connect(db["NAME"]), sqlite3.connect(target)
+            try:
                 source.backup(copy)
-            source.close()
+            finally:
+                copy.close()
+                source.close()
             return target
         raise CommandError(f"Don't know how to back up a {connection.vendor} database.")
+
+    def dump_mysql(self, db, target):
+        """mysqldump, gzip-compressed as it streams. The password sits in a private file
+        for the length of the dump, never on the command line where other users could see it."""
+        fd, password_file = tempfile.mkstemp(suffix=".cnf")  # readable by this user only
+        try:
+            with os.fdopen(fd, "w") as f:
+                f.write(f"[client]\npassword={db['PASSWORD']}\n")
+            command = ["mysqldump", f"--defaults-extra-file={password_file}", "--single-transaction",
+                       "--no-tablespaces", "--user", db["USER"], "--host", db["HOST"], db["NAME"]]
+            with gzip.open(target, "wb") as out:
+                dump = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                shutil.copyfileobj(dump.stdout, out)
+                error = dump.stderr.read()
+                dump.wait()
+            if dump.returncode != 0:
+                target.unlink(missing_ok=True)
+                raise CommandError(f"mysqldump failed: {error.decode(errors='replace').strip()}")
+            return target
+        finally:
+            os.unlink(password_file)
 
     def back_up_media(self, folder, today):
         target = folder / f"media-{today}.tar.gz"

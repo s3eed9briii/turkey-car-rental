@@ -74,7 +74,7 @@ Generate the secret key in the Bash console with
 import os
 os.environ["DJANGO_SECRET_KEY"] = "PASTE-THE-LONG-RANDOM-KEY"
 os.environ["DJANGO_ALLOWED_HOSTS"] = "<domain>,www.<domain>"
-os.environ["DJANGO_SITE_URL"] = "https://<domain>"
+os.environ["DJANGO_SITE_URL"] = "https://www.<domain>"   # the address with the certificate (step 9)
 os.environ["DJANGO_DB_NAME"] = "<username>$cars"
 os.environ["DJANGO_DB_TEST_NAME"] = "<username>$test_cars"
 os.environ["DJANGO_DB_USER"] = "<username>"
@@ -90,13 +90,20 @@ os.environ["DJANGO_MEDIA_ROOT"] = "/home/<username>/turkey-car-rental/media"
 # os.environ["DJANGO_LEGAL_TEXT_FINAL"] = "true"   # only after the lawyer approved the texts
 ```
 
-The Bash console needs the same values for `manage.py` commands. Put the same lines (as
-`export NAME="value"`) at the end of `~/.bashrc`, then run `source ~/.bashrc`.
-Never commit these values to GitHub.
+The Bash console and the backup task need the same values. Put them, once more, in a private
+file `~/.cars-env`, one per line as `export NAME="value"` (for example
+`export DJANGO_SECRET_KEY="..."`), then make it readable only by you:
+
+```bash
+chmod 600 ~/.cars-env
+source ~/.cars-env
+```
+
+Run `source ~/.cars-env` at the start of every Bash console session. Never commit these values to GitHub.
 
 ## 6. Set up the database and files
 
-In the Bash console (in `~/turkey-car-rental`, with `.venv` active):
+In the Bash console (in `~/turkey-car-rental`, with `.venv` active and `source ~/.cars-env` done):
 
 ```bash
 python manage.py check --deploy
@@ -111,10 +118,12 @@ If it names a setting (rentals.E001 to E003), fix that line in step 5.
 
 ## 7. Run the tests once against MySQL
 
-The booking lock (`select_for_update`) only really runs on MySQL, so run the full suite there once:
+The booking lock (`select_for_update`) only really runs on MySQL, so run the full suite there once.
+`DJANGO_DEBUG=True` here only switches off the https redirect for the test run:
 
 ```bash
-python manage.py test rentals --keepdb
+source ~/.cars-env
+DJANGO_DEBUG=True python manage.py test rentals --keepdb
 ```
 
 Everything must pass. (`--keepdb` reuses `<username>$test_cars`, which you created in step 2.)
@@ -144,12 +153,14 @@ PythonAnywhere → **Web** tab:
 PythonAnywhere → **Tasks** tab → daily scheduled task (for example 03:00):
 
 ```bash
-cd ~/turkey-car-rental && .venv/bin/python manage.py backup
+source ~/.cars-env && cd ~/turkey-car-rental && .venv/bin/python manage.py backup
 ```
 
 It writes `db-DATE.sql.gz` and `media-DATE.tar.gz` into `~/backups/` and deletes backups older than
-14 days. (The task needs the environment lines from `~/.bashrc`; if it fails, put
-`source ~/.bashrc &&` at the front of the command.)
+14 days. Without `source ~/.cars-env` the task stops with "The live settings are missing" instead of
+backing up the wrong file. Check the task's log the morning after.
+
+Fourteen days of photo archives use disk space: watch the quota on the Account page.
 
 **Every week**: Files tab → `backups` → download the newest two files to your PC.
 
@@ -184,7 +195,7 @@ If both finish without errors and `~/restore-test/media/cars/` holds the photos,
 On your PC: commit and push. Then in the PythonAnywhere Bash console:
 
 ```bash
-cd ~/turkey-car-rental && source .venv/bin/activate
+source ~/.cars-env && cd ~/turkey-car-rental && source .venv/bin/activate
 git pull
 pip install -r requirements-production.txt
 python manage.py migrate
@@ -198,3 +209,5 @@ Then **Reload** in the Web tab.
 - Car photos live in `~/turkey-car-rental/media/`: they are in the daily backup, not in GitHub.
 - Failed emails: `/admin/` → Email logs → filter "Failed" → select → "Resend selected failed emails".
 - A forgotten office password: `/admin/` → Offices → select → "Email a new set-password link".
+- HSTS starts at 30 days. When HTTPS has worked on `www.<domain>` for a month, you may raise it:
+  `DJANGO_HSTS_SECONDS="31536000"` (one year) in both the WSGI file and `~/.cars-env`.

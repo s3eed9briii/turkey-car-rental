@@ -21,11 +21,19 @@ class OfficeError(Exception):
     """A change the owner asked for that can't be made; the message says why."""
 
 
-def apply(form):
-    """Save a valid OfficeApplyForm as an "applied" office and tell the owner (R1)."""
+def sign_up(form):
+    """Create an office from a valid OfficeApplyForm, ready to sell at once, with its
+    login (username = email, AD-5), and tell the owner (R1). Returns the office."""
+    User = get_user_model()
     with transaction.atomic():
-        office = form.save()
-        notifications.queue(notifications.office_applied, office)
+        office = form.save(commit=False)
+        user = User(username=office.email.lower(), email=office.email.lower())
+        user.set_password(form.cleaned_data["password1"])
+        user.save()
+        office.user = user
+        office.status = Status.APPROVED
+        office.save()
+        notifications.queue(notifications.office_joined, office)
     return office
 
 

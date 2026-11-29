@@ -1,5 +1,7 @@
 from django import forms
+from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
+from django.contrib.auth.models import User
 from django.utils import timezone
 
 from .districts import DISTRICTS
@@ -97,11 +99,21 @@ class ReservationForm(FirstErrorMixin, forms.Form):
     shown_total_try = forms.IntegerField(required=False, widget=forms.HiddenInput)
 
 
-DUPLICATE_EMAIL = "An office with this email has already applied"
+DUPLICATE_EMAIL = "An account with this email already exists. Log in instead."
 
 
 class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
-    """An office applies with its business details (R1). The new office is "applied"."""
+    """An office signs up with its business details and a password, and can start at once
+    (Saeed's decision, 2026-11-29: no approval step; the owner can still pause an office)."""
+
+    password1 = forms.CharField(
+        label="Password", strip=False, widget=forms.PasswordInput,
+        error_messages={"required": "Please choose a password"},
+    )
+    password2 = forms.CharField(
+        label="Repeat the password", strip=False, widget=forms.PasswordInput,
+        error_messages={"required": "Please repeat the password"},
+    )
 
     class Meta:
         model = Office
@@ -130,9 +142,23 @@ class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
         email = self.cleaned_data["email"].lower()
         if len(email) > USERNAME_MAX:  # it becomes the office's login (AD-5)
             raise forms.ValidationError(f"Please use an email of at most {USERNAME_MAX} characters")
-        if Office.objects.filter(email__iexact=email).exists():
+        if Office.objects.filter(email__iexact=email).exists() or User.objects.filter(username__iexact=email).exists():
             raise forms.ValidationError(DUPLICATE_EMAIL)
         return email
+
+    def clean(self):
+        cleaned = super().clean()
+        password1, password2 = cleaned.get("password1"), cleaned.get("password2")
+        if password1 and password2 and password1 != password2:
+            self.add_error("password2", "The two passwords are not the same")
+        elif password1:
+            # Django's rules: long enough, not common, not only numbers, not like the email.
+            would_be = User(username=cleaned.get("email", ""), email=cleaned.get("email", ""))
+            try:
+                password_validation.validate_password(password1, would_be)
+            except forms.ValidationError as error:
+                self.add_error("password1", error)
+        return cleaned
 
 
 class OfficeSetPasswordForm(FirstErrorMixin, SetPasswordForm):

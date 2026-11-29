@@ -18,7 +18,6 @@ urlpatterns = [
     path("cars/<int:car_id>/photos/<int:photo_id>/remove/", office.photo_remove, name="photo_remove"),
     path("cars/<int:car_id>/photos/<int:photo_id>/first/", office.photo_first, name="photo_first"),
     path("apply/", office.apply, name="apply"),
-    path("apply/done/", office.apply_done, name="apply_done"),
     path("login/", office.LoginView.as_view(), name="login"),
     path("logout/", office.LogoutView.as_view(), name="logout"),
     # Only the link from the email is routed; there is no public "forgot password" page.

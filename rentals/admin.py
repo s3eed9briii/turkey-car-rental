@@ -146,8 +146,8 @@ class OfficeAdmin(OwnerActionsMixin, admin.ModelAdmin):
     list_filter = ["status", UsedDistrictFilter]
     search_fields = ["name", "email", "permit_number"]
     readonly_fields = ["status", "user", "created_at"]
-    actions = ["approve_offices", "reject_offices", "suspend_offices", "reinstate_offices",
-               "send_password_links"]
+    # Offices sign up and sell at once; the owner pauses (suspends) one if needed.
+    actions = ["suspend_offices", "reinstate_offices", "send_password_links"]
 
     def has_add_permission(self, request):
         return False

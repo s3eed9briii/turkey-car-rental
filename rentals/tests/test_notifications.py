@@ -21,19 +21,19 @@ class OfficeAppliedEmailTests(TestCase):
 
     def test_applying_emails_the_owner_once_after_commit(self):
         response, callbacks = self.apply()
-        self.assertRedirects(response, reverse("office:apply_done"))
+        self.assertRedirects(response, reverse("office:home"))
         self.assertEqual(len(callbacks), 1)  # queued for after the commit, not sent inside it
         self.assertEqual(len(mail.outbox), 1)
         email = mail.outbox[0]
         office = Office.objects.get()
         self.assertEqual(email.to, ["saeed@example.com"])
-        self.assertEqual(email.subject, "New office application: Bosphorus Rent")
+        self.assertEqual(email.subject, "New office joined: Bosphorus Rent")
         self.assertIn("Rental permit number: TR-34-0001", email.body)
         self.assertIn(f"https://cars.example.com/admin/rentals/office/{office.pk}/change/", email.body)
 
     def test_sent_email_is_logged(self):
         self.apply()
-        log = EmailLog.objects.get()
+        log = EmailLog.objects.get(kind="office_joined")
         self.assertEqual(log.status, EmailLog.Status.SENT)
         self.assertEqual(log.to, "saeed@example.com")
         self.assertEqual(log.office, Office.objects.get())
@@ -49,7 +49,7 @@ class OfficeAppliedEmailTests(TestCase):
     def test_failed_send_is_logged_and_the_office_is_still_saved(self):
         with mock.patch("rentals.notifications.send_mail", side_effect=SMTPException("server down")):
             response, _ = self.apply()
-        self.assertRedirects(response, reverse("office:apply_done"))
+        self.assertRedirects(response, reverse("office:home"))
         self.assertEqual(Office.objects.count(), 1)
         log = EmailLog.objects.get()
         self.assertEqual(log.status, EmailLog.Status.FAILED)
@@ -103,7 +103,7 @@ class HardeningTests(TestCase):
     def test_newline_in_office_name_still_gives_a_one_line_subject(self):
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(APPLY_URL, {**VALID, "name": "Bosphorus\nRent"})
-        self.assertEqual(mail.outbox[0].subject, "New office application: Bosphorus Rent")
+        self.assertEqual(mail.outbox[0].subject, "New office joined: Bosphorus Rent")
 
     def test_a_bug_while_preparing_an_email_is_logged_not_a_500(self):
         with (
@@ -112,7 +112,7 @@ class HardeningTests(TestCase):
             self.captureOnCommitCallbacks(execute=True),
         ):
             response = self.client.post(APPLY_URL, VALID)
-        self.assertRedirects(response, reverse("office:apply_done"))
+        self.assertRedirects(response, reverse("office:home"))
         self.assertEqual(Office.objects.count(), 1)
 
     def test_resend_skips_emails_already_sent(self):

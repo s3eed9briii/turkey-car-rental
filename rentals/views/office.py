@@ -2,7 +2,9 @@
 from functools import partial, wraps
 
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.models import User
 from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
@@ -16,25 +18,26 @@ from ..models import Block, Car, CarPhoto, Office, Reservation
 
 
 def apply(request):
-    """An office applies (R1); post-redirect-get to the thanks page."""
+    """An office signs up and lands on its own home page, logged in (R1, R4)."""
     # Bind on every POST, even an empty one, so a blank submit shows its errors.
     form = OfficeApplyForm(request.POST if request.method == "POST" else None)
     if form.is_bound and form.is_valid():
         try:
-            offices.apply(form)
+            office = offices.sign_up(form)
         except IntegrityError:
             # Two applications with the same email at the same moment: the second loses.
             # Any other integrity error is a real bug, so let it through.
-            if not Office.objects.filter(email__iexact=form.cleaned_data["email"]).exists():
+            email = form.cleaned_data["email"]
+            if not (Office.objects.filter(email__iexact=email).exists()
+                    or User.objects.filter(username__iexact=email).exists()):
                 raise
             form.add_error("email", DUPLICATE_EMAIL)
         else:
-            return redirect("office:apply_done")
+            login(request, office.user, backend="django.contrib.auth.backends.ModelBackend")
+            messages.success(request, "Welcome to Rota! Add your first car to start getting bookings.")
+            return redirect("office:home")
     return render(request, "office/apply.html", {"form": form})
 
-
-def apply_done(request):
-    return render(request, "office/apply_done.html")
 
 
 class SetPasswordView(auth_views.PasswordResetConfirmView):

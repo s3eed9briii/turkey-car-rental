@@ -1,7 +1,5 @@
-"""Epic 1 end to end: an office applies, is approved, sets a password, logs in,
-is suspended and reinstated (EXPERIENCE.md key flow "Saeed approves an office")."""
-import re
-
+"""Offices end to end: an office signs up and is in at once, logs out and in again,
+is paused and reinstated by the owner."""
 from django.contrib.auth.models import User
 from django.core import mail
 from django.test import TestCase, override_settings
@@ -22,38 +20,30 @@ class OfficeJourneyTests(TestCase):
             return self.client.post(reverse("admin:rentals_office_changelist"),
                                     {"action": action, "_selected_action": [office.pk]}, follow=True)
 
-    def test_apply_approve_set_password_log_in_suspend_reinstate(self):
-        # 1. Mehmet applies; Saeed is emailed.
+    def test_sign_up_log_in_suspend_reinstate(self):
+        # 1. Mehmet signs up: he is on his home page at once; Saeed is emailed.
         with self.captureOnCommitCallbacks(execute=True):
-            self.client.post(APPLY_URL, VALID)
+            home = self.client.post(APPLY_URL, VALID, follow=True)
+        self.assertContains(home, "<h1>Bosphorus Rent</h1>", html=True)
         office = Office.objects.get()
         self.assertEqual(mail.outbox[-1].to, ["saeed@example.com"])
+        self.assertEqual(mail.outbox[-1].subject, "New office joined: Bosphorus Rent")
 
-        # 2. Saeed approves it in the admin; Mehmet gets a link.
-        owner = User.objects.create_superuser("owner", "saeed@example.com", "test-only-password")
-        self.client.force_login(owner)
-        self.assertContains(self.admin_action("approve_offices", office), "Approved 1.")
-        link = re.search(r"https://cars\.example\.com(/office/set-password/\S+/)", mail.outbox[-1].body).group(1)
-
-        # 3. Mehmet sets his password (the owner's session is not his).
-        self.client.logout()
-        page = self.client.get(link, follow=True)
-        self.client.post(page.redirect_chain[-1][0], {"new_password1": NEW_PASSWORD, "new_password2": NEW_PASSWORD})
-
-        # 4. He logs in and lands on his own empty home page.
+        # 2. He logs out and back in with his email in any case.
+        self.client.post(reverse("office:logout"))
         response = self.client.post(reverse("office:login"),
                                     {"username": "Mehmet@Example.com", "password": NEW_PASSWORD}, follow=True)
-        self.assertContains(response, "<h1>Bosphorus Rent</h1>", html=True)
         self.assertContains(response, "No bookings yet.")
         mehmet = self.client.session["_auth_user_id"]
 
-        # 5. Saeed suspends him: he still logs in and sees the banner.
+        # 3. Saeed pauses him: he still logs in and sees the banner.
+        owner = User.objects.create_superuser("owner", "saeed@example.com", "test-only-password")
         self.client.force_login(owner)
         self.admin_action("suspend_offices", office)
         self.client.force_login(User.objects.get(pk=mehmet))
         self.assertContains(self.client.get(reverse("office:home")), PAUSED)
 
-        # 6. Reinstated: same user, no banner.
+        # 4. Reinstated: same user, no banner.
         self.client.force_login(owner)
         self.admin_action("reinstate_offices", office)
         self.client.force_login(User.objects.get(pk=mehmet))
@@ -61,8 +51,7 @@ class OfficeJourneyTests(TestCase):
         self.assertEqual(User.objects.filter(is_superuser=False).count(), 1)
         self.assertEqual(
             [m.subject for m in mail.outbox],
-            ["New office application: Bosphorus Rent", "Your office is approved",
-             "Your office is paused", "Your office is active again"],
+            ["New office joined: Bosphorus Rent", "Your office is paused", "Your office is active again"],
         )
 
 
@@ -75,7 +64,7 @@ class SweepTests(TestCase):
                 self.client.post(APPLY_URL, VALID)
             from rentals import offices
             with self.captureOnCommitCallbacks(execute=True):
-                offices.reject(Office.objects.get())
+                offices.suspend(Office.objects.get())
         self.assertEqual(mail.outbox[0].reply_to, ["mehmet@example.com"])
         self.assertEqual(mail.outbox[1].reply_to, ["saeed@example.com"])
 

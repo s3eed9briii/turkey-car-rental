@@ -20,10 +20,10 @@ def owner_dashboard():
     return {
         "todo": [
             {
-                "number": Office.objects.filter(status=Office.Status.APPLIED).count(),
-                "what": "offices waiting for your approval",
-                "go": "Review applications",
-                "url": f"{offices}?status__exact=applied",
+                "number": Office.objects.filter(created_at__date__gte=today - timedelta(days=7)).count(),
+                "what": "new offices this week (check their permits)",
+                "go": "See new offices",
+                "url": f"{offices}?o=-5",
                 "kind": "attention",
             },
             {

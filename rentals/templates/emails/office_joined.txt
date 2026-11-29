@@ -1,4 +1,4 @@
-{% autoescape off %}A new office applied to list its cars.
+{% autoescape off %}A new office joined Rota and can list cars now.
 
 Business name: {{ office.name }}
 Address: {{ office.address }}
@@ -7,6 +7,6 @@ Phone: {{ office.phone }}
 Email: {{ office.email }}
 Rental permit number: {{ office.permit_number }}
 
-Check the permit, then approve or reject it here:
+If something looks wrong (for example the permit number), you can pause the office here:
 {{ admin_link }}
 {% endautoescape %}

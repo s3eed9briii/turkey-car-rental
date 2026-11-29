@@ -104,8 +104,7 @@ class OwnerDashboardTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         page = self.client.get(reverse("admin:index"))
         self.assertContains(page, "/static/rentals/admin.css")
         self.assertContains(page, "Needs you")
-        self.assertContains(page, "offices waiting for your approval")
-        self.assertContains(page, "?status__exact=applied")
+        self.assertContains(page, "new offices this week (check their permits)")
         self.assertContains(page, "emails that failed to send")
         self.assertContains(page, "cars tourists can book")
         self.assertNotContains(page, "Groups")  # one owner: no groups to manage

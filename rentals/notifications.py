@@ -138,10 +138,10 @@ def _to_office_with_link(office, subject, template):
                  office=office, secret=link)
 
 
-def office_applied(office):
-    """Tell the owner a new office applied (R1)."""
+def office_joined(office):
+    """Tell the owner a new office signed up and is selling (R1)."""
     admin_link = absolute(reverse("admin:rentals_office_change", args=[office.pk]))
-    return _send(settings.OWNER_EMAIL, f"New office application: {office.name}", "office_applied",
+    return _send(settings.OWNER_EMAIL, f"New office joined: {office.name}", "office_joined",
                  {"office": office, "admin_link": admin_link}, office=office)
 
 

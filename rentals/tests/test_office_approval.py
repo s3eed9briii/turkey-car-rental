@@ -126,32 +126,14 @@ class OfficeAdminActionTests(TestCase):
             return self.client.post(self.list_url, {"action": action, "_selected_action": [self.office.pk]},
                                     follow=True)
 
-    def test_approve_action(self):
-        response = self.run_action("approve_offices")
-        self.assertContains(response, "Approved 1.")
-        self.office.refresh_from_db()
-        self.assertEqual(self.office.status, Office.Status.APPROVED)
-        self.assertEqual(EmailLog.objects.filter(office=self.office).count(), 1)
-
-    def test_approve_again_is_skipped(self):
-        self.run_action("approve_offices")
-        response = self.run_action("approve_offices")
-        self.assertContains(response, "Skipped 1")
-        self.assertEqual(User.objects.count(), 2)  # the owner and the one office user
-
-    def test_reject_action(self):
-        response = self.run_action("reject_offices")
-        self.assertContains(response, "Rejected 1.")
-        self.office.refresh_from_db()
-        self.assertEqual(self.office.status, Office.Status.REJECTED)
-
-    def test_approval_refused_for_an_existing_account_is_reported(self):
-        User.objects.create_user("mehmet@example.com")
-        response = self.run_action("approve_offices")
-        self.assertContains(response, "already exists")
+    def test_there_is_no_approve_or_reject_any_more(self):
+        page = self.client.get(self.list_url)
+        self.assertNotContains(page, "approve_offices")
+        self.assertNotContains(page, "reject_offices")
+        self.assertContains(page, "suspend_offices")
 
     def test_email_is_read_only_once_the_office_has_a_user(self):
-        self.run_action("approve_offices")
+        offices.approve(self.office)
         response = self.client.get(reverse("admin:rentals_office_change", args=[self.office.pk]))
         self.assertNotContains(response, 'name="email"')
 

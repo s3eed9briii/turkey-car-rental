@@ -1,5 +1,5 @@
 """The whole marketplace, end to end, through real pages and the admin:
-an office joins, lists a car, a tourist books and cancels, the owner acts."""
+an office signs up, lists a car, a tourist books and cancels, the owner acts."""
 import re
 import shutil
 import tempfile
@@ -37,15 +37,9 @@ class MarketplaceJourneyTests(PinnedTodayMixin, TestCase):
         owner.force_login(User.objects.create_superuser("owner", "saeed@example.com", "test-only-password"))
         mehmet, anna = Client(), Client()
 
-        # Mehmet's office applies; Saeed approves; Mehmet sets a password and logs in.
+        # Mehmet's office signs up and is logged in at once; Saeed is told.
         self.post(mehmet, reverse("office:apply"), VALID)
         office = Office.objects.get()
-        self.post(owner, reverse("admin:rentals_office_changelist"),
-                  {"action": "approve_offices", "_selected_action": [office.pk]})
-        link = re.search(r"https://cars\.example\.com(/office/set-password/\S+/)", mail.outbox[-1].body).group(1)
-        form_url = mehmet.get(link, follow=True).redirect_chain[-1][0]
-        mehmet.post(form_url, {"new_password1": PASSWORD, "new_password2": PASSWORD})
-        mehmet.post(reverse("office:login"), {"username": "mehmet@example.com", "password": PASSWORD})
 
         # He lists a car with a photo.
         mehmet.post(reverse("office:car_add"), NEW_CAR)
@@ -82,6 +76,6 @@ class MarketplaceJourneyTests(PinnedTodayMixin, TestCase):
         self.assertFalse(EmailLog.objects.filter(status=EmailLog.Status.FAILED).exists())
         self.assertEqual(
             sorted(log.kind for log in EmailLog.objects.all()),
-            sorted(["office_applied", "office_approved", "booking_confirmed", "booking_received",
+            sorted(["office_joined", "booking_confirmed", "booking_received",
                     "booking_cancelled_tourist", "booking_cancelled_office", "car_removed", "office_suspended"]),
         )

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="narrow-page">
   <h1>List your cars</h1>
-  <p class="lead">We check every office before it goes live.</p>
+  <p class="lead">Create your office account. You can add cars right away.</p>
 
   {# novalidate: we show our own friendly messages instead of the browser's. #}
   <form method="post" novalidate class="booking-form">
@@ -29,8 +29,11 @@
     {% include "rentals/field.html" with field=form.phone type="tel" autocomplete="tel" focus=form.first_error_field %}
     {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=form.first_error_field %}
     {% include "rentals/field.html" with field=form.permit_number type="text" focus=form.first_error_field %}
-    <p class="hint consent">By applying you accept the <a href="{% url 'terms' %}">terms</a>; see the <a href="{% url 'privacy' %}">privacy notice</a>.</p>
-    <button type="submit" class="button">Apply</button>
+    {% include "rentals/field.html" with field=form.password1 type="password" autocomplete="new-password" focus=form.first_error_field %}
+    {% include "rentals/field.html" with field=form.password2 type="password" autocomplete="new-password" focus=form.first_error_field %}
+    <p class="hint">At least 8 characters, not only numbers. You'll log in with your email and this password.</p>
+    <p class="hint consent">By signing up you accept the <a href="{% url 'terms' %}">terms</a>; see the <a href="{% url 'privacy' %}">privacy notice</a>.</p>
+    <button type="submit" class="button">Create office account</button>
   </form>
 </div>
 {% endblock %}

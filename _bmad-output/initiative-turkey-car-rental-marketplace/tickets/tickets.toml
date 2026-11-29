@@ -1,0 +1,40 @@
+# Epics of initiative-turkey-car-rental-marketplace, in build order.
+
+[[epic]]
+id = 1
+slug = "epic-offices-join"
+title = "Offices join the marketplace"
+description = "An office applies with its permit number, the owner approves, rejects or suspends it, its one user sets a password and logs in to its own pages, and the owner sees all offices."
+covers = ["R1", "R2", "R3", "R4", "R21"]
+
+[[epic]]
+id = 2
+slug = "epic-offices-list-cars"
+title = "Offices list their cars"
+description = "An approved office adds, edits and removes cars with photos, TRY prices and terms, blocks dates, and every listing shows the office and its permit number."
+covers = ["R5", "R6", "R7", "R8"]
+after = [{ epic = 1, needs = "office users who can log in and act only for their office" }]
+
+[[epic]]
+id = 3
+slug = "epic-tourists-book-across-offices"
+title = "Tourists book across offices"
+description = "A tourist searches every approved office's cars, books one instantly, and the tourist and the office both get an email; the confirmation shows where to collect the car."
+covers = ["R9", "R10", "R11", "R12", "R13", "R14"]
+after = [{ epic = 2, needs = "office-owned cars and blocked dates" }]
+
+[[epic]]
+id = 4
+slug = "epic-bookings-under-control"
+title = "Bookings stay under control"
+description = "Tourists cancel by private link before the cut-off, offices see their own bookings, and the owner sees all bookings, removes listings and cancels bookings, with no booking ever cancelled silently."
+covers = ["R15", "R16", "R17", "R18", "R19", "R20", "R22"]
+after = [{ epic = 3, needs = "bookings with emails and private cancel links" }]
+
+[[epic]]
+id = 5
+slug = "epic-ready-for-launch"
+title = "Ready for launch"
+description = "Privacy notice, terms and contact pages are live, the site runs on its own domain over HTTPS on reliable hosting with daily backups and email, and v1's sample data is gone."
+covers = ["R23", "R24"]
+after = [{ epic = 4, needs = "the complete three-sided flow to launch" }]

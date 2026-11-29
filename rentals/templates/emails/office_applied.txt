@@ -2,6 +2,7 @@
 
 Business name: {{ office.name }}
 Address: {{ office.address }}
+District: {{ office.get_district_display }}
 Phone: {{ office.phone }}
 Email: {{ office.email }}
 Rental permit number: {{ office.permit_number }}

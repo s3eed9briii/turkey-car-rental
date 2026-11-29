@@ -10,6 +10,7 @@ from ..booking import (
     BookingUnavailable, CarNotListed, PriceChanged, TooLateToCancel,
     cancel_reservation, create_reservation, is_available, with_availability,
 )
+from ..districts import DISTRICT_NAMES
 from ..forms import ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -19,9 +20,11 @@ DATES_TAKEN = "taken"  # reserve.html turns these into the message
 CAR_GONE = "gone"
 
 
-def dates_query(pickup_date, return_date):
-    """The two dates as a URL query, e.g. "pickup_date=2026-12-04&return_date=2026-12-06"."""
-    return urlencode({"pickup_date": pickup_date.isoformat(), "return_date": return_date.isoformat()})
+def dates_query(pickup_date, return_date, district=""):
+    """The search as a URL query, e.g. "district=kadikoy&pickup_date=2026-12-04&return_date=2026-12-06"."""
+    query = {"district": district} if district else {}
+    query.update({"pickup_date": pickup_date.isoformat(), "return_date": return_date.isoformat()})
+    return urlencode(query)
 
 
 def back_to_search(request):
@@ -39,13 +42,10 @@ def add_prices(car, pickup_date, return_date):
 
 
 def search(request):
-    """The home page: choose Istanbul and dates (R1, R2)."""
+    """The home page: choose a district and dates (R9)."""
     if request.GET.get("change"):
-        # "Change dates" from the car list: show the dates filled in, without checking them yet.
-        initial = {
-            "pickup_date": request.GET.get("pickup_date", ""),
-            "return_date": request.GET.get("return_date", ""),
-        }
+        # "Change search" from the car list: show it filled in, without checking it yet.
+        initial = {key: request.GET.get(key, "") for key in SearchForm.KEYS}
         return render(request, "rentals/search.html", {"form": SearchForm(initial=initial)})
 
     if not any(key in request.GET for key in SearchForm.KEYS):
@@ -54,7 +54,8 @@ def search(request):
 
     form = SearchForm(request.GET)
     if form.is_valid():
-        query = dates_query(form.cleaned_data["pickup_date"], form.cleaned_data["return_date"])
+        query = dates_query(form.cleaned_data["pickup_date"], form.cleaned_data["return_date"],
+                            form.cleaned_data["district"])
         return redirect(f"{reverse('car_list')}?{query}")
     # Show the page again with the friendly errors and the dates kept.
     return render(request, "rentals/search.html", {"form": form})
@@ -69,19 +70,22 @@ def car_list(request):
 
     pickup_date = form.cleaned_data["pickup_date"]
     return_date = form.cleaned_data["return_date"]
+    district = form.cleaned_data["district"]
     query = dates_query(pickup_date, return_date)
 
     # Each car with a flag, from the same overlap rule the booking uses (booking.py),
     # worked out for all cars in one query.
     cars = []
     listed = Car.objects.listed().select_related("office").prefetch_related("photos")
+    if district:
+        listed = listed.filter(office__district=district)
     for car in with_availability(listed, pickup_date, return_date):
         car.available = not (car.booked or car.blocked)
         add_prices(car, pickup_date, return_date)
         car.reserve_url = f"{reverse('reserve', args=[car.id])}?{query}"
         cars.append(car)
 
-    change_dates_url = f"{reverse('search')}?change=1&{query}"
+    change_dates_url = f"{reverse('search')}?change=1&{dates_query(pickup_date, return_date, district)}"
     return render(
         request,
         "rentals/car_list.html",
@@ -91,6 +95,8 @@ def car_list(request):
             "return_date": return_date,
             "days": rental_days(pickup_date, return_date),
             "change_dates_url": change_dates_url,
+            "district_name": DISTRICT_NAMES.get(district, ""),
+            "all_istanbul_url": f"{reverse('car_list')}?{query}",
         },
     )
 

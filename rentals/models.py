@@ -7,6 +7,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from .districts import DISTRICTS
+
 # An office's email becomes its login's username, which holds at most this many characters.
 USERNAME_MAX = User._meta.get_field("username").max_length
 
@@ -28,6 +30,8 @@ class Office(models.Model):
 
     name = models.CharField("business name", max_length=100)
     address = models.CharField(max_length=200)
+    # Where tourists collect the car; tourists search by it.
+    district = models.CharField(max_length=20, choices=DISTRICTS, blank=True)
     phone = models.CharField(max_length=30)
     # Always stored lower-cased (OfficeApplyForm); becomes the office user's login (AD-5).
     email = models.EmailField(unique=True)

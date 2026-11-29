@@ -5,14 +5,20 @@
 {% block content %}
   <div class="date-summary">
     <div class="date-summary-text">
-      <p class="label">Istanbul · Your dates</p>
+      <p class="label">{% if district_name %}{{ district_name }}{% else %}All of Istanbul{% endif %} · Your dates</p>
       <h1 class="dates">{{ pickup_date|date:"D j M" }} → {{ return_date|date:"D j M" }}</h1>
     </div>
     <span class="tag">{{ days }} day{{ days|pluralize }}</span>
-    <a class="change-dates" href="{{ change_dates_url }}">Change dates</a>
+    <a class="change-dates" href="{{ change_dates_url }}">Change search</a>
   </div>
   <p class="usd-note">Prices in USD are approximate.</p>
 
+  {% if not cars %}
+    <div class="page-message page-message-error" role="status">
+      <p>No cars {% if district_name %}in {{ district_name }} {% endif %}for these dates yet.</p>
+      {% if district_name %}<a href="{{ all_istanbul_url }}">See all of Istanbul</a>{% endif %}
+    </div>
+  {% endif %}
   <ul class="car-list">
     {% for car in cars %}
       {% if car.available %}

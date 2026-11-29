@@ -15,11 +15,12 @@ SAMPLE_CARS = [
 
 
 def create_sample_office(name="Bosphorus Rent", email="bosphorus@example.com",
-                         permit_number="TR-34-0001", status=Office.Status.APPROVED, cars=SAMPLE_CARS):
+                         permit_number="TR-34-0001", status=Office.Status.APPROVED, cars=SAMPLE_CARS,
+                         district="beyoglu"):
     """An office (approved by default, no login) with the five sample cars."""
     office = Office.objects.create(
         name=name, address="Istiklal Cd. 1, Beyoglu, Istanbul", phone="+90 212 555 0101",
-        email=email, permit_number=permit_number, status=status,
+        email=email, permit_number=permit_number, status=status, district=district,
     )
     for car_name, transmission, seats, rate, deposit, fuel, mileage, included in cars:
         Car.objects.create(

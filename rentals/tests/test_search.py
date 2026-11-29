@@ -14,18 +14,19 @@ class SearchPageTests(TestCase):
     def search(self, pickup, return_date):
         return self.client.get(
             reverse("search"),
-            {"city": "istanbul", "pickup_date": pickup, "return_date": return_date},
+            {"district": "", "pickup_date": pickup, "return_date": return_date},
         )
 
     def setUp(self):
         self.today = timezone.localdate()
 
-    def test_home_page_is_search_with_istanbul_and_empty_dates(self):
+    def test_home_page_is_search_with_districts_and_empty_dates(self):
         response = self.client.get("/")
         self.assertTemplateUsed(response, "rentals/search.html")
         self.assertContains(response, "Find a car for your trip")
-        self.assertContains(response, '<option value="istanbul" selected>Istanbul</option>', html=True)
-        self.assertContains(response, "Istanbul is our only city for now.")
+        self.assertContains(response, '<option value="" selected>All of Istanbul</option>', html=True)
+        self.assertContains(response, '<option value="pendik">Pendik (Sabiha Gökçen Airport)</option>', html=True)
+        self.assertContains(response, "Where you'll collect the car in Istanbul. Airports included.")
         self.assertContains(response, "Search cars")
         self.assertContains(response, "How it works")
         self.assertContains(response, "Pick your dates, choose a car, and reserve. No payment is needed to reserve.")
@@ -104,15 +105,21 @@ class SearchPageTests(TestCase):
         response = self.search("", "")
         self.assertEqual(self.autofocused_field(response), "pickup_date")
 
-    def test_city_other_than_istanbul_shows_why(self):
+    def test_unknown_district_shows_why(self):
         tomorrow = (self.today + timedelta(days=1)).isoformat()
         response = self.client.get(
             reverse("search"),
-            {"city": "paris", "pickup_date": self.today.isoformat(), "return_date": tomorrow},
+            {"district": "paris", "pickup_date": self.today.isoformat(), "return_date": tomorrow},
         )
-        self.assertContains(response, error_under("city", "Istanbul is our only city for now."), html=True)
-        # The city select never takes focus; with only the city failing, nothing does.
+        self.assertContains(response, error_under("district", "Please choose a district from the list"), html=True)
+        # The district select never takes focus; with only it failing, nothing does.
         self.assertNotContains(response, "autofocus")
+
+    def test_a_district_search_carries_the_district_to_the_list(self):
+        tomorrow = (self.today + timedelta(days=1)).isoformat()
+        response = self.client.get(reverse("search"),
+                                   {"district": "kadikoy", "pickup_date": self.today.isoformat(), "return_date": tomorrow})
+        self.assertRedirects(response, f"{reverse('car_list')}?district=kadikoy&pickup_date={self.today}&return_date={tomorrow}")
 
     def test_today_is_istanbul_today_not_utc(self):
         # 22:30 UTC on 3 Dec is already 01:30 on 4 Dec in Istanbul.

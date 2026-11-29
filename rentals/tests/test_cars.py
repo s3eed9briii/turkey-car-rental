@@ -62,7 +62,7 @@ class CarListPageTests(SampleCarsMixin, TestCase):
 
     def test_every_card_names_its_office_and_permit(self):
         response = self.client.get(car_list_url())
-        self.assertContains(response, "Bosphorus Rent · <span class=\"nowrap\">Permit TR-34-0001</span>", count=5)
+        self.assertContains(response, "Bosphorus Rent · Beyoğlu (Taksim, Galata) · <span class=\"nowrap\">Permit TR-34-0001</span>", count=5)
 
 
 class ListedCarsTests(PinnedTodayMixin, TestCase):
@@ -110,3 +110,28 @@ class ListedCarsTests(PinnedTodayMixin, TestCase):
         self.assertContains(response, "Removed Car")  # the office still sees it, marked removed
         self.assertNotContains(response, "Paused Car")
         self.assertNotContains(response, "No cars yet.")
+
+
+class DistrictSearchTests(PinnedTodayMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        create_sample_office(cars=[("Taksim Car", "Manual", 5, 1000, 1000, "F", "U", "I")])
+        create_sample_office(name="Moda Rent", email="moda@example.com", district="kadikoy",
+                             cars=[("Kadikoy Car", "Manual", 5, 1000, 1000, "F", "U", "I")])
+
+    def test_a_district_shows_only_its_offices_cars(self):
+        page = self.client.get(car_list_url() + "&district=kadikoy")
+        self.assertContains(page, "Kadikoy Car")
+        self.assertNotContains(page, "Taksim Car")
+        self.assertContains(page, "Kadıköy · Your dates")
+
+    def test_all_of_istanbul_shows_every_car(self):
+        page = self.client.get(car_list_url())
+        self.assertContains(page, "Kadikoy Car")
+        self.assertContains(page, "Taksim Car")
+        self.assertContains(page, "All of Istanbul · Your dates")
+
+    def test_an_empty_district_offers_all_of_istanbul(self):
+        page = self.client.get(car_list_url() + "&district=sile")
+        self.assertContains(page, "No cars in Şile for these dates yet.")
+        self.assertContains(page, "See all of Istanbul")

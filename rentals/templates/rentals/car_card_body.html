@@ -13,7 +13,7 @@
   <div>
     <h2>{{ car.name }}</h2>
     <p class="spec">{{ car.transmission }} · {{ car.seats }} seats</p>
-    <p class="spec office-line">{{ car.office.name }} · <span class="nowrap">Permit {{ car.office.permit_number }}</span></p>
+    <p class="spec office-line">{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %} · <span class="nowrap">Permit {{ car.office.permit_number }}</span></p>
   </div>
   {% if car.available %}
     <span class="status"><span class="status-dot" aria-hidden="true"><i></i></span>Available</span>

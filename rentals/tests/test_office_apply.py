@@ -15,6 +15,7 @@ APPLY_URL = "/office/apply/"
 VALID = {
     "name": "Bosphorus Rent",
     "address": "Istiklal Cd. 1, Beyoglu, Istanbul",
+    "district": "beyoglu",
     "phone": "+90 212 555 0101",
     "email": "Mehmet@Example.com",
     "permit_number": "TR-34-0001",

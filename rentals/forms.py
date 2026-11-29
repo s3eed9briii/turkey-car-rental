@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
 from django.utils import timezone
 
+from .districts import DISTRICTS
 from .models import USERNAME_MAX, Car, Office
 
 
@@ -27,16 +28,16 @@ class FirstErrorMixin:
 
 
 class SearchForm(FirstErrorMixin, forms.Form):
-    """City and dates for a search (R1, R2). Used by Search and the car list."""
+    """District and dates for a search in Istanbul (R9). Used by Search and the car list."""
 
-    # The city select has its own error line but no autofocus; focus goes to the dates.
+    # The district select has its own error line but no autofocus; focus goes to the dates.
     focus_fields = ("pickup_date", "return_date")
 
-    city = forms.ChoiceField(
-        choices=[("istanbul", "Istanbul")],  # the only city in v1 (R1)
-        initial="istanbul",
-        required=False,  # the car list URL carries only the dates
-        error_messages={"invalid_choice": "Istanbul is our only city for now."},
+    district = forms.ChoiceField(
+        label="Pick up in",
+        choices=[("", "All of Istanbul")] + DISTRICTS,
+        required=False,  # empty: every district
+        error_messages={"invalid_choice": "Please choose a district from the list"},
     )
     # "invalid" covers a date that isn't a real date, e.g. 2026-13-40.
     pickup_date = forms.DateField(
@@ -57,11 +58,7 @@ class SearchForm(FirstErrorMixin, forms.Form):
     )
 
     # The query keys this form reads; any other key (e.g. utm_source) is ignored.
-    KEYS = ("city", "pickup_date", "return_date")
-
-    def clean_city(self):
-        # Istanbul is the only city, so a missing city means Istanbul.
-        return self.cleaned_data["city"] or "istanbul"
+    KEYS = ("district", "pickup_date", "return_date")
 
     def clean_pickup_date(self):
         pickup_date = self.cleaned_data["pickup_date"]
@@ -108,11 +105,13 @@ class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
 
     class Meta:
         model = Office
-        fields = ["name", "address", "phone", "email", "permit_number"]
+        fields = ["name", "address", "district", "phone", "email", "permit_number"]
         labels = {"name": "Business name", "permit_number": "Rental permit number"}
         error_messages = {
             "name": {"required": "Please enter your business name"},
             "address": {"required": "Please enter your address"},
+            "district": {"required": "Please choose your district",
+                         "invalid_choice": "Please choose your district"},
             "phone": {"required": "Please enter a phone number"},
             "email": {
                 "required": "Please enter a valid email",
@@ -120,6 +119,11 @@ class OfficeApplyForm(FirstErrorMixin, forms.ModelForm):
             },
             "permit_number": {"required": "Please enter your rental permit number"},
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["district"].required = True
+        self.fields["district"].choices = [("", "Choose your district")] + DISTRICTS
 
     def clean_email(self):
         # One login per email, whatever its case (AD-5), so store it lower-cased.

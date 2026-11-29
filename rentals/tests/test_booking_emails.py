@@ -167,7 +167,7 @@ class TwoOfficesJourneyTests(PinnedTodayMixin, TestCase):
         dates = "?pickup_date=2026-12-04&return_date=2026-12-06"
         page = self.client.get(reverse("car_list") + dates)
         self.assertContains(page, "Permit TR-34-0001")
-        self.assertContains(page, "Galata Cars · <span class=\"nowrap\">Permit TR-34-0002</span>")
+        self.assertContains(page, "Galata Cars · Beyoğlu (Taksim, Galata) · <span class=\"nowrap\">Permit TR-34-0002</span>")
         leon = Car.objects.get(name="Seat Leon")
         with self.captureOnCommitCallbacks(execute=True):
             done = self.client.post(reverse("reserve", args=[leon.pk]) + dates,

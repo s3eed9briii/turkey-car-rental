@@ -9,23 +9,23 @@
   {# novalidate: we show our own friendly messages instead of the browser's. #}
   <form method="get" action="{% url 'search' %}" novalidate class="search-form">
     <div class="field">
-      <label class="label" for="{{ form.city.id_for_label }}">City</label>
+      <label class="label" for="{{ form.district.id_for_label }}">{{ form.district.label }}</label>
       <div class="select-wrap">
         <select
-          class="select{% if form.city.errors %} input-error{% endif %}"
-          name="{{ form.city.html_name }}"
-          id="{{ form.city.id_for_label }}"
-          aria-describedby="{% if form.city.errors %}id_city-error{% else %}city-hint{% endif %}"
+          class="select{% if form.district.errors %} input-error{% endif %}"
+          name="{{ form.district.html_name }}"
+          id="{{ form.district.id_for_label }}"
+          aria-describedby="{% if form.district.errors %}id_district-error{% else %}district-hint{% endif %}"
         >
-          {% for value, label in form.city.field.choices %}
-            <option value="{{ value }}" selected>{{ label }}</option>
+          {% for value, label in form.district.field.choices %}
+            <option value="{{ value }}"{% if form.district.value|default_if_none:"" == value %} selected{% endif %}>{{ label }}</option>
           {% endfor %}
         </select>
       </div>
-      {% for error in form.city.errors %}
-        <p class="field-error" id="id_city-error">{{ error }}</p>
+      {% for error in form.district.errors %}
+        <p class="field-error" id="id_district-error">{{ error }}</p>
       {% empty %}
-        <p class="hint" id="city-hint">Istanbul is our only city for now.</p>
+        <p class="hint" id="district-hint">Where you'll collect the car in Istanbul. Airports included.</p>
       {% endfor %}
     </div>
 

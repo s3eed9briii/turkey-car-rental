@@ -1,0 +1,67 @@
+# Stories of epic-offices-list-cars, in build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Tracer: cars belong to an office and listings name it"
+description = "Car gets a required office and a status (active/removed); the v1 sample cars and their bookings are deleted by migration (AD-13); tourist pages and create_reservation use Car.objects.listed() (AD-7); every listing shows '[Office] · Permit [number]' (R7); the office home lists its cars; tests build their own sample office and cars; a seed_demo command fills a local database."
+verify = "Only active cars of approved offices appear on the car list and can be booked; a suspended office's cars disappear; each card shows the office name and permit number; all tests pass."
+covers = ["R7"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 2
+type = "story"
+title = "An office adds and edits a car"
+description = "Add-a-car and edit pages under /office/cars/ for an approved office (office_required(changes=True)), one-column form with name, transmission, seats, daily TRY price, deposit, fuel policy, mileage limit and what's included; fetched only through request.office (AD-4)."
+verify = "An office adds a car that then shows on the tourist list; edits change it; another office's car id gives 404; a suspended office gets 403."
+covers = ["R5", "R6"]
+after = [1]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 3
+type = "story"
+title = "An office adds photos to a car"
+description = "CarPhoto and photos.save_photo (AD-11): JPEG, PNG or WebP up to 5 MB, resized to 1600 px wide with Pillow, saved under MEDIA_ROOT; 1-5 photos per saved car, added, removed and moved first on its edit page; the tourist card shows the first photo."
+verify = "Uploading a big PNG stores a JPEG at most 1600 px wide; a 6th photo, a PDF or a 6 MB file is refused with the copy from EXPERIENCE.md; the first photo shows on the tourist card."
+covers = ["R5", "R6"]
+after = [2]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "An office removes a car"
+description = "offices.remove_car(car, by=OFFICE) under the car lock refuses a car with future bookings (AD-14); a confirm page; removed cars leave the tourist site and stay read-only to the office."
+verify = "A car without future bookings is removed after the confirm step and disappears from the tourist list; a car with a future booking is refused with 'This car has future bookings. Contact us to remove it.'"
+covers = ["R6"]
+after = [2]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 5
+type = "story"
+title = "An office blocks and unblocks dates"
+description = "Block(car, first day, last day); booking.py treats blocks like bookings in the one overlap rule (AD-1, AD-2); the car's Block dates page adds and removes blocks; a block overlapping a booking is refused."
+verify = "A blocked car shows 'Not available for these dates' and cannot be booked for overlapping dates; removing the block frees it; a block over an existing booking is refused with 'These dates have a booking.'"
+covers = ["R8"]
+after = [2]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Refactor sweep"
+description = "Cleanup only, scoped at its start from what earlier plans and reviews deferred; scope pushed out of another story is a new story."
+verify = "All tests pass and the add car, photo, block and remove flow works end to end."
+covers = []
+after = [1, 2, 3, 4, 5]
+hitl = false
+risk = "low"

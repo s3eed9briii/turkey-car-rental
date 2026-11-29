@@ -5,6 +5,8 @@ parent: none
 sources:
   - _bmad-output/initiative-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace/prd-turkey-car-rental-marketplace.md
 companions:
+  - _bmad-output/initiative-turkey-car-rental-marketplace/ux-marketplace/DESIGN.md
+  - _bmad-output/initiative-turkey-car-rental-marketplace/ux-marketplace/EXPERIENCE.md
   - _bmad-output/initiative-turkey-car-rental-marketplace/architecture-marketplace/architecture-marketplace.md
   - _bmad-output/initiative-turkey-car-rental-v1/ux-turkey-car-rental/DESIGN.md
   - _bmad-output/initiative-turkey-car-rental-v1/ux-turkey-car-rental/EXPERIENCE.md

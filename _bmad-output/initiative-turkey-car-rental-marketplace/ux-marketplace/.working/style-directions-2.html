@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style directions</title>
+<style>
+  /* A Graphite & Lime: bg #F5F6F4, surface #FFFFFF, text #1E2226, muted #5A6168, line #DADDD9, primary #23272B (white text), accent #B5D334 (graphite text), success #2E6B3A, danger #B3261E */
+  /* B Engine Red: bg #F1F2F4, surface #FFFFFF, text #1D2024, muted #575D64, line #D7DADF, primary #B4231C (white text), accent #1D2024, success #2B6A3F, danger #8E1B2C */
+  /* C Navy & Amber: bg #FFFFFF, surface #F7F8FA, text #14213D, muted #4F5B70, line #DDE2EA, primary #F2A900 (navy text), accent #14213D, success #2B6A3F, danger #B3261E */
+  body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; background: #E9EAEC; color: #1E2226; }
+  h1.page { font-size: 20px; margin: 24px 16px 4px; }
+  p.sub { margin: 0 16px 20px; color: #555; font-size: 14px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; padding: 0 16px 32px; }
+  .dir { width: 360px; max-width: 100%; }
+  .dir h2 { font-size: 16px; margin: 0 0 2px; }
+  .dir .mood { font-size: 13px; color: #555; margin: 0 0 10px; }
+  .phone { border-radius: 14px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.15); background: var(--bg); color: var(--text); }
+  .top { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 700; }
+  .dot { width: 14px; height: 14px; border-radius: 3px; background: var(--accent); }
+  .body { padding: 14px; }
+  .lbl { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .dates { font-weight: 700; margin: 2px 0 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; margin-bottom: 12px; }
+  .photo { aspect-ratio: 16/9; background: linear-gradient(180deg, #FBFBFA 0%, #EEEFEC 70%, #E3E4E0 100%); border-bottom: 1px solid var(--line); }
+  .inner { padding: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; }
+  .name { font-weight: 700; font-size: 17px; }
+  .ok { color: var(--success); font-weight: 600; font-size: 13px; }
+  .office { color: var(--muted); font-size: 12.5px; margin: 2px 0 10px; }
+  .prices { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  .prices div { padding: 8px 0; } .prices div + div { border-left: 1px solid var(--line); padding-left: 10px; }
+  .amt { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 16px; }
+  .usd { color: var(--muted); font-size: 12.5px; }
+  .btn { display: block; text-align: center; padding: 12px; border-radius: var(--r); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; background: var(--primary); color: var(--on-primary); border: 1px solid var(--btn-border); }
+  .off { background: var(--off); border-style: dashed; }
+  .off .btn { background: #E0E0DB; color: #6A6E72; border-color: #E0E0DB; }
+  .na { color: var(--danger); font-weight: 700; font-size: 13.5px; margin-top: 8px; }
+  .saved { margin-top: 4px; padding: 10px; border-left: 3px solid var(--success); background: var(--success-tint); border-radius: 2px; font-size: 13.5px; }
+  .a { --bg:#F5F6F4; --surface:#FFFFFF; --text:#1E2226; --muted:#5A6168; --line:#DADDD9; --primary:#23272B; --on-primary:#FFFFFF; --btn-border:#23272B; --accent:#B5D334; --success:#2E6B3A; --success-tint:#E8F0E2; --danger:#B3261E; --off:#EEEFEC; --r:4px; }
+  .a .top { border-bottom: 3px solid var(--accent); }
+  .b { --bg:#F1F2F4; --surface:#FFFFFF; --text:#1D2024; --muted:#575D64; --line:#D7DADF; --primary:#B4231C; --on-primary:#FFFFFF; --btn-border:#B4231C; --accent:#B4231C; --success:#2B6A3F; --success-tint:#E5EFE6; --danger:#8E1B2C; --off:#EBECEE; --r:2px; }
+  .b .top { background: #1D2024; color: #fff; border: 0; }
+  .c { --bg:#FFFFFF; --surface:#F7F8FA; --text:#14213D; --muted:#4F5B70; --line:#DDE2EA; --primary:#F2A900; --on-primary:#14213D; --btn-border:#E39E00; --accent:#F2A900; --success:#2B6A3F; --success-tint:#E5EFE6; --danger:#B3261E; --off:#EEF0F4; --r:8px; }
+  .c .top { background: #14213D; color: #fff; border: 0; }
+</style>
+</head>
+<body>
+<h1 class="page">Style directions</h1>
+<p class="sub">Same car list in each style. Pick one, or mix (e.g. "A with C's rounded corners").</p>
+<div class="grid">
+  <section class="dir">
+    <h2>A · Graphite &amp; Lime ⭐</h2>
+    <p class="mood">Modern, technical, calm</p>
+    <div class="phone a">
+      <div class="top"><span class="dot"></span>Istanbul Car Rental</div>
+      <div class="body">
+        <div class="lbl">Istanbul · Your dates</div><div class="dates">Fri 4 Dec → Sun 6 Dec</div>
+        <div class="card"><div class="photo"></div><div class="inner">
+          <div class="row"><span class="name">Toyota Corolla</span><span class="ok">● Available</span></div>
+          <div class="office">Mehmet Rent a Car · Permit 34-0123</div>
+          <div class="prices"><div><div class="lbl">Daily rate</div><div class="amt">1,450 TRY</div><div class="usd">≈ $34</div></div><div><div class="lbl">Total · 2 days</div><div class="amt">2,900 TRY</div><div class="usd">≈ $67</div></div></div>
+          <span class="btn">Reserve</span></div></div>
+        <div class="card off"><div class="inner"><div class="name">Hyundai i20</div><span class="btn">Reserve</span><div class="na">Not available for these dates</div></div></div>
+        <div class="saved">✓ Your reservation is saved</div>
+      </div>
+    </div>
+  </section>
+  <section class="dir">
+    <h2>B · Engine Red</h2>
+    <p class="mood">Bold, sporty, confident</p>
+    <div class="phone b">
+      <div class="top"><span class="dot"></span>Istanbul Car Rental</div>
+      <div class="body">
+        <div class="lbl">Istanbul · Your dates</div><div class="dates">Fri 4 Dec → Sun 6 Dec</div>
+        <div class="card"><div class="photo"></div><div class="inner">
+          <div class="row"><span class="name">Toyota Corolla</span><span class="ok">● Available</span></div>
+          <div class="office">Mehmet Rent a Car · Permit 34-0123</div>
+          <div class="prices"><div><div class="lbl">Daily rate</div><div class="amt">1,450 TRY</div><div class="usd">≈ $34</div></div><div><div class="lbl">Total · 2 days</div><div class="amt">2,900 TRY</div><div class="usd">≈ $67</div></div></div>
+          <span class="btn">Reserve</span></div></div>
+        <div class="card off"><div class="inner"><div class="name">Hyundai i20</div><span class="btn">Reserve</span><div class="na">Not available for these dates</div></div></div>
+        <div class="saved">✓ Your reservation is saved</div>
+      </div>
+    </div>
+  </section>
+  <section class="dir">
+    <h2>C · Navy &amp; Amber</h2>
+    <p class="mood">Classic, trustworthy, booking-site feel</p>
+    <div class="phone c">
+      <div class="top"><span class="dot"></span>Istanbul Car Rental</div>
+      <div class="body">
+        <div class="lbl">Istanbul · Your dates</div><div class="dates">Fri 4 Dec → Sun 6 Dec</div>
+        <div class="card"><div class="photo"></div><div class="inner">
+          <div class="row"><span class="name">Toyota Corolla</span><span class="ok">● Available</span></div>
+          <div class="office">Mehmet Rent a Car · Permit 34-0123</div>
+          <div class="prices"><div><div class="lbl">Daily rate</div><div class="amt">1,450 TRY</div><div class="usd">≈ $34</div></div><div><div class="lbl">Total · 2 days</div><div class="amt">2,900 TRY</div><div class="usd">≈ $67</div></div></div>
+          <span class="btn">Reserve</span></div></div>
+        <div class="card off"><div class="inner"><div class="name">Hyundai i20</div><span class="btn">Reserve</span><div class="na">Not available for these dates</div></div></div>
+        <div class="saved">✓ Your reservation is saved</div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

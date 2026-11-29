@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin, messages
-from django.contrib.auth.models import Group
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import Group, User
 from django.utils.html import format_html
 from django.template.response import TemplateResponse
 from django.utils import timezone
@@ -49,8 +50,10 @@ class UsedDistrictFilter(admin.SimpleListFilter):
 class PlainTitleMixin:
     """List pages titled "Bookings", not Django's "Select booking to view"."""
 
+    list_title = None  # e.g. "Logins"; default: the model's plural name
+
     def changelist_view(self, request, extra_context=None):
-        title = str(self.model._meta.verbose_name_plural).capitalize()
+        title = self.list_title or str(self.model._meta.verbose_name_plural).capitalize()
         return super().changelist_view(request, {"title": title, **(extra_context or {})})
 
 
@@ -301,3 +304,13 @@ class CarAdmin(OwnerActionsMixin, admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+# The owner's list of logins (the owner and one per office), titled like the menu.
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class LoginAdmin(PlainTitleMixin, UserAdmin):
+    list_title = "Logins"
+    list_display = ["username", "email", "is_superuser", "is_active", "last_login"]

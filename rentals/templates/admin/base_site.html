@@ -27,11 +27,13 @@
 </div>
 {% endblock %}
 
+{% block welcome-msg %}<span class="rota-hello">Hi, {% firstof user.get_short_name user.get_username %}</span>{% endblock %}
+
 {% block userlinks %}
-  <a href="/" target="_blank" rel="noopener">View site</a> /
+  <a class="rota-pill-link" href="/" target="_blank" rel="noopener">View site</a>
   <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
     {% csrf_token %}
-    <button type="submit">Log out</button>
+    <button type="submit" class="rota-pill-link">Log out</button>
   </form>
 {% endblock %}
 

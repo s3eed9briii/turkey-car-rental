@@ -132,17 +132,17 @@ div.breadcrumbs a { color: #5A6168; }
 ul.toplinks li a, ul.toplinks li span { display: inline-block; padding: 4px 12px; border: 1px solid #DADDD9; border-radius: 999px; color: #23272B; text-decoration: none; font-weight: 600; font-size: 13px; }
 
 /* Filter panel */
-#changelist-filter { background: #FFFFFF; border: 1px solid #DADDD9; border-radius: 6px; }
-#changelist-filter h2 { background: #23272B; color: #FFF; border-radius: 6px 6px 0 0; font-size: 14px; }
-#changelist-filter details summary, #changelist-filter h3 { font-size: 13px; font-weight: 700; color: #1E2226; margin: 14px 16px 6px; }
-#changelist-filter ul { padding: 0 12px 8px; border-bottom: 1px solid #ECEDEA; }
-#changelist-filter li { list-style: none; margin: 2px 0; padding: 0; }
-#changelist-filter li a { display: block; padding: 6px 10px; border-radius: 6px; color: #23272B; text-decoration: none; }
-#changelist-filter li a:hover { background: #F5F6F4; }
-#changelist-filter li.selected { border-left: 0; padding-left: 0; margin-left: 0; }
-#changelist-filter li.selected a { background: #F0F6D6; color: #23272B; font-weight: 700; }
-#changelist-filter #changelist-filter-extra-actions, #changelist-filter .help { padding: 8px 16px; }
-#changelist-filter a.hidelink, #changelist-filter #changelist-filter-extra-actions a { color: #5A6168; }
+#container #changelist-filter { background: #FFFFFF; border: 1px solid #DADDD9; border-radius: 6px; }
+#container #changelist-filter h2 { background: #23272B; color: #FFF; border-radius: 6px 6px 0 0; font-size: 14px; }
+#container #changelist-filter details summary, #container #changelist-filter h3 { font-size: 13px; font-weight: 700; color: #1E2226; margin: 14px 16px 6px; }
+#container #changelist-filter ul { padding: 0 12px 8px; border-bottom: 1px solid #ECEDEA; }
+#container #changelist-filter li { list-style: none; margin: 2px 0; padding: 0; }
+#container #changelist-filter li a { display: block; padding: 6px 10px; border-radius: 6px; color: #23272B; text-decoration: none; }
+#container #changelist-filter li a:hover { background: #F5F6F4; }
+#container #changelist-filter li.selected { border-left: 0; padding-left: 0; margin-left: 0; }
+#container #changelist-filter li.selected a { background: #F0F6D6; color: #23272B; font-weight: 700; }
+#container #changelist-filter #changelist-filter-extra-actions, #container #changelist-filter .help { padding: 8px 16px; }
+#container #changelist-filter a.hidelink, #container #changelist-filter #changelist-filter-extra-actions a { color: #5A6168; }
 
 @media (max-width: 767px) {
   .rota-menu { padding: 0 12px 10px; }
@@ -150,3 +150,53 @@ ul.toplinks li a, ul.toplinks li span { display: inline-block; padding: 4px 12px
   #changelist #toolbar form input[type="text"] { min-width: 0; width: 100%; }
 }
 .dashboard #content { width: auto; max-width: 960px; }
+
+/* ---- Round 3: header tools, breadcrumbs, filter panel ---- */
+#user-tools { display: flex; align-items: center; gap: 10px; float: none; margin: 0; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 400; }
+#user-tools a, #logout-form button { border-bottom: 0; }
+#header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.rota-hello { color: #D9DCD7; font-size: 14px; margin-right: 4px; }
+#logout-form { display: inline; margin: 0; }
+.rota-pill-link, #user-tools .rota-pill-link, #logout-form button.rota-pill-link {
+  display: inline-block; padding: 6px 14px; border: 1px solid #5A6168 !important; border-radius: 999px;
+  background: transparent; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600;
+  text-transform: none; letter-spacing: 0; text-decoration: none; cursor: pointer;
+}
+.rota-pill-link:hover, #logout-form button.rota-pill-link:hover { background: #3A4046; border-color: #B5D334 !important; color: #FFFFFF; }
+
+div.breadcrumbs { font-size: 13px; padding: 16px 40px 0; }
+div.breadcrumbs a { color: #5A6168; text-decoration: none; border-bottom: 0; }
+div.breadcrumbs a:hover { color: #23272B; text-decoration: underline; }
+
+#container #changelist-filter-extra-actions { padding: 0; border-bottom: 1px solid #ECEDEA; }
+#container #changelist-filter-extra-actions h3 { margin: 0; padding: 10px 16px; text-align: left; font-size: 13px; }
+#container #changelist-filter-extra-actions a { display: inline-flex; align-items: center; gap: 6px; padding: 0; color: #5A6168; text-decoration: none; font-weight: 600; background-position: left center; }
+#container #changelist-filter-extra-actions a:hover { color: #23272B; }
+#container #changelist-filter details { border-bottom: 1px solid #ECEDEA; }
+#container #changelist-filter details:last-of-type { border-bottom: 0; }
+#container #changelist-filter details > summary {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px;
+  list-style: none; cursor: pointer; font-size: 14px; font-weight: 700; color: #1E2226;
+}
+#container #changelist-filter details > summary::-webkit-details-marker { display: none; }
+#container #changelist-filter details > summary::before {
+  content: ""; width: 7px; height: 7px; flex: none; margin: 0 2px 0 0;
+  border-right: 2px solid #5A6168; border-bottom: 2px solid #5A6168;
+  transform: rotate(-45deg); transition: transform 0.15s;
+}
+#container #changelist-filter details[open] > summary::before { transform: rotate(45deg); }
+#container #changelist-filter details ul { padding: 0 12px 10px 12px; margin: 0; border-bottom: 0; }
+#container #changelist-filter li a { padding: 6px 10px 6px 21px; }
+
+/* Breadcrumbs: Home › Bookings (the app's name in between is only noise). */
+ol.breadcrumbs li:nth-child(2) { display: none; }
+#container .breadcrumbs a, #container .breadcrumbs a:link, #container .breadcrumbs a:visited { text-decoration: none; border: 0; color: #5A6168; }
+#container .breadcrumbs a:hover { color: #23272B; text-decoration: underline; }
+/* "Show counts": the eye icon sits left of the words, not on them. */
+#container #changelist-filter-extra-actions a.viewlink, #container #changelist-filter-extra-actions a.hidelink { padding-left: 22px; }
+/* Filter headings: a small chevron that turns when the group opens. */
+#container #changelist-filter details > summary::before {
+  content: "›"; width: auto; height: auto; border: 0; transform: none;
+  font-size: 18px; line-height: 1; color: #5A6168; display: inline-block; transition: transform 0.15s;
+}
+#container #changelist-filter details[open] > summary::before { content: "›"; transform: rotate(90deg); }

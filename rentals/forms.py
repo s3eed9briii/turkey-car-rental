@@ -209,3 +209,30 @@ class CarForm(FirstErrorMixin, forms.ModelForm):
             "mileage_limit": {"required": "Please enter the mileage limit, e.g. Unlimited"},
             "included": {"required": "Please say what's included, e.g. Basic insurance"},
         }
+
+
+
+class BlockForm(FirstErrorMixin, forms.Form):
+    """First and last day an office closes a car (R8)."""
+
+    first_day = forms.DateField(
+        label="First day", widget=DateInput(),
+        error_messages={"required": "Please pick a first day", "invalid": "Please pick a first day"},
+    )
+    last_day = forms.DateField(
+        label="Last day", widget=DateInput(),
+        error_messages={"required": "Please pick a last day", "invalid": "Please pick a last day"},
+    )
+
+    def clean_first_day(self):
+        first_day = self.cleaned_data["first_day"]
+        if first_day < timezone.localdate():
+            raise forms.ValidationError("Please pick a first day from today onwards")
+        return first_day
+
+    def clean(self):
+        cleaned = super().clean()
+        first_day, last_day = cleaned.get("first_day"), cleaned.get("last_day")
+        if first_day and last_day and last_day < first_day:
+            self.add_error("last_day", "Please pick a last day on or after the first day")
+        return cleaned

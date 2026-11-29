@@ -2,7 +2,9 @@
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Car, Reservation
+from datetime import timedelta
+
+from .models import Block, Car, Reservation
 from .pricing import trip_total_try, try_to_usd
 
 
@@ -27,6 +29,25 @@ def overlapping(car, pickup_date, return_date):
     )
 
 
+def overlapping_blocks(car, pickup_date, return_date):
+    """Blocks of this car that touch the stay.
+
+    The same half-open rule (AD-2): a block covers [first_day, last_day + 1 day),
+    so a car can be returned on a block's first day or picked up the day after its last.
+    """
+    return Block.objects.filter(
+        car=car,
+        first_day__lt=return_date,
+        last_day__gte=pickup_date,  # last_day + 1 > pickup_date
+    )
+
+
+def is_available(car, pickup_date, return_date):
+    """No booking and no block overlaps these dates: the one check pages and bookings use."""
+    return not (overlapping(car, pickup_date, return_date).exists()
+                or overlapping_blocks(car, pickup_date, return_date).exists())
+
+
 def create_reservation(car, pickup_date, return_date, name, email):
     """Save a reservation, or raise BookingUnavailable if the dates are taken.
 
@@ -45,7 +66,7 @@ def create_reservation(car, pickup_date, return_date, name, email):
         if car is None:
             raise CarNotListed("This car is no longer available")
         total_try = trip_total_try(car, pickup_date, return_date)
-        if overlapping(car, pickup_date, return_date).exists():
+        if not is_available(car, pickup_date, return_date):
             raise BookingUnavailable("These dates aren't available")
         return Reservation.objects.create(
             car=car,
@@ -59,5 +80,32 @@ def create_reservation(car, pickup_date, return_date, name, email):
 
 
 def has_future_bookings(car):
-    """True while the car has a booking that hasn't ended (return day today or later, Istanbul)."""
-    return Reservation.objects.filter(car=car, return_date__gte=timezone.localdate()).exists()
+    """True while the car has a booking returned after today (Istanbul), as AD-1 defines it.
+
+    A booking returned today counts as done: the car can be removed that day.
+    """
+    return Reservation.objects.filter(car=car, return_date__gt=timezone.localdate()).exists()
+
+
+BLOCK_HAS_BOOKING = "These dates have a booking."
+
+
+def add_block(car, first_day, last_day):
+    """Close a car for these days (first and last included), under the car lock (AD-1).
+
+    Refused with BookingUnavailable(BLOCK_HAS_BOOKING) if a booking overlaps them.
+    """
+    if last_day < first_day:
+        raise ValueError("The last day must not be before the first day.")
+    with transaction.atomic():
+        car = Car.objects.select_for_update().get(pk=car.pk)
+        if overlapping(car, first_day, last_day + timedelta(days=1)).exists():
+            raise BookingUnavailable(BLOCK_HAS_BOOKING)
+        return Block.objects.create(car=car, first_day=first_day, last_day=last_day)
+
+
+def remove_block(block):
+    """Open the days again."""
+    with transaction.atomic():
+        Car.objects.select_for_update().get(pk=block.car_id)
+        block.delete()

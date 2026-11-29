@@ -3,12 +3,12 @@ title: 'An office removes a car'
 type: feature
 ticket: '4'
 created: '2026-11-29'
-status: in-review
+status: done
 baseline_revision: '4418974'
 route: full
 route_source: auto
 risk: low
-review: ''
+review: quick
 review_source: ''
 lenses_ran: []
 review_loop_iteration: 0
@@ -53,6 +53,8 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Quick review (1 lens, after commit f005fdd), 4 findings, all fixed in the story 2.5 commit: `has_future_bookings` follows AD-1 (`return_date > today`; a booking returned today no longer blocks removal); any remover other than the owner gets the future-bookings check, unknown values raise; `make_first` re-reads the photo under the lock; boundary, owner-status and full-car tests added.
 
 ## Verification
 

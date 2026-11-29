@@ -8,10 +8,11 @@ from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 
-from .. import offices, photos
-from ..forms import DUPLICATE_EMAIL, CarForm, OfficeApplyForm, OfficeLoginForm, OfficeSetPasswordForm
-from ..models import Car, CarPhoto, Office
+from .. import booking, offices, photos
+from ..forms import DUPLICATE_EMAIL, BlockForm, CarForm, OfficeApplyForm, OfficeLoginForm, OfficeSetPasswordForm
+from ..models import Block, Car, CarPhoto, Office
 
 
 def apply(request):
@@ -225,3 +226,39 @@ def car_remove(request, car_id):
         messages.success(request, f"{car.name} is removed.")
         return redirect("office:cars")
     return render(request, "office/car_remove.html", {"office": request.office, "car": car})
+
+
+
+@office_required
+def car_blocks(request, car_id):
+    """A car's blocked dates: list, add (R8). Read-only for a removed car or paused office."""
+    car = get_object_or_404(Car, pk=car_id, office=request.office)
+    can_change = car.status == Car.Status.ACTIVE and request.office.status == Office.Status.APPROVED
+    form = BlockForm(request.POST if request.method == "POST" else None)
+    if form.is_bound:
+        if not can_change:
+            raise PermissionDenied
+        if form.is_valid():
+            try:
+                booking.add_block(car, form.cleaned_data["first_day"], form.cleaned_data["last_day"])
+            except booking.BookingUnavailable as error:
+                form.add_error(None, str(error))
+            else:
+                messages.success(request, "Dates blocked.")
+                return redirect("office:car_blocks", car.pk)
+    blocks = car.blocks.filter(last_day__gte=timezone.localdate())
+    return render(request, "office/car_blocks.html", {
+        "office": request.office, "car": car, "form": form, "blocks": blocks, "can_change": can_change,
+    })
+
+
+@office_required(changes=True)
+def block_remove(request, car_id, block_id):
+    """Remove a block, with a confirm step (EXPERIENCE.md)."""
+    car = _active_car(request, car_id)
+    block = get_object_or_404(Block, pk=block_id, car=car)
+    if request.method == "POST":
+        booking.remove_block(block)
+        messages.success(request, "Block removed.")
+        return redirect("office:car_blocks", car.pk)
+    return render(request, "office/block_remove.html", {"office": request.office, "car": car, "block": block})

@@ -1,0 +1,45 @@
+{% extends "office/base.html" %}
+
+{% block title %}Block dates · {{ car.name }} · Istanbul Car Rental{% endblock %}
+
+{% block office_content %}
+<div class="narrow-page">
+  <p class="back-link"><a href="{% url 'office:car_edit' car.pk %}">← {{ car.name }}</a></p>
+  <h1>Block dates</h1>
+  <p class="lead">Tourists can't book {{ car.name }} on blocked days. The first and last day are included.</p>
+
+  {% if can_change %}
+    <form method="post" novalidate class="booking-form">
+      {% csrf_token %}
+      {% for error in form.non_field_errors %}
+        <div class="page-message page-message-error" role="alert"><p>{{ error }}</p></div>
+      {% endfor %}
+      <div class="field-row">
+        {% include "rentals/field.html" with field=form.first_day type="date" focus=form.first_error_field %}
+        {% include "rentals/field.html" with field=form.last_day type="date" focus=form.first_error_field %}
+      </div>
+      <button type="submit" class="button">Block dates</button>
+    </form>
+  {% endif %}
+
+  <section class="office-section" aria-labelledby="blocks-heading">
+    <h2 id="blocks-heading">Blocked</h2>
+    {% if blocks %}
+      <table class="office-table">
+        <thead><tr><th scope="col">First day</th><th scope="col">Last day</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+        <tbody>
+          {% for block in blocks %}
+            <tr>
+              <td data-label="First day">{{ block.first_day|date:"D j M Y" }}</td>
+              <td data-label="Last day">{{ block.last_day|date:"D j M Y" }}</td>
+              <td data-label="">{% if can_change %}<a href="{% url 'office:block_remove' car.pk block.pk %}">Remove</a>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="office-empty">No blocked dates.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

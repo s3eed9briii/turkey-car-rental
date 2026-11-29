@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from ..booking import BookingUnavailable, CarNotListed, create_reservation, overlapping
+from ..booking import BookingUnavailable, CarNotListed, create_reservation, is_available
 from ..forms import ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -69,7 +69,7 @@ def car_list(request):
     # so the list and the booking can never disagree.
     cars = []
     for car in Car.objects.listed().select_related("office").prefetch_related("photos"):
-        car.available = not overlapping(car, pickup_date, return_date).exists()
+        car.available = is_available(car, pickup_date, return_date)
         add_prices(car, pickup_date, return_date)
         car.reserve_url = f"{reverse('reserve', args=[car.id])}?{query}"
         cars.append(car)
@@ -122,11 +122,11 @@ def reserve(request, car_id):
                 return redirect("confirmation")
         else:
             # A field error: also say if the car is taken, so Anna isn't sent to fix a form that can't succeed.
-            unavailable = DATES_TAKEN if overlapping(car, pickup_date, return_date).exists() else ""
+            unavailable = "" if is_available(car, pickup_date, return_date) else DATES_TAKEN
     else:
         form = ReservationForm()
         # Opened for a car that's already taken (e.g. an old link): show the same message.
-        unavailable = DATES_TAKEN if overlapping(car, pickup_date, return_date).exists() else ""
+        unavailable = "" if is_available(car, pickup_date, return_date) else DATES_TAKEN
 
     query = dates_query(pickup_date, return_date)
     return render(

@@ -604,3 +604,7 @@ h1 {
 .nowrap { white-space: nowrap; }
 .button-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 .danger-zone .hint { margin-bottom: var(--space-5); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Grid children may shrink below their content (date inputs have a wide built-in minimum). */
+.field-row > .field { min-width: 0; }
+.input[type="date"] { min-width: 0; max-width: 100%; }

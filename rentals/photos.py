@@ -98,6 +98,9 @@ def make_first(photo):
     """Move a photo to the front: it becomes the one tourists see first."""
     with transaction.atomic():
         car = Car.objects.select_for_update().get(pk=photo.car_id)
+        photo = car.photos.filter(pk=photo.pk).first()  # removed meanwhile: nothing to do
+        if photo is None:
+            return
         photo.position = 0
         photo.save(update_fields=["position"])
         _renumber(car)

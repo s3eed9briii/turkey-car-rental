@@ -148,3 +148,11 @@ class PhotoReviewTests(TestCase):
             photos.save_photo(self.car, image_file("x.png", (20, 20)))
         after = set(os.listdir(folder)) if os.path.isdir(folder) else set()
         self.assertEqual(after, before)
+
+    def test_a_full_car_decodes_nothing(self):
+        from unittest import mock
+        for i in range(5):
+            photos.save_photo(self.car, image_file(f"{i}.png", (20, 20)))
+        with mock.patch("rentals.photos._jpeg") as decode:
+            self.client.post(reverse("office:photo_add", args=[self.car.pk]), {"photos": image_file("x.png", (20, 20))})
+        decode.assert_not_called()

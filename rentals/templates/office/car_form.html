@@ -43,6 +43,7 @@
   </form>
 
   {% if car %}
+    <p class="back-link"><a href="{% url 'office:car_blocks' car.pk %}">Block dates →</a></p>
     <section class="office-section photos-section" id="photos" aria-labelledby="photos-heading">
       <h2 id="photos-heading">Photos</h2>
       {% if photos %}

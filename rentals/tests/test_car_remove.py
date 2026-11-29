@@ -47,7 +47,7 @@ class RemoveCarTests(PinnedTodayMixin, TestCase):
         reservation = create_reservation(self.car, FRI_4, SUN_6, "Anna", "anna@example.com")
         self.assertTrue(offices.remove_car(self.car, by=Car.RemovedBy.OWNER, reason="Fake photos"))
         self.car.refresh_from_db()
-        self.assertEqual(self.car.removed_reason, "Fake photos")
+        self.assertEqual((self.car.status, self.car.removed_reason), (Car.Status.REMOVED, "Fake photos"))
         reservation.refresh_from_db()  # still there (AD-3)
 
     def test_removed_car_is_read_only_and_cannot_be_removed_again(self):
@@ -63,3 +63,23 @@ class RemoveCarTests(PinnedTodayMixin, TestCase):
         url = reverse("office:car_remove", args=[other.cars.get().pk])
         self.assertEqual(self.client.post(url).status_code, 404)
         self.assertEqual(other.cars.get().status, Car.Status.ACTIVE)
+
+    def test_a_booking_returned_today_no_longer_counts(self):
+        from datetime import date
+        from rentals.models import Reservation
+        # Today is 1 Dec 2026 (PinnedTodayMixin).
+        Reservation.objects.create(car=self.car, pickup_date=date(2026, 11, 28), return_date=date(2026, 12, 1),
+                                   name="Ben", email="ben@example.com", total_try=1, total_usd=1)
+        self.assertTrue(offices.remove_car(self.car, by=Car.RemovedBy.OFFICE))
+
+    def test_a_booking_returned_tomorrow_still_counts(self):
+        from datetime import date
+        from rentals.models import Reservation
+        Reservation.objects.create(car=self.car, pickup_date=date(2026, 11, 28), return_date=date(2026, 12, 2),
+                                   name="Ben", email="ben@example.com", total_try=1, total_usd=1)
+        with self.assertRaises(offices.OfficeError):
+            offices.remove_car(self.car, by=Car.RemovedBy.OFFICE)
+
+    def test_unknown_remover_is_refused(self):
+        with self.assertRaises(ValueError):
+            offices.remove_car(self.car, by="ofice")

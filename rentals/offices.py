@@ -112,7 +112,10 @@ def remove_car(car, by, reason=""):
         car = Car.objects.select_for_update().get(pk=car.pk)
         if car.status != Car.Status.ACTIVE:
             return False
-        if by == Car.RemovedBy.OFFICE and booking.has_future_bookings(car):
+        if by not in Car.RemovedBy.values:
+            raise ValueError(f"Unknown remover {by!r}")
+        # Only the owner may remove a car with future bookings (they stay valid, AD-3).
+        if by != Car.RemovedBy.OWNER and booking.has_future_bookings(car):
             raise OfficeError(HAS_FUTURE_BOOKINGS)
         car.status = Car.Status.REMOVED
         car.removed_by = by

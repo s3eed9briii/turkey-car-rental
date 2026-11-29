@@ -119,6 +119,24 @@ class CarPhoto(models.Model):
         return f"{self.car.name}, photo {self.position}"
 
 
+class Block(models.Model):
+    """Days an office closed a car to bookings (R8), first and last day included.
+
+    Made and removed only by booking.add_block / remove_block (AD-1).
+    """
+
+    car = models.ForeignKey(Car, on_delete=models.CASCADE, related_name="blocks")
+    first_day = models.DateField()
+    last_day = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["first_day", "id"]
+
+    def __str__(self):
+        return f"{self.car.name}: {self.first_day} to {self.last_day}"
+
+
 class Reservation(models.Model):
     """One saved booking request. Totals are stored as shown at booking time (R9)."""
 

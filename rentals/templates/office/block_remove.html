@@ -1,0 +1,16 @@
+{% extends "office/base.html" %}
+
+{% block title %}Remove block · Istanbul Car Rental{% endblock %}
+
+{% block office_content %}
+<div class="narrow-page">
+  <p class="back-link"><a href="{% url 'office:car_blocks' car.pk %}">← Block dates</a></p>
+  <h1>Remove this block?</h1>
+  <p class="lead">{{ car.name }} can be booked again from {{ block.first_day|date:"D j M" }} to {{ block.last_day|date:"D j M" }}.</p>
+  <form method="post" class="booking-form">
+    {% csrf_token %}
+    <button type="submit" class="button">Remove block</button>
+    <a class="button-secondary button-link" href="{% url 'office:car_blocks' car.pk %}">Keep it</a>
+  </form>
+</div>
+{% endblock %}

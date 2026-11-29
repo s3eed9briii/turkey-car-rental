@@ -1,5 +1,6 @@
 """Story 9: the owner sees all reservations in the admin."""
 from django.contrib.auth.models import User
+from django.core import mail
 from django.test import TestCase
 from django.urls import reverse
 
@@ -33,8 +34,8 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         changelist = response.context["cl"]
         self.assertEqual(
             list(changelist.list_display),
-            ["action_checkbox", "car", "pickup_date", "return_date", "name", "email",
-             "total_try", "total_usd", "created_at"],
+            ["action_checkbox", "created_at", "office_name", "car_name", "pickup_date", "return_date",
+             "name", "email", "total_try", "total_usd", "status"],
         )
         # Newest first: Ben booked after Anna.
         self.assertEqual([r.name for r in changelist.result_list], ["Ben Ade", "Anna Becker"])
@@ -63,15 +64,38 @@ class OwnerAdminTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.reservation.refresh_from_db()
         self.assertEqual(self.reservation.name, "Anna Becker")
 
-    def test_deleting_a_reservation_frees_the_car(self):
+    def test_owner_cancels_instead_of_deleting(self):
         def corolla_available():
             response = self.client.get(reverse("car_list"), {"pickup_date": "2026-12-04", "return_date": "2026-12-06"})
             return next(car.available for car in response.context["cars"] if car.name == "Toyota Corolla")
 
-        self.assertFalse(corolla_available())  # booked before the delete
+        self.assertFalse(corolla_available())  # booked
         self.client.force_login(self.owner)
         delete_url = reverse("admin:rentals_reservation_delete", args=[self.reservation.id])
-        response = self.client.post(delete_url, {"post": "yes"})
-        self.assertRedirects(response, self.list_url)
-        self.assertEqual(Reservation.objects.count(), 0)
+        self.assertEqual(self.client.post(delete_url, {"post": "yes"}).status_code, 403)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(self.list_url, {"action": "cancel_bookings",
+                                                        "_selected_action": [self.reservation.id]}, follow=True)
+        self.assertContains(response, "Cancelled 1.")
+        self.reservation.refresh_from_db()
+        self.assertEqual((self.reservation.status, self.reservation.cancelled_by),
+                         (Reservation.Status.CANCELLED, Reservation.CancelledBy.OWNER))
         self.assertTrue(corolla_available())  # free again
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["anna@example.com", "bosphorus@example.com"])
+        # Cancelling again changes nothing and sends nothing.
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post(self.list_url, {"action": "cancel_bookings",
+                                                        "_selected_action": [self.reservation.id]}, follow=True)
+        self.assertContains(response, "Skipped 1 already cancelled.")
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_owner_finds_bookings_by_email_and_sees_the_office(self):
+        self.client.force_login(self.owner)
+        response = self.client.get(self.list_url, {"q": "anna@example.com"})
+        self.assertEqual([r.name for r in response.context["cl"].result_list], ["Anna Becker"])
+        self.assertContains(response, '<td class="field-office_name">Bosphorus Rent</td>', html=True)
+
+    def test_the_private_link_is_not_shown_in_the_admin(self):
+        self.client.force_login(self.owner)
+        page = self.client.get(reverse("admin:rentals_reservation_change", args=[self.reservation.id]))
+        self.assertNotContains(page, self.reservation.cancel_token)

@@ -1,34 +1,28 @@
 from django.contrib import admin, messages
-from django.http import HttpResponseRedirect
-from django.urls import reverse
 
-from . import notifications, offices
+from . import booking, notifications, offices
 from .models import Car, EmailLog, Office, Reservation
 
 
 @admin.register(Reservation)
 class ReservationAdmin(admin.ModelAdmin):
-    """The owner's list of every booking (R11), behind the admin login.
+    """The owner's list of every booking across offices (R19), newest first.
 
-    Read-only apart from delete: adding or editing here would skip the overlap
-    rule (booking.py), so bookings are only made through the site. Deleting is
-    replaced by a "Cancel booking" action in epic 4 (AD-3: bookings are never deleted).
+    Read-only: adding or editing here would skip the booking rules (booking.py),
+    and bookings are never deleted (AD-3). The owner cancels with an action that
+    calls booking.cancel_reservation, which frees the dates and emails both sides (R22).
     """
 
     list_select_related = ["car__office"]
     list_display = [
-        "car",
-        "pickup_date",
-        "return_date",
-        "name",
-        "email",
-        "total_try",
-        "total_usd",
-        "created_at",
+        "created_at", "office_name", "car_name", "pickup_date", "return_date",
+        "name", "email", "total_try", "total_usd", "status",
     ]
-    list_filter = ["car__office"]
+    list_filter = ["status", "car__office"]
     search_fields = ["name", "email"]
     ordering = ["-created_at"]
+    exclude = ["cancel_token"]  # the tourist's private link stays private
+    actions = ["cancel_bookings"]
 
     def has_add_permission(self, request):
         return False
@@ -36,13 +30,19 @@ class ReservationAdmin(admin.ModelAdmin):
     def has_change_permission(self, request, obj=None):
         return False
 
-    def response_delete(self, request, obj_display, obj_id):
-        # Without change permission Django would go to the admin home page;
-        # go back to the reservations list instead.
-        response = super().response_delete(request, obj_display, obj_id)
-        if isinstance(response, HttpResponseRedirect):
-            return HttpResponseRedirect(reverse("admin:rentals_reservation_changelist"))
-        return response
+    def has_delete_permission(self, request, obj=None):
+        return False  # AD-3
+
+    def has_owner_permission(self, request):
+        return request.user.is_superuser
+
+    @admin.action(description="Cancel selected bookings (emails tourist and office)", permissions=["owner"])
+    def cancel_bookings(self, request, queryset):
+        cancelled = sum(booking.cancel_reservation(r, by=Reservation.CancelledBy.OWNER) for r in queryset)
+        text = f"Cancelled {cancelled}."
+        if skipped := len(queryset) - cancelled:
+            text += f" Skipped {skipped} already cancelled."
+        self.message_user(request, text, messages.SUCCESS if cancelled else messages.WARNING)
 
 
 @admin.register(Office)

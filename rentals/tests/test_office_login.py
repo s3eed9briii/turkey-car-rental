@@ -25,7 +25,7 @@ class OfficeLoginTests(TestCase):
         response = self.login()
         self.assertRedirects(response, reverse("office:home"))
         home = self.client.get(reverse("office:home"))
-        self.assertContains(home, "<h1>Bosphorus Rent</h1>", html=True)
+        self.assertContains(home, "<h1 class=\"office-hello\">Merhaba, Bosphorus Rent</h1>", html=True)
         self.assertContains(home, "Upcoming bookings")
         self.assertContains(home, "No bookings yet.")
         self.assertContains(home, "Your cars")

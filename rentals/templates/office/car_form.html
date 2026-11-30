@@ -2,9 +2,13 @@
 
 {% block title %}{% if car %}{{ car.name }}{% else %}Add a car{% endif %} · Rota{% endblock %}
 
+{% block office_title %}{% endblock %}
+{% block office_left %}<a class="round-button" href="{% url 'office:cars' %}" aria-label="Back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>{% endblock %}
+
 {% block office_content %}
 <div class="narrow-page">
-  <p class="back-link"><a href="{% url 'office:cars' %}">← Your cars</a></p>
   <h1>{% if car %}{{ car.name }}{% else %}Add a car{% endif %}</h1>
 
   {% if read_only %}
@@ -43,7 +47,7 @@
   </form>
 
   {% if car %}
-    <p class="back-link"><a href="{% url 'office:car_blocks' car.pk %}">Block dates →</a></p>
+    <a class="button-outline block-dates-link" href="{% url 'office:car_blocks' car.pk %}">Block dates ›</a>
     <section class="office-section photos-section" id="photos" aria-labelledby="photos-heading">
       <h2 id="photos-heading">Photos</h2>
       {% if photos %}

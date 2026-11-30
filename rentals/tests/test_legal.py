@@ -24,18 +24,21 @@ class LegalPagesTests(PinnedTodayMixin, TestCase):
         self.assertContains(page, "hello@cars.example.com")
         self.assertContains(page, "Saeed Cars")
 
-    def test_every_page_links_all_three(self):
+    def test_help_holds_privacy_terms_and_office_links(self):
+        help_page = self.client.get(reverse("contact"))
+        for name in ("privacy", "terms", "office:apply", "office:login"):
+            self.assertContains(help_page, f'href="{reverse(name)}"')
+
+    def test_every_page_reaches_help_from_its_menu_bar(self):
         create_sample_office()
         car = Car.objects.first()
         office = office_with_user("o@example.com")
         urls = [reverse("search"), car_list_url(), reverse("reserve", args=[car.pk]) + "?pickup_date=2026-12-04&return_date=2026-12-06",
-                reverse("office:apply"), reverse("office:login"), reverse("privacy")]
+                reverse("privacy"), reverse("trips"), reverse("map")]
         for url in urls:
-            page = self.client.get(url)
-            for name in ("privacy", "terms", "contact"):
-                self.assertContains(page, f'href="{reverse(name)}"', msg_prefix=url)
+            self.assertContains(self.client.get(url), f'href="{reverse("contact")}"', msg_prefix=url)
         self.client.force_login(office.user)
-        self.assertContains(self.client.get(reverse("office:home")), f'href="{reverse("privacy")}"')
+        self.assertContains(self.client.get(reverse("office:home")), f'href="{reverse("contact")}"')
 
     def test_booking_form_shows_the_privacy_line_before_reserve(self):
         create_sample_office()
@@ -48,7 +51,7 @@ class LegalPagesTests(PinnedTodayMixin, TestCase):
         page = self.client.get(reverse("search"))
         self.assertContains(page, "Do you run a rental office in Istanbul?")
         self.assertContains(page, f'href="{reverse("office:login")}">Office login</a>')
-        self.assertContains(page, f'href="{reverse("office:apply")}">List your cars</a>')
+        self.assertContains(page, f'href="{reverse("office:apply")}"')
         login = self.client.get(reverse("office:login"))
         self.assertContains(login, f'href="{reverse("office:apply")}"')
 

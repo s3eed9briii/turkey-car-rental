@@ -2,7 +2,7 @@
 
 {% block title %}Office login · Rota{% endblock %}
 
-{% block site_header %}{% include "rentals/topbar.html" with title="Office login" %}{% endblock %}
+{% block site_header %}{% include "rentals/topbar.html" %}{% endblock %}
 
 {% block content %}
 <div class="narrow-page">
@@ -18,6 +18,5 @@
     {% include "rentals/field.html" with field=form.password type="password" autocomplete="current-password" focus=form.first_error_field %}
     <button type="submit" class="button">Log in</button>
   </form>
-  <p class="hint office-apply-link">New office? <a href="{% url 'office:apply' %}">List your cars</a></p>
 </div>
 {% endblock %}

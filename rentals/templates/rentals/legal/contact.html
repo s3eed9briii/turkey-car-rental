@@ -2,7 +2,7 @@
 
 {% block title %}Contact · Rota{% endblock %}
 
-{% block site_header %}{% include "rentals/topbar.html" with title="Help" %}{% endblock %}
+{% block site_header %}{% include "rentals/topbar.html" %}{% endblock %}
 
 {% block content %}
 <article class="narrow-page legal">
@@ -10,6 +10,11 @@
   <p>Questions about a booking, an office or your data? Write to us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>. We answer in English.</p>
   <p>For the car itself (pickup time, the car, the deposit), the rental office is quickest: its phone is in your confirmation email.</p>
   <p>To cancel a booking, use the private link in your confirmation email.</p>
-  <p>Rental office? <a href="{% url 'office:apply' %}">List your cars</a> or <a href="{% url 'office:login' %}">log in</a>.</p>
+  <ul class="help-links">
+    <li><a href="{% url 'privacy' %}"><strong>Privacy notice</strong><span>What we keep about you, and why</span></a></li>
+    <li><a href="{% url 'terms' %}"><strong>Terms of use</strong><span>Booking, cancelling and the offices</span></a></li>
+    <li><a href="{% url 'office:apply' %}"><strong>List your cars</strong><span>For rental offices in Istanbul</span></a></li>
+    <li><a href="{% url 'office:login' %}"><strong>Office login</strong><span>For offices already on Rota</span></a></li>
+  </ul>
 </article>
 {% endblock %}

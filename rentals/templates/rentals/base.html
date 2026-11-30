@@ -21,12 +21,6 @@
   <main>
     {% block content %}{% endblock %}
   </main>
-  <footer class="site-footer">
-    <a href="{% url 'privacy' %}">Privacy</a>
-    <a href="{% url 'terms' %}">Terms</a>
-    <a href="{% url 'contact' %}">Contact</a>
-    <a href="{% url 'office:apply' %}">List your cars</a>
-  </footer>
   {% block bottom_nav %}
     {# An app-style menu bar: along the bottom on phones, floating in the middle on a laptop. #}
     <nav class="tab-bar" aria-label="Main">

@@ -2,9 +2,13 @@
 
 {% block title %}Block dates · {{ car.name }} · Rota{% endblock %}
 
+{% block office_title %}{% endblock %}
+{% block office_left %}<a class="round-button" href="{% url 'office:car_edit' car.pk %}" aria-label="Back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>{% endblock %}
+
 {% block office_content %}
 <div class="narrow-page">
-  <p class="back-link"><a href="{% url 'office:car_edit' car.pk %}">← {{ car.name }}</a></p>
   <h1>Block dates</h1>
   <p class="lead">Tourists can't book {{ car.name }} on blocked days. The first and last day are included.</p>
 

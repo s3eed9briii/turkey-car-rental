@@ -2,9 +2,13 @@
 
 {% block title %}Remove block · Rota{% endblock %}
 
+{% block office_title %}{% endblock %}
+{% block office_left %}<a class="round-button" href="{% url 'office:car_blocks' car.pk %}" aria-label="Back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>{% endblock %}
+
 {% block office_content %}
 <div class="narrow-page">
-  <p class="back-link"><a href="{% url 'office:car_blocks' car.pk %}">← Block dates</a></p>
   <h1>Remove this block?</h1>
   <p class="lead">{{ car.name }} can be booked again from {{ block.first_day|date:"D j M" }} to {{ block.last_day|date:"D j M" }}.</p>
   <form method="post" class="booking-form">

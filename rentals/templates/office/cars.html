@@ -2,11 +2,18 @@
 
 {% block title %}Your cars · Rota{% endblock %}
 
+{% block office_title %}{% endblock %}
+{% block office_left %}<a class="round-button" href="{% url 'office:home' %}" aria-label="Back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>{% endblock %}
+
 {% block office_content %}
-<div class="section-head">
+<div class="row-head">
   <h1>Your cars</h1>
   {% if office.status == "approved" %}
-    <a class="button button-inline" href="{% url 'office:car_add' %}">Add a car</a>
+    <a class="plus-button plus-button-label" href="{% url 'office:car_add' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add a car</span>
+    </a>
   {% endif %}
 </div>
 <section class="office-section" aria-label="Cars">

@@ -24,7 +24,7 @@ class OfficeJourneyTests(TestCase):
         # 1. Mehmet signs up: he is on his home page at once; Saeed is emailed.
         with self.captureOnCommitCallbacks(execute=True):
             home = self.client.post(APPLY_URL, VALID, follow=True)
-        self.assertContains(home, "<h1>Bosphorus Rent</h1>", html=True)
+        self.assertContains(home, "<h1 class=\"office-hello\">Merhaba, Bosphorus Rent</h1>", html=True)
         office = Office.objects.get()
         self.assertEqual(mail.outbox[-1].to, ["saeed@example.com"])
         self.assertEqual(mail.outbox[-1].subject, "New office joined: Bosphorus Rent")

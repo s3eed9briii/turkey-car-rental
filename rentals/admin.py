@@ -265,12 +265,34 @@ class CarAdmin(OwnerActionsMixin, admin.ModelAdmin):
     """Every office's cars, read-only: offices manage their own cars. The owner can
     remove a listing with a reason (R20, AD-6); its bookings stay valid (AD-3)."""
 
-    list_display = ["name", "office", status_pill, "daily_rate_try", "transmission", "seats",
-                    "removed_by", "removed_reason"]
+    list_display = ["car_and_office", "details", "price", "listing"]
+    list_select_related = ["office"]
     list_filter = ["status", "office"]
     search_fields = ["name", "office__name"]
     actions = ["remove_listings"]
 
+
+    @admin.display(description="Car", ordering="name")
+    def car_and_office(self, car):
+        return format_html("<strong>{}</strong><br><span class=\"rota-sub\">{}</span>", car.name, car.office.name)
+
+    @admin.display(description="Details")
+    def details(self, car):
+        return format_html("{}<br><span class=\"rota-sub\">{} seats</span>", car.transmission, car.seats)
+
+    @admin.display(description="Price", ordering="daily_rate_try")
+    def price(self, car):
+        return format_html("<strong>{} TRY</strong><br><span class=\"rota-sub\">a day</span>", f"{car.daily_rate_try:,}")
+
+    @admin.display(description="Status", ordering="status")
+    def listing(self, car):
+        """The status pill; for a removed car also who removed it and why."""
+        pill = status_pill(car)
+        if car.status != Car.Status.REMOVED:
+            return pill
+        who = car.get_removed_by_display() if car.removed_by else ""
+        why = f": {car.removed_reason}" if car.removed_reason else ""
+        return format_html("{}<br><span class=\"rota-sub\">by {}{}</span>", pill, who.lower() or "unknown", why)
 
     @admin.action(description="Remove selected listings (asks for a reason, emails the office)",
                   permissions=["owner"])

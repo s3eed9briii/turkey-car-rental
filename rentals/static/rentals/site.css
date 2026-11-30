@@ -1366,3 +1366,22 @@ body.sheet-open { overflow: hidden; }
 .reserve-photos img { border-radius: 18px; }
 .page-message { border-radius: 16px; }
 .narrow-page > .spec, .narrow-page > .office-line { text-align: center; }
+
+/* ---- Messages, v2: a soft tinted box with a round icon, no side line ---- */
+.page-message { display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center;
+  margin: 0 0 16px; padding: 14px 16px; border: 0; border-left: 0; border-radius: 18px; background: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(30, 34, 38, 0.05); font-size: 15px; font-weight: 600; color: var(--text); }
+.page-message > * { grid-column: 2; }
+.page-message::before { content: ""; grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--primary) no-repeat center / 16px 16px; }
+.page-message-error { background: #FBEDEC; }
+.page-message-error::before { background-color: var(--danger);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 6v8M12 18.5v.5'/%3E%3C/svg%3E"); }
+.page-message-success { background: #E8F0E2; }
+.page-message-success::before { background-color: var(--success);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.page-message:not(.page-message-error):not(.page-message-success)::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B5D334' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.page-message p { margin: 0; line-height: 1.4; }
+.page-message a { font-weight: 700; color: var(--text); margin-top: 0; }
+.page-message:focus { outline: none; }

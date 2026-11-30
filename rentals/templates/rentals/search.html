@@ -64,7 +64,7 @@
 <section class="home-section" aria-labelledby="brands-heading">
   <div class="row-head">
     <h2 id="brands-heading">Brands</h2>
-    <a href="{% url 'search' %}?change=1#search">See all <span aria-hidden="true">›</span></a>
+    <a class="see-all-strong" href="{% url 'search' %}?change=1#search">See all <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
   </div>
   <ul class="card-row">
     {% for name, count in brands %}
@@ -83,7 +83,7 @@
 <section class="home-section" aria-labelledby="districts-heading">
   <div class="row-head">
     <h2 id="districts-heading">Pick-up places</h2>
-    <a href="{% url 'map' %}">Map <span aria-hidden="true">›</span></a>
+    <a class="see-all-strong" href="{% url 'map' %}">Map <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
   </div>
   <ul class="card-row">
     {% for slug, title, line, picture in pickup_tiles %}
@@ -105,7 +105,7 @@
 <section class="home-section" aria-labelledby="cars-heading">
   <div class="row-head">
     <h2 id="cars-heading">Popular cars</h2>
-    <a href="{% url 'search' %}?change=1#search">See all <span aria-hidden="true">›</span></a>
+    <a class="see-all-strong" href="{% url 'search' %}?change=1#search">See all <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
   </div>
   {% if cars %}
     <ul class="tile-list">

@@ -1134,3 +1134,10 @@ main { padding-top: 4px; }
 .legal ul:not(.help-links) { list-style: none; padding-left: 0; }
 .legal .help-links a { justify-items: center; }
 .legal ul.help-links { padding-left: 0; }
+
+/* Home "See all" / "Map": a dark pill with a lime arrow, easy to spot */
+.row-head { align-items: center; }
+.row-head a.see-all-strong { display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px 8px 14px; border-radius: 999px;
+  background: var(--primary); color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.row-head a.see-all-strong:hover { background: #3A4046; }
+.see-all-strong svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }

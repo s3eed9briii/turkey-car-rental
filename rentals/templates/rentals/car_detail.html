@@ -14,6 +14,7 @@
     </a>
     {% include "rentals/logo_tile.html" %}
   </div>
+  {% if not pickup_date %}<div class="car-today">{% include "rentals/today_status.html" %}</div>{% endif %}
   <h1 class="car-title">{{ car.name }}</h1>
   <p class="car-sub">{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %}</p>
   <div class="gallery" aria-label="Photos of {{ car.name }}">

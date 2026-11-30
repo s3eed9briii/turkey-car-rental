@@ -1443,3 +1443,16 @@ body.map-page { padding-bottom: 0 !important; overflow: hidden; height: 100vh; h
 .status.status-unavailable { background: #FBEDEC; color: var(--danger); }
 .status-unavailable .status-dot { background: var(--danger); }
 .car-card-unavailable .unavailable-message { margin: 10px 0 0; text-align: center; font-weight: 700; color: var(--danger); }
+
+/* Today's status pill on home tiles, the car list without dates and the car page */
+.car-tile-name .status { margin: 0 0 6px; }
+.car-tile-name { display: grid; justify-items: start; }
+.car-today { margin: 4px 0 6px; }
+.car-today .status { margin: 0; }
+.status { max-width: 100%; white-space: normal; text-align: left; }
+.status-unavailable { white-space: nowrap; }
+/* Car tiles: the name column may shrink, so a long status pill never widens the card */
+.car-tile-head { grid-template-columns: minmax(0, 1fr) 132px; }
+.car-tile-photo { width: 132px; height: 86px; }
+.car-tile .status { font-size: 12px; }
+.car-tile-name h3 { overflow-wrap: anywhere; }

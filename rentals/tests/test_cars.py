@@ -219,3 +219,30 @@ class BrandTests(PinnedTodayMixin, TestCase):
         tomorrow = "2026-12-02"
         response = self.client.get("/", {"brand": "Toyota", "pickup_date": "2026-12-01", "return_date": tomorrow})
         self.assertIn("brand=Toyota", response["Location"])
+
+
+class TodayStatusTests(PinnedTodayMixin, TestCase):
+    """Without picking dates, a car says whether it's free today or when it's free again."""
+
+    def setUp(self):
+        super().setUp()  # today is 1 Dec 2026
+        self.car = create_sample_office().cars.get(name="Toyota Corolla")
+
+    def test_free_from_skips_back_to_back_bookings_and_blocks(self):
+        from datetime import date
+        from rentals.booking import add_block, free_from
+        self.assertEqual(free_from(self.car, date(2026, 12, 1)), date(2026, 12, 1))
+        book(self.car, date(2026, 12, 1), date(2026, 12, 3))
+        add_block(self.car, date(2026, 12, 3), date(2026, 12, 4))
+        self.assertEqual(free_from(self.car, date(2026, 12, 1)), date(2026, 12, 5))
+
+    def test_home_and_car_page_show_rented_until(self):
+        from datetime import date
+        book(self.car, date(2026, 12, 1), date(2026, 12, 3))
+        home = self.client.get(reverse("search"))
+        self.assertContains(home, "Free from Thu 3 Dec")
+        self.assertContains(home, "Available today")  # the other cars
+        page = self.client.get(reverse("car_detail", args=[self.car.pk]))
+        self.assertContains(page, "Free from Thu 3 Dec")
+        browse = self.client.get(reverse("car_list"))
+        self.assertContains(browse, "Free from Thu 3 Dec")

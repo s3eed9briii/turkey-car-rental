@@ -11,7 +11,7 @@ from django.views.decorators.cache import never_cache
 
 from ..booking import (
     BookingUnavailable, CarNotListed, PriceChanged, TooLateToCancel,
-    cancel_reservation, create_reservation, is_available, taken_periods, with_availability,
+    add_today_status, cancel_reservation, create_reservation, is_available, taken_periods, with_availability,
 )
 from ..districts import AIRPORTS, ASIAN_SIDE, DISTRICT_CENTRES, DISTRICT_NAMES, DISTRICTS, POPULAR
 from ..forms import DetailsForm, ReservationForm, SearchForm
@@ -126,6 +126,7 @@ def home_page(request, form):
     cars = list(listed.select_related("office").prefetch_related("photos").order_by("-id")[:HOME_CARS])
     for car in cars:
         car.daily_usd = try_to_usd(car.daily_rate_try)
+    add_today_status(cars)
     return render(request, "rentals/search.html", {
         "form": form,
         "cars": cars,
@@ -173,6 +174,7 @@ def browse_cars(request):
         car.daily_usd = try_to_usd(car.daily_rate_try)
         car.detail_url = reverse("car_detail", args=[car.id])
         cars.append(car)
+    add_today_status(cars)
     keep = {k: v for k, v in (("district", district), ("brand", brand)) if v}
     return render(request, "rentals/car_list.html", {
         "cars": cars,
@@ -469,6 +471,7 @@ def car_detail(request, car_id):
     car = get_object_or_404(Car.objects.listed().select_related("office").prefetch_related("photos"), pk=car_id)
     car.daily_usd = try_to_usd(car.daily_rate_try)
     dates = SearchForm(request.GET) if any(k in request.GET for k in ("pickup_date", "return_date")) else None
+    add_today_status([car])
     context = {"car": car, "photos": list(car.photos.all()), "form": dates or SearchForm(),
                "brand": brand_of(car.name)}
     if dates is not None and dates.is_valid():

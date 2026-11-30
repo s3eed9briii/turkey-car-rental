@@ -57,6 +57,35 @@ def taken_periods(car, pickup_date, return_date):
     return sorted(periods, key=lambda p: p[1])
 
 
+def free_from(car, day):
+    """The first day from `day` on when the car can be picked up (not booked, not closed),
+    or None when it's taken for the whole next year."""
+    from datetime import timedelta
+    horizon = day + timedelta(days=366)
+    taken = sorted(
+        [(r.pickup_date, r.return_date) for r in overlapping(car, day, horizon)]
+        + [(b.first_day, b.last_day + timedelta(days=1)) for b in overlapping_blocks(car, day, horizon)]
+    )
+    start = day
+    moved = True
+    while moved:  # back-to-back bookings and blocks: keep moving past whatever covers `start`
+        moved = False
+        for first, end in taken:  # each covers [first, end): the car is out on those days
+            if first <= start < end:
+                start, moved = end, True
+    return start if start < horizon else None
+
+
+def add_today_status(cars, today=None):
+    """Mark each car with today's status: car.free_today, and car.free_from when it's out now."""
+    from django.utils import timezone
+    today = today or timezone.localdate()
+    for car in cars:
+        car.free_from = free_from(car, today)
+        car.free_today = car.free_from == today
+    return cars
+
+
 def is_available(car, pickup_date, return_date):
     """No booking and no block overlaps these dates: the one check pages and bookings use."""
     return not (overlapping(car, pickup_date, return_date).exists()

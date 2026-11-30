@@ -4,6 +4,7 @@ Include with: car (with daily_usd), rent_url, detail_url.{% endcomment %}
 <article class="car-tile">
   <div class="car-tile-head">
     <div class="car-tile-name">
+      {% include "rentals/today_status.html" %}
       <h3>{{ car.name }}</h3>
       <p>{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %}</p>
     </div>

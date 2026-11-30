@@ -1,4 +1,5 @@
 {% extends "rentals/base.html" %}
+{% load rentals_extras %}
 
 {% block title %}List your cars · Rota{% endblock %}
 
@@ -17,7 +18,7 @@
     <div class="field">
       <label class="label" for="{{ form.district.id_for_label }}">District</label>
       <div class="select-wrap">
-        <select class="select{% if form.district.errors %} input-error{% endif %}" name="{{ form.district.html_name }}"
+        <select class="select{% if form.district.errors %} input-error{% endif %}" name="{{ form.district.html_name }}" data-district-picker
                 id="{{ form.district.id_for_label }}"
                 {% if form.district.errors %}aria-invalid="true" aria-describedby="id_district-error"{% endif %}
                 {% if form.first_error_field == "district" %}autofocus{% endif %}>
@@ -38,4 +39,6 @@
     <button type="submit" class="button">Create office account</button>
   </form>
 </div>
+{{ district_picker|json_script:"district-picker-data" }}
+<script src="{% static_v 'rentals/district_picker.js' %}" defer></script>
 {% endblock %}

@@ -56,7 +56,7 @@
       '<div class="district-sheet-backdrop" data-close></div>' +
       '<div class="district-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="district-sheet-title">' +
         '<div class="district-sheet-head"><span class="district-sheet-grip" aria-hidden="true"></span>' +
-          '<h2 id="district-sheet-title">Pick-up place</h2>' +
+          '<h2 id="district-sheet-title">' + esc(data.title || "Pick-up place") + '</h2>' +
           '<button type="button" class="district-sheet-close" data-close aria-label="Close">' + CLOSE + "</button></div>" +
         '<label class="district-search">' + SEARCH +
           '<input type="search" placeholder="Search a district or airport" autocomplete="off" aria-label="Search a district or airport"></label>' +
@@ -68,14 +68,15 @@
     var search = sheet.querySelector("input");
 
     function rowHtml(r, icon) {
-      var cars = r.cars ? '<span class="district-cars">' + r.cars + (r.cars === 1 ? " car" : " cars") + "</span>"
-                        : '<span class="district-cars is-none">No cars yet</span>';
+      var cars = r.cars === undefined ? ""  // the office sign-up lists districts without counts
+               : r.cars ? '<span class="district-cars">' + r.cars + (r.cars === 1 ? " car" : " cars") + "</span>"
+               : '<span class="district-cars is-none">No cars yet</span>';
       return '<button type="button" class="district-row" data-value="' + esc(r.value) + '" data-search="' +
         esc(plain(r.name + " " + r.sub)) + '">' + '<span class="district-row-icon">' + icon + "</span>" +
         '<span class="district-row-text"><strong>' + esc(r.name) + "</strong>" + (r.sub ? "<span>" + esc(r.sub) + "</span>" : "") +
         "</span>" + cars + "</button>";
     }
-    var html = '<div class="district-group">' + rowHtml(data.all, GLOBE) + "</div>";
+    var html = data.all ? '<div class="district-group">' + rowHtml(data.all, GLOBE) + "</div>" : "";
     data.groups.forEach(function (g) {
       // "Popular" repeats districts listed below it, so it steps aside while searching.
       html += '<div class="district-group' + (g.title === "Popular" ? " is-shortcut" : "") + '"><h3>' + esc(g.title) + "</h3>" +

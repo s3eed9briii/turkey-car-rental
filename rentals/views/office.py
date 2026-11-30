@@ -36,7 +36,8 @@ def apply(request):
             login(request, office.user, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, "Welcome to Rota! Add your first car to start getting bookings.")
             return redirect("office:home")
-    return render(request, "office/apply.html", {"form": form})
+    from .tourist import district_picker_data
+    return render(request, "office/apply.html", {"form": form, "district_picker": district_picker_data(for_office=True)})
 
 
 

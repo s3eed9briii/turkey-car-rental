@@ -93,20 +93,24 @@ def map_page(request):
                                                 else settings.GOOGLE_MAPS_JS_KEY})
 
 
-def district_picker_data():
-    """What the district picker sheet lists: groups of districts with how many cars each has."""
+def district_picker_data(for_office=False):
+    """What the district picker sheet lists: groups of districts with how many cars each has.
+    For an office signing up: no "All of Istanbul" row and no car counts."""
     counts = dict(Car.objects.listed().exclude(office__district="").values("office__district")
                   .annotate(n=Count("id")).values_list("office__district", "n"))
 
     def row(slug, name=None, sub=None):
         label = DISTRICT_NAMES[slug]
         main, _, extra = label.partition(" (")
-        return {"value": slug, "name": name or main, "sub": sub if sub is not None else extra.rstrip(")"),
-                "cars": counts.get(slug, 0)}
+        row = {"value": slug, "name": name or main, "sub": sub if sub is not None else extra.rstrip(")")}
+        if not for_office:
+            row["cars"] = counts.get(slug, 0)
+        return row
 
     others = [slug for slug, _ in DISTRICTS]
     return {
-        "all": {"value": "", "name": "All of Istanbul", "sub": "Every district", "cars": sum(counts.values())},
+        "title": "Your district" if for_office else "Pick-up place",
+        "all": None if for_office else {"value": "", "name": "All of Istanbul", "sub": "Every district", "cars": sum(counts.values())},
         "groups": [
             {"title": "Airports", "rows": [row(s, n, sub) for s, n, sub in AIRPORTS]},
             {"title": "Popular", "rows": [row(s) for s in POPULAR]},

@@ -16,7 +16,7 @@
     <p class="spec office-line">{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %} · <span class="nowrap">Permit {{ car.office.permit_number }}</span></p>
   </div>
   {% if car.available %}
-    <span class="status"><span class="status-dot" aria-hidden="true"><i></i></span>Available</span>
+    <span class="status"><span class="status-dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 8.3l2.3 2.2 4.7-5"/></svg></span>Available</span>
   {% endif %}
 </div>
 

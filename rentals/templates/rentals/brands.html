@@ -1,0 +1,30 @@
+{% extends "rentals/base.html" %}
+{% load rentals_extras %}
+
+{% block title %}Brands · Rota{% endblock %}
+
+{% block site_header %}{% include "rentals/topbar.html" with title="Brands" %}{% endblock %}
+
+{% block content %}
+<div class="narrow-page brands-page">
+  <h1 class="visually-hidden">Brands</h1>
+  <p class="hint brands-intro">Every car brand on Rota. Tap one to see its cars.</p>
+  {% if brands %}
+    <ul class="brand-grid">
+      {% for name, count in brands %}
+        <li>
+          <a class="brand-tile" href="{% url 'car_list' %}?brand={{ name|urlencode }}">
+            {% with logo=name|brand_logo %}
+              <span class="brand-circle{% if logo %} has-logo{% endif %}" aria-hidden="true">{% if logo %}<img src="{{ logo }}" alt="" width="34" height="34">{% else %}{{ name|first|upper }}{% endif %}</span>
+            {% endwith %}
+            <strong>{{ name }}</strong>
+            <span class="mini-count">{{ count }} car{{ count|pluralize }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="hint brands-intro">No cars yet. Brands appear here as soon as rental offices add cars.</p>
+  {% endif %}
+</div>
+{% endblock %}

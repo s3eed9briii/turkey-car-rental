@@ -16,6 +16,7 @@ urlpatterns = [
     path("account/", views.account, name="account"),
     path("trips/", views.trips, name="trips"),  # old address: goes to My account
     path("map/", views.map_page, name="map"),
+    path("brands/", views.brands_page, name="brands"),
     path("privacy/", views.legal_page, {"page": "privacy"}, name="privacy"),
     path("terms/", views.legal_page, {"page": "terms"}, name="terms"),
     path("contact/", views.legal_page, {"page": "contact"}, name="contact"),

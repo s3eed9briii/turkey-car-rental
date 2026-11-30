@@ -1409,3 +1409,14 @@ body.map-page { padding-bottom: 0 !important; overflow: hidden; height: 100vh; h
   background: #FBEDEC; color: var(--danger); font-size: 14px; font-weight: 800; white-space: nowrap; }
 .unavailable-badge::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--danger) no-repeat center / 12px 12px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }
+
+/* Brands page: a grid of brand tiles */
+.brands-intro { text-align: center; margin: 4px 0 16px; }
+.brand-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 560px) { .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.brand-tile { display: grid; justify-items: center; gap: 6px; padding: 16px 8px; border-radius: 22px; background: #FFFFFF;
+  color: var(--text); text-decoration: none; text-align: center; transition: transform 0.15s, box-shadow 0.15s; }
+.brand-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(30, 34, 38, 0.08); }
+.brand-tile .brand-circle { width: 60px; height: 60px; border: 0; background: #F2F3F1; font-size: 24px; font-weight: 800; }
+.brand-tile .brand-circle.has-logo img { width: 34px; height: 34px; }
+.brand-tile strong { font-size: 15px; }

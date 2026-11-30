@@ -80,6 +80,11 @@ def map_points():
     return points
 
 
+def brands_page(request):
+    """Every car brand on Rota, with its logo and how many cars; a brand opens its cars."""
+    return render(request, "rentals/brands.html", {"brands": brands_of(Car.objects.listed())})
+
+
 def map_page(request):
     """The Map tab: every district with cars on a full-screen map."""
     return render(request, "rentals/map.html", {"map_points": map_points(),

@@ -204,6 +204,10 @@ class BrandTests(PinnedTodayMixin, TestCase):
         page = self.client.get("/")
         self.assertContains(page, "Brands")
         self.assertContains(page, 'href="/cars/?brand=Toyota"')  # straight to the cars, no dates needed
+        self.assertContains(page, f'href="{reverse("brands")}">See all')
+        brands = self.client.get(reverse("brands"))
+        self.assertContains(brands, "Toyota")
+        self.assertContains(brands, 'href="/cars/?brand=Toyota"')
 
     def test_brand_search_lists_only_that_brand(self):
         page = self.client.get(car_list_url() + "&brand=Toyota")

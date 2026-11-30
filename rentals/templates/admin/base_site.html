@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% load static %}
+{% load static rentals_extras %}
 {% comment %}The owner's admin in Rota's look: logo, Graphite & Lime colours, the site's fonts.{% endcomment %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Rota admin{% endblock %}
@@ -9,7 +9,7 @@
 
 {% block extrastyle %}{{ block.super }}
 <link rel="icon" href="{% static 'rentals/favicon.svg' %}" type="image/svg+xml">
-<link rel="stylesheet" href="{% static 'rentals/admin.css' %}">
+<link rel="stylesheet" href="{% static_v 'rentals/admin.css' %}">
 {% endblock %}
 
 {% block branding %}

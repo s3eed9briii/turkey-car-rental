@@ -33,7 +33,7 @@ class BaseDesignTests(TestCase):
 
     def test_page_links_the_stylesheet_and_django_finds_it(self):
         response = self.client.get(car_list_url())
-        self.assertContains(response, 'href="/static/rentals/site.css"')
+        self.assertContains(response, 'href="/static/rentals/site.css?v=')  # versioned: phones fetch updates at once
         self.assertIsNotNone(finders.find("rentals/site.css"))
 
     def test_stylesheet_defines_the_graphite_and_lime_colours(self):
@@ -59,7 +59,7 @@ class BaseDesignTests(TestCase):
 
     def test_date_fields_use_rotas_calendar(self):
         response = self.client.get("/")
-        self.assertContains(response, 'src="/static/rentals/calendar.js" defer')
+        self.assertContains(response, 'src="/static/rentals/calendar.js?v=')
         self.assertContains(response, "data-calendar", count=2)  # pickup and return
         self.assertIsNotNone(finders.find("rentals/calendar.js"))
 

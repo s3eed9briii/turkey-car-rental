@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static rentals_extras %}<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Rota">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="stylesheet" href="{% static 'rentals/site.css' %}">
-  <script src="{% static 'rentals/calendar.js' %}" defer></script>
+  <link rel="stylesheet" href="{% static_v 'rentals/site.css' %}">
+  <script src="{% static_v 'rentals/calendar.js' %}" defer></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
   {% block splash %}{% endblock %}

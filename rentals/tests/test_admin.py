@@ -102,7 +102,7 @@ class OwnerDashboardTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         Office.objects.create(name="New", address="A", phone="1", email="new@example.com", permit_number="P")
         EmailLog.objects.create(to="x@example.com", subject="S", body="B", status=EmailLog.Status.FAILED)
         page = self.client.get(reverse("admin:index"))
-        self.assertContains(page, "/static/rentals/admin.css")
+        self.assertContains(page, "/static/rentals/admin.css?v=")
         self.assertContains(page, "Needs you")
         self.assertContains(page, "new offices this week (check their permits)")
         self.assertContains(page, "emails that failed to send")

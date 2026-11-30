@@ -1312,3 +1312,9 @@ body.sheet-open { overflow: hidden; }
 }
 .calendar.calendar-up { top: auto; bottom: 100%; margin: 0 0 6px; }
 .field .calendar.calendar-up { bottom: calc(100% - 22px); }  /* the label sits above the field: open just above the box */
+/* Map card: only one of photo / grey car, and nothing wider than the card */
+.mcc-photo.is-placeholder[hidden], .mcc-photo[hidden] { display: none; }
+.map-car-card { box-sizing: border-box; overflow: hidden; }
+.mcc-body { display: grid; grid-template-columns: 104px minmax(0, 1fr); justify-content: center; }
+.mcc-specs li, .mcc-price { white-space: nowrap; }
+.mcc-text h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

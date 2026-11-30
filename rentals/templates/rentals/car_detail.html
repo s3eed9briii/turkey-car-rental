@@ -87,8 +87,10 @@
         var button = document.getElementById("show-google-map");
         button.addEventListener("click", function () {
           var box = document.getElementById("place-map");
+          // Take Google's map out of its <template> first: the template sits inside the box.
+          var map = document.getElementById("google-map").content.cloneNode(true);
           box.innerHTML = "";
-          box.appendChild(document.getElementById("google-map").content.cloneNode(true));
+          box.appendChild(map);
           box.classList.add("is-google");
           button.hidden = true;
         });

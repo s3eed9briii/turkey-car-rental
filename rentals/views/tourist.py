@@ -22,9 +22,11 @@ DATES_TAKEN = "taken"  # reserve.html turns these into the message
 CAR_GONE = "gone"
 
 
-def dates_query(pickup_date, return_date, district=""):
+def dates_query(pickup_date, return_date, district="", brand=""):
     """The search as a URL query, e.g. "district=kadikoy&pickup_date=2026-12-04&return_date=2026-12-06"."""
     query = {"district": district} if district else {}
+    if brand:
+        query["brand"] = brand
     query.update({"pickup_date": pickup_date.isoformat(), "return_date": return_date.isoformat()})
     return urlencode(query)
 
@@ -78,7 +80,8 @@ def map_page(request):
 
 def home_page(request, form):
     """The home page: search card, quick districts and a few of the cars on Rota."""
-    cars = list(Car.objects.listed().select_related("office").prefetch_related("photos").order_by("-id")[:HOME_CARS])
+    listed = Car.objects.listed()
+    cars = list(listed.select_related("office").prefetch_related("photos").order_by("-id")[:HOME_CARS])
     for car in cars:
         car.daily_usd = try_to_usd(car.daily_rate_try)
     return render(request, "rentals/search.html", {
@@ -86,6 +89,7 @@ def home_page(request, form):
         "cars": cars,
         "pickup_tiles": PICKUP_TILES,
         "map_points": map_points(),
+        "brands": brands_of(listed),
     })
 
 
@@ -104,7 +108,7 @@ def search(request):
     form = SearchForm(request.GET)
     if form.is_valid():
         query = dates_query(form.cleaned_data["pickup_date"], form.cleaned_data["return_date"],
-                            form.cleaned_data["district"])
+                            form.cleaned_data["district"], form.cleaned_data["brand"])
         return redirect(f"{reverse('car_list')}?{query}")
     # Show the page again with the friendly errors and the dates kept.
     return home_page(request, form)
@@ -120,6 +124,7 @@ def car_list(request):
     pickup_date = form.cleaned_data["pickup_date"]
     return_date = form.cleaned_data["return_date"]
     district = form.cleaned_data["district"]
+    brand = form.cleaned_data["brand"]
     query = dates_query(pickup_date, return_date)
 
     # Each car with a flag, from the same overlap rule the booking uses (booking.py),
@@ -128,13 +133,16 @@ def car_list(request):
     listed = Car.objects.listed().select_related("office").prefetch_related("photos")
     if district:
         listed = listed.filter(office__district=district)
+    if brand:
+        listed = listed.filter(name__istartswith=f"{brand} ")
     for car in with_availability(listed, pickup_date, return_date):
         car.available = not (car.booked or car.blocked)
         add_prices(car, pickup_date, return_date)
         car.reserve_url = f"{reverse('reserve', args=[car.id])}?{query}"
+        car.detail_url = f"{reverse('car_detail', args=[car.id])}?{query}"
         cars.append(car)
 
-    change_dates_url = f"{reverse('search')}?change=1&{dates_query(pickup_date, return_date, district)}"
+    change_dates_url = f"{reverse('search')}?change=1&{dates_query(pickup_date, return_date, district, brand)}"
     return render(
         request,
         "rentals/car_list.html",
@@ -146,6 +154,8 @@ def car_list(request):
             "change_dates_url": change_dates_url,
             "district_name": DISTRICT_NAMES.get(district, ""),
             "all_istanbul_url": f"{reverse('car_list')}?{query}",
+            "brand": brand,
+            "all_brands_url": f"{reverse('car_list')}?{dates_query(pickup_date, return_date, district)}",
         },
     )
 
@@ -301,3 +311,43 @@ def trips(request):
     upcoming = sorted((r for r in mine if r.return_date >= today), key=lambda r: r.pickup_date)
     past = sorted((r for r in mine if r.return_date < today), key=lambda r: r.pickup_date, reverse=True)
     return render(request, "rentals/trips.html", {"upcoming": upcoming, "past": past})
+
+
+def brand_of(name):
+    """A car's brand: the first word of its name ("Toyota Corolla" -> "Toyota")."""
+    return name.split()[0] if name.split() else ""
+
+
+def brands_of(cars):
+    """Brands among these cars, most cars first: [("Toyota", 3), ...]."""
+    counts = {}
+    for name in cars.values_list("name", flat=True):
+        brand = brand_of(name)
+        if brand:
+            counts[brand] = counts.get(brand, 0) + 1
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+
+
+def car_detail(request, car_id):
+    """One car: photos, specs, the office and where it is, and the price for the chosen dates."""
+    car = get_object_or_404(Car.objects.listed().select_related("office").prefetch_related("photos"), pk=car_id)
+    car.daily_usd = try_to_usd(car.daily_rate_try)
+    dates = SearchForm(request.GET) if any(k in request.GET for k in ("pickup_date", "return_date")) else None
+    context = {"car": car, "photos": list(car.photos.all()), "form": dates or SearchForm(),
+               "brand": brand_of(car.name)}
+    if dates is not None and dates.is_valid():
+        pickup_date, return_date = dates.cleaned_data["pickup_date"], dates.cleaned_data["return_date"]
+        add_prices(car, pickup_date, return_date)
+        query = dates_query(pickup_date, return_date)
+        context.update({
+            "pickup_date": pickup_date, "return_date": return_date,
+            "days": rental_days(pickup_date, return_date),
+            "available": is_available(car, pickup_date, return_date),
+            "reserve_url": f"{reverse('reserve', args=[car.id])}?{query}",
+        })
+    slug = car.office.district
+    if slug in DISTRICT_CENTRES:
+        lat, lng = DISTRICT_CENTRES[slug]
+        context["map_points"] = [{"name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": 1,
+                                  "url": f"{reverse('search')}?change=1&district={slug}#search"}]
+    return render(request, "rentals/car_detail.html", context)

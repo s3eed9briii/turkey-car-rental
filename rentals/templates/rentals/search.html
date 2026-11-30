@@ -37,6 +37,10 @@
       {% endfor %}
     </div>
 
+    {% if form.brand.value %}
+      <input type="hidden" name="brand" value="{{ form.brand.value }}">
+      <p class="hint brand-chosen">Only <strong>{{ form.brand.value }}</strong> cars · <a href="{% url 'search' %}#search">All brands</a></p>
+    {% endif %}
     {# Focus goes to the first date with an error (the form works out which). #}
     <div class="field-row">
       {% include "rentals/field.html" with field=form.pickup_date type="date" focus=form.first_error_field %}
@@ -46,6 +50,23 @@
     <button type="submit" class="button">Search cars</button>
   </form>
 </div>
+
+{% if brands %}
+<section class="home-section" aria-labelledby="brands-heading">
+  <h2 id="brands-heading">Brands</h2>
+  <ul class="brand-row">
+    {% for name, count in brands %}
+      <li>
+        <a class="brand" href="{% url 'search' %}?change=1&amp;brand={{ name|urlencode }}#search">
+          <span class="brand-circle" aria-hidden="true">{{ name|first }}</span>
+          <strong>{{ name }}</strong>
+          <span>{{ count }} car{{ count|pluralize }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 
 <section class="home-section" aria-labelledby="districts-heading">
   <h2 id="districts-heading">Where do you want the car?</h2>
@@ -101,7 +122,7 @@
   <ul class="car-strip">
     {% for car in cars %}
       <li class="strip-card">
-        <a href="{% url 'search' %}?change=1&amp;district={{ car.office.district }}#search">
+        <a href="{% url 'car_detail' car.pk %}">
           {% with photo=car.photos.all|first %}
             {% if photo %}
               <div class="photo-slot has-photo"><img src="{{ photo.image.url }}" alt="{{ car.name }}, photo 1" loading="lazy"></div>

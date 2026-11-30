@@ -30,7 +30,7 @@ class BookingFormTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
 
     def test_car_list_reserve_links_to_the_form_with_the_dates(self):
         response = self.client.get(self.list_url)
-        self.assertContains(response, f'<a class="button" href="{self.url.replace("&", "&amp;")}">Reserve</a>', html=True)
+        self.assertContains(response, f'<a class="button" href="{self.url.replace("&", "&amp;")}">Rent now</a>', html=True)
 
     def test_open_form_shows_car_dates_and_total(self):
         response = self.client.get(self.url)

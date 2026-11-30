@@ -812,3 +812,55 @@ body:has(.tab-bar) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 .leaflet-container { font-family: var(--sans); }
 @media (min-width: 768px) { .map-card { height: 340px; } .map-full { height: calc(100vh - 230px); } }
 .leaflet-marker-icon.map-pin { display: grid; place-items: center; box-sizing: border-box; }  /* Leaflet sets display: block */
+
+/* ---- Car page (car_detail.html) ---- */
+.header-back { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+.header-back svg { width: 24px; height: 24px; fill: none; stroke: #FFFFFF; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.header-back:hover { background: #3A4046; }
+.car-page main { max-width: 720px; margin-inline: auto; }
+.gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 12px; -webkit-overflow-scrolling: touch; }
+.gallery img, .gallery-empty { flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 16 / 10; object-fit: cover;
+  border-radius: 12px; background: #ECEDEA; }
+.gallery-empty { margin: 0; position: relative; }
+.gallery-count { margin: 6px 0 0; text-align: center; font-size: 13px; color: var(--text-muted); }
+.car-title { margin: 16px 0 2px; font-size: 26px; font-weight: 800; }
+.car-sub { margin: 0; color: var(--text-muted); }
+.car-section-title { margin: 24px 0 10px; font-size: 16px; font-weight: 800; }
+.spec-boxes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.spec-boxes li { display: grid; gap: 4px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.spec-boxes .label { font-size: 10px; }
+.spec-boxes strong { font-size: 14px; line-height: 1.25; }
+.office-box { display: grid; gap: 2px; padding: 14px; margin-bottom: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.map-small { height: 180px; }
+.car-dates { margin: 0; }
+.price-bar { position: fixed; left: 0; right: 0; bottom: calc(66px + env(safe-area-inset-bottom)); z-index: 25;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px var(--gutter-phone);
+  background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(30, 34, 38, 0.08); }
+.price-bar strong { display: block; font-size: 18px; font-weight: 800; }
+.price-bar strong small { font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.price-bar span { font-size: 13px; color: var(--text-muted); }
+.price-bar .button { flex: none; }
+.car-page-body { padding-bottom: 90px; }
+@media (min-width: 768px) {
+  .price-bar { left: 50%; right: auto; bottom: 88px; width: 680px; transform: translateX(-50%);
+    border: 1px solid var(--line); border-radius: 14px; }
+  .spec-boxes { grid-template-columns: repeat(6, 1fr); }
+}
+
+/* Car list: Rent now and Details side by side */
+.card-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.card-actions .button-secondary { min-height: 48px; }
+.brand-filter { margin: 0 0 8px; font-size: 14px; }
+.brand-filter a { color: var(--text); }
+
+/* Home: brand circles */
+.brand-row { list-style: none; margin: 0 calc(-1 * var(--gutter-phone)); padding: 2px var(--gutter-phone) 6px; display: flex; gap: 14px;
+  overflow-x: auto; justify-content: flex-start; }
+.brand { display: grid; justify-items: center; gap: 4px; width: 72px; color: var(--text); text-decoration: none; text-align: center; }
+.brand-circle { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--surface);
+  border: 1px solid var(--line); font-size: 22px; font-weight: 800; color: var(--primary); }
+.brand:hover .brand-circle { border-color: var(--primary); }
+.brand strong { font-size: 13px; font-weight: 700; }
+.brand span:last-child { font-size: 11px; color: var(--text-muted); }
+@media (min-width: 768px) { .brand-row { justify-content: center; margin: 0; padding: 2px 0 6px; } }
+.gallery { align-items: flex-start; } .gallery img { width: 100%; height: auto; max-height: 60vh; }  /* keep each photo 16:10, never taller */

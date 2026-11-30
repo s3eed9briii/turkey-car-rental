@@ -11,6 +11,9 @@
     <span class="tag">{{ days }} day{{ days|pluralize }}</span>
     <a class="change-dates" href="{{ change_dates_url }}">Change search</a>
   </div>
+  {% if brand %}
+    <p class="brand-filter">Showing <strong>{{ brand }}</strong> cars · <a href="{{ all_brands_url }}">Show all brands</a></p>
+  {% endif %}
   <p class="usd-note">Prices in USD are approximate.</p>
 
   {% if not cars %}
@@ -24,12 +27,18 @@
       {% if car.available %}
         <li class="car-card">
           {% include "rentals/car_card_body.html" %}
-          <a class="button" href="{{ car.reserve_url }}">Reserve</a>
+          <div class="card-actions">
+            <a class="button" href="{{ car.reserve_url }}">Rent now</a>
+            <a class="button-secondary button-link" href="{{ car.detail_url }}">Details</a>
+          </div>
         </li>
       {% else %}
         <li class="car-card car-card-unavailable" aria-label="{{ car.name }}, not available for these dates">
           {% include "rentals/car_card_body.html" %}
-          <button type="button" class="button" disabled>Reserve</button>
+          <div class="card-actions">
+            <button type="button" class="button" disabled>Rent now</button>
+            <a class="button-secondary button-link" href="{{ car.detail_url }}">Details</a>
+          </div>
           <p class="unavailable-message">Not available for these dates</p>
         </li>
       {% endif %}

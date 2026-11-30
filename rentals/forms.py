@@ -60,7 +60,10 @@ class SearchForm(FirstErrorMixin, forms.Form):
     )
 
     # The query keys this form reads; any other key (e.g. utm_source) is ignored.
-    KEYS = ("district", "pickup_date", "return_date")
+    # Optional: only cars of this brand (the first word of the car's name, e.g. "Toyota").
+    brand = forms.CharField(required=False, max_length=30)
+
+    KEYS = ("district", "brand", "pickup_date", "return_date")
 
     def clean_pickup_date(self):
         pickup_date = self.cleaned_data["pickup_date"]

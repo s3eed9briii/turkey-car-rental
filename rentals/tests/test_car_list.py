@@ -41,7 +41,8 @@ class CarAvailabilityTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
     def assert_free_card(self, html):
         self.assertIn('class="status-dot"', html)
         self.assertIn("Available", html)
-        self.assertIn("Reserve", html)
+        self.assertIn("Rent now", html)
+        self.assertIn(">Details</a>", html)
         self.assertNotIn("disabled", html)
         self.assertNotIn("car-card-unavailable", html)
 

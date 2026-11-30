@@ -135,3 +135,57 @@ class DistrictSearchTests(PinnedTodayMixin, TestCase):
         page = self.client.get(car_list_url() + "&district=sile")
         self.assertContains(page, "No cars in Şile for these dates yet.")
         self.assertContains(page, "See all of Istanbul")
+
+
+class CarPageTests(PinnedTodayMixin, TestCase):
+    """The car page (Figma 'Car page'): photos, specs, office, price bar."""
+
+    def setUp(self):
+        super().setUp()  # today is 1 Dec 2026
+        self.car = create_sample_office().cars.get(name="Toyota Corolla")
+        self.url = reverse("car_detail", args=[self.car.pk])
+
+    def test_without_dates_shows_the_daily_price_and_asks_for_dates(self):
+        page = self.client.get(self.url)
+        for text in ("<h1 class=\"car-title\">Toyota Corolla</h1>", "Gearbox", "Automatic", "Deposit", "5,000 TRY",
+                     "Bosphorus Rent", "Rental permit TR-34-0001", "1,450 TRY", "Pick dates", "See the price"):
+            self.assertContains(page, text)
+        self.assertContains(page, 'id="map-points"')
+
+    def test_with_dates_shows_the_total_and_rent_now(self):
+        page = self.client.get(self.url + f"?pickup_date={FRI_4}&return_date={SUN_6}")
+        self.assertContains(page, "2,900 TRY")
+        self.assertContains(page, reverse("reserve", args=[self.car.pk]) + f"?pickup_date={FRI_4}&amp;return_date={SUN_6}")
+
+    def test_with_dates_taken_says_so(self):
+        from .helpers import book
+        book(self.car, FRI_4, SUN_6)
+        page = self.client.get(self.url + f"?pickup_date={FRI_4}&return_date={SUN_6}")
+        self.assertContains(page, "Not available for these dates")
+        self.assertNotContains(page, ">Rent now</a>")
+
+    def test_an_unlisted_car_is_404(self):
+        Car.objects.filter(pk=self.car.pk).update(status=Car.Status.REMOVED)
+        self.assertEqual(self.client.get(self.url).status_code, 404)
+
+
+class BrandTests(PinnedTodayMixin, TestCase):
+    def setUp(self):
+        super().setUp()
+        create_sample_office()
+
+    def test_home_shows_brands_with_counts(self):
+        page = self.client.get("/")
+        self.assertContains(page, "Brands")
+        self.assertContains(page, "?change=1&amp;brand=Toyota#search")
+
+    def test_brand_search_lists_only_that_brand(self):
+        page = self.client.get(car_list_url() + "&brand=Toyota")
+        self.assertContains(page, "Toyota Corolla")
+        self.assertNotContains(page, "Renault Clio")
+        self.assertContains(page, "Show all brands")
+
+    def test_search_keeps_the_brand(self):
+        tomorrow = "2026-12-02"
+        response = self.client.get("/", {"brand": "Toyota", "pickup_date": "2026-12-01", "return_date": tomorrow})
+        self.assertIn("brand=Toyota", response["Location"])

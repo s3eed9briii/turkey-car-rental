@@ -761,9 +761,12 @@ h1 {
 .tab-bar a[aria-current="page"] svg { stroke: var(--primary); fill: #F0F6D6; }
 body:has(.tab-bar) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 @media (min-width: 768px) {
-  .tab-bar { display: none; }
-  body:has(.tab-bar) { padding-bottom: 0; }
-  .header-trips { display: inline-block; }
+  /* Laptop too: the same four tabs, as a floating bar in the middle. */
+  .tab-bar { left: 50%; right: auto; bottom: 16px; width: 440px; transform: translateX(-50%);
+    border: 1px solid var(--line); border-radius: 16px; padding: 6px 8px; box-shadow: 0 8px 24px rgba(30, 34, 38, 0.12); }
+  .tab-bar a { border-radius: 10px; padding: 6px 0; }
+  .tab-bar a:hover { background: var(--background); color: var(--primary); }
+  body:has(.tab-bar) { padding-bottom: 96px; }
 }
 
 .tiles { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 640px; }

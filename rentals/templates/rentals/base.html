@@ -31,10 +31,7 @@
       <span class="visually-hidden">Rota</span>
     </a>
     <div class="header-right">
-      {% block header_extra %}
-        {# Laptop: "My trips" at the right; phones have the menu bar at the bottom. #}
-        <a class="header-trips" href="{% url 'trips' %}">My trips</a>
-      {% endblock %}
+      {% block header_extra %}{% endblock %}
     </div>
   </header>
   <main>
@@ -47,7 +44,7 @@
     <a href="{% url 'office:apply' %}">List your cars</a>
   </footer>
   {% block bottom_nav %}
-    {# Phones: an app-style menu bar, always one thumb away. #}
+    {# An app-style menu bar: along the bottom on phones, floating in the middle on a laptop. #}
     <nav class="tab-bar" aria-label="Main">
       <a href="{% url 'search' %}"{% if request.resolver_match.url_name == "search" %} aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home

@@ -15,6 +15,10 @@
       var map = L.map(box, {scrollWheelZoom: false, zoomControl: true, attributionControl: true});
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
+        // OpenStreetMap refuses map pictures when it can't see which website asks. Our
+        // pages send no address to other sites, so the map sends just the site name
+        // (e.g. https://rota.com.tr), never the page or its private links.
+        referrerPolicy: "strict-origin-when-cross-origin",
         attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>",
       }).addTo(map);
 

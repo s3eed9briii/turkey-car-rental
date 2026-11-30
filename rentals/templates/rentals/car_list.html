@@ -1,22 +1,35 @@
 {% extends "rentals/base.html" %}
+{% load rentals_extras %}
 
 {% block title %}Cars · Rota{% endblock %}
 
 {% block site_header %}{% include "rentals/topbar.html" with title="Cars" %}{% endblock %}
 
 {% block content %}
-  <div class="date-summary">
-    <div class="date-summary-text">
-      <p class="label">{% if district_name %}{{ district_name }}{% else %}All of Istanbul{% endif %} · Your dates</p>
-      <h1 class="dates">{{ pickup_date|date:"D j M" }} → {{ return_date|date:"D j M" }}</h1>
+  {# The search at a glance: where, when, how long, and the brand if one was picked. #}
+  <section class="trip-summary" aria-label="Your search">
+    <p class="trip-place">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      {% if district_name %}{{ district_name }}{% else %}All of Istanbul{% endif %}
+    </p>
+    <h1 class="trip-dates">{{ pickup_date|date:"D j M" }} <span aria-hidden="true">→</span><span class="visually-hidden">to</span> {{ return_date|date:"D j M" }}</h1>
+    <p class="trip-days">{{ days }} day{{ days|pluralize }}</p>
+    <div class="trip-actions">
+      {% if brand %}
+        <span class="brand-chip">
+          {% with logo=brand|brand_logo %}{% if logo %}<img src="{{ logo }}" alt="" width="18" height="18">{% endif %}{% endwith %}
+          {{ brand }} only
+          <a href="{{ all_brands_url }}" aria-label="Show all brands">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></a>
+        </span>
+      {% endif %}
+      <a class="trip-change" href="{{ change_dates_url }}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
+        Change search
+      </a>
     </div>
-    <span class="tag">{{ days }} day{{ days|pluralize }}</span>
-    <a class="change-dates" href="{{ change_dates_url }}">Change search</a>
-  </div>
-  {% if brand %}
-    <p class="brand-filter">Showing <strong>{{ brand }}</strong> cars · <a href="{{ all_brands_url }}">Show all brands</a></p>
-  {% endif %}
-  <p class="usd-note">Prices in USD are approximate.</p>
+  </section>
+  <p class="usd-note trip-note">Prices in USD are approximate.</p>
 
   {% if not cars %}
     <div class="page-message page-message-error" role="status">

@@ -1269,3 +1269,23 @@ body.sheet-open { overflow: hidden; }
 
 /* Photo credit (free-licence demo photos) */
 .photo-credit { margin: 6px 0 0; text-align: center; font-size: 11px; color: var(--text-muted); }
+
+/* ---- Car list: the search summary card ---- */
+.trip-summary { display: grid; justify-items: center; gap: 6px; margin: 4px auto 6px; padding: 18px 16px; max-width: 560px;
+  border-radius: 24px; background: #FFFFFF; text-align: center; }
+.trip-place { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 12px 5px 8px; border-radius: 999px;
+  background: #EEF5D2; font-size: 13px; font-weight: 700; }
+.trip-place svg { width: 16px; height: 16px; fill: none; stroke: var(--text); stroke-width: 2; }
+.trip-dates { margin: 4px 0 0; font-size: 24px; font-weight: 800; letter-spacing: -0.3px; }
+.trip-dates span[aria-hidden] { color: var(--text-muted); font-weight: 600; }
+.trip-days { margin: 0; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.trip-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.trip-actions .brand-chip { background: #F2F3F1; color: var(--text); padding-left: 10px; }
+.trip-actions .brand-chip img { width: 18px; height: 18px; object-fit: contain; }
+.trip-actions .brand-chip a { background: #FFFFFF; }
+.trip-actions .brand-chip svg { stroke: var(--text); }
+.trip-change { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: var(--primary);
+  color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none; }
+.trip-change:hover { background: #3A4046; }
+.trip-change svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.trip-note { text-align: center; margin: 6px 0 14px; }

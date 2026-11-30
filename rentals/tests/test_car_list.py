@@ -88,13 +88,14 @@ class CarAvailabilityTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
 
     def test_summary_shows_dates_and_days(self):
         response = self.get_list()
-        self.assertContains(response, "Istanbul · Your dates")
-        self.assertContains(response, "Fri 4 Dec → Sun 6 Dec")
-        self.assertContains(response, '<span class="tag">2 days</span>', html=True)
+        self.assertContains(response, "All of Istanbul")
+        self.assertContains(response, "Fri 4 Dec")
+        self.assertContains(response, "Sun 6 Dec")
+        self.assertContains(response, '<p class="trip-days">2 days</p>', html=True)
 
     def test_one_day_rental_says_1_day(self):
         response = self.get_list(FRI_4, SAT_5)
-        self.assertContains(response, '<span class="tag">1 day</span>', html=True)
+        self.assertContains(response, '<p class="trip-days">1 day</p>', html=True)
 
     def test_change_dates_opens_search_with_dates_filled_in(self):
         response = self.get_list()

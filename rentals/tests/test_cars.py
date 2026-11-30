@@ -130,13 +130,14 @@ class DistrictSearchTests(PinnedTodayMixin, TestCase):
         page = self.client.get(car_list_url() + "&district=kadikoy")
         self.assertContains(page, "Kadikoy Car")
         self.assertNotContains(page, "Taksim Car")
-        self.assertContains(page, "Kadıköy · Your dates")
+        self.assertContains(page, "Kadıköy")
+        self.assertNotContains(page, "All of Istanbul</p>")
 
     def test_all_of_istanbul_shows_every_car(self):
         page = self.client.get(car_list_url())
         self.assertContains(page, "Kadikoy Car")
         self.assertContains(page, "Taksim Car")
-        self.assertContains(page, "All of Istanbul · Your dates")
+        self.assertContains(page, "All of Istanbul")
 
     def test_an_empty_district_offers_all_of_istanbul(self):
         page = self.client.get(car_list_url() + "&district=sile")
@@ -207,7 +208,7 @@ class BrandTests(PinnedTodayMixin, TestCase):
         page = self.client.get(car_list_url() + "&brand=Toyota")
         self.assertContains(page, "Toyota Corolla")
         self.assertNotContains(page, "Renault Clio")
-        self.assertContains(page, "Show all brands")
+        self.assertContains(page, 'aria-label="Show all brands"')
 
     def test_search_keeps_the_brand(self):
         tomorrow = "2026-12-02"

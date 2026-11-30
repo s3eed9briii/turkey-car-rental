@@ -15,25 +15,28 @@
 {% block branding %}
 <div id="site-name">
   <a href="{% url 'admin:index' %}" class="rota-admin-brand">
-    <svg class="logo" viewBox="0 0 95 52" width="62" height="34" aria-hidden="true" focusable="false">
-      <text x="0" y="40" class="logo-letters">r</text>
-      <circle cx="37" cy="26" r="13" fill="none" stroke="#B5D334" stroke-width="5"/>
-      <circle cx="37" cy="26" r="3" fill="#FFFFFF"/>
-      <path d="M37 13 V23 M26 33 L34 28 M48 33 L40 28" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
-      <text x="53" y="40" class="logo-letters">ta</text>
+    <svg class="rota-admin-tile" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" focusable="false">
+      <rect width="64" height="64" rx="16" fill="#23272B"/>
+      <circle cx="32" cy="32" r="16" fill="none" stroke="#B5D334" stroke-width="6"/>
+      <circle cx="32" cy="32" r="4.5" fill="#FFFFFF"/>
+      <path d="M32 16 V27.5 M18 40 L28 34.5 M46 40 L36 34.5" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
     </svg>
-    <span class="rota-admin-label">Owner</span>
+    <span class="rota-admin-name">Rota <span class="rota-admin-label">Owner</span></span>
   </a>
 </div>
 {% endblock %}
 
-{% block welcome-msg %}<span class="rota-hello">Hi, {% firstof user.get_short_name user.get_username %}</span>{% endblock %}
+{% block welcome-msg %}<span class="rota-hello">Merhaba, {% firstof user.get_short_name user.get_username %}</span>{% endblock %}
 
 {% block userlinks %}
-  <a class="rota-pill-link" href="/" target="_blank" rel="noopener">View site</a>
+  <a class="rota-round" href="/" target="_blank" rel="noopener" aria-label="View site" title="View site">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+  </a>
   <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
     {% csrf_token %}
-    <button type="submit" class="rota-pill-link">Log out</button>
+    <button type="submit" class="rota-round" aria-label="Log out" title="Log out">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9"/></svg>
+    </button>
   </form>
 {% endblock %}
 

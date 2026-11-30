@@ -1,3 +1,4 @@
+<p class="rota-dash-hello">Merhaba! Here is Rota today.</p>
 <section class="rota-dash" aria-labelledby="todo-heading">
   <h2 id="todo-heading">Needs you</h2>
   <div class="rota-cards">
@@ -5,7 +6,7 @@
       <a class="rota-card {% if item.number %}rota-{{ item.kind }}{% endif %}" href="{{ item.url }}">
         <span class="rota-number">{{ item.number }}</span>
         <span class="rota-what">{{ item.what }}</span>
-        {% if item.number %}<span class="rota-go">{{ item.go }} →</span>{% endif %}
+        {% if item.number %}<span class="rota-go">{{ item.go }} <span aria-hidden="true">›</span></span>{% endif %}
       </a>
     {% endfor %}
   </div>
@@ -19,7 +20,7 @@
       <a class="rota-card" href="{{ item.url }}">
         <span class="rota-number">{{ item.number }}</span>
         <span class="rota-what">{{ item.what }}</span>
-        <span class="rota-go">{{ item.go }} →</span>
+        <span class="rota-go">{{ item.go }} <span aria-hidden="true">›</span></span>
       </a>
     {% endfor %}
   </div>

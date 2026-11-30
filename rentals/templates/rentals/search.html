@@ -12,6 +12,7 @@
     <summary class="search-pill">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <span>Where and when?</span>
+      <svg class="search-pill-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </summary>
     <div class="search-card">
       <h1 class="search-card-title">Find a car for your trip</h1>
@@ -19,7 +20,7 @@
       <form method="get" action="{% url 'search' %}" novalidate class="search-form">
         <div class="field">
           <label class="label" for="{{ form.district.id_for_label }}">{{ form.district.label }}</label>
-          <div class="select-wrap">
+          <div class="select-wrap with-icon icon-pin">
             <select class="select{% if form.district.errors %} input-error{% endif %}" name="{{ form.district.html_name }}"
                     id="{{ form.district.id_for_label }}"
                     aria-describedby="{% if form.district.errors %}id_district-error{% else %}district-hint{% endif %}">
@@ -36,10 +37,16 @@
         </div>
         {% if form.brand.value %}
           <input type="hidden" name="brand" value="{{ form.brand.value }}">
-          <p class="hint brand-chosen">Only <strong>{{ form.brand.value }}</strong> cars · <a href="{% url 'search' %}">All brands</a></p>
+          <p class="brand-chosen">
+            <span class="brand-chip">{{ form.brand.value }} only
+              <a href="{% url 'search' %}" aria-label="Show all brands">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></a>
+            </span>
+            <a class="brand-chip-all" href="{% url 'search' %}">All brands</a>
+          </p>
         {% endif %}
         {# Focus goes to the first date with an error (the form works out which). #}
-        <div class="field-row">
+        <div class="field-row date-pair">
           {% include "rentals/field.html" with field=form.pickup_date type="date" focus=form.first_error_field %}
           {% include "rentals/field.html" with field=form.return_date type="date" focus=form.first_error_field %}
         </div>

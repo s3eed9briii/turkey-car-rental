@@ -63,6 +63,11 @@ ALLOWED_HOSTS = [
     for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
     if host.strip()
 ]
+# On your PC (debug on, no list given): accept any address, so your phone can open
+# http://<your PC's address>:8000 on the same Wi-Fi without setting DJANGO_ALLOWED_HOSTS.
+# The live site always runs with debug off and its own list.
+if DEBUG and not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ['*']
 
 # On the live site (HTTPS), only send login and form cookies over HTTPS.
 SESSION_COOKIE_SECURE = not DEBUG

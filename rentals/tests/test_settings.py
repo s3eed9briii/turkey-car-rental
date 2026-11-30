@@ -55,8 +55,8 @@ class SettingsTests(SimpleTestCase):
     def test_on_your_pc_nothing_needs_setting(self):
         settings = load_settings()
         self.assertTrue(settings["debug"])
-        # Empty: with debug on, Django itself allows localhost, 127.0.0.1 and [::1].
-        self.assertEqual(settings["hosts"], [])
+        # Any address with debug on, so a phone on the same Wi-Fi can open the PC's site.
+        self.assertEqual(settings["hosts"], ["*"])
         self.assertTrue(settings["uses_development_key"])
         self.assertFalse(settings["secure_cookies"])
         self.assertEqual(settings["trusted_origins"], [])

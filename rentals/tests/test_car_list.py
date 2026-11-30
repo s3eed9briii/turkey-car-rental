@@ -50,7 +50,8 @@ class CarAvailabilityTests(SampleCarsMixin, PinnedTodayMixin, TestCase):
         self.assertIn("car-card-unavailable", html)
         self.assertIn("disabled", html)
         self.assertIn('<p class="unavailable-message">Not available for these dates</p>', html)
-        self.assertNotIn("status-dot", html)
+        self.assertIn("status-unavailable", html)  # a red "Not available" pill
+        self.assertNotIn(">Available<", html)
 
     def test_no_bookings_means_every_car_is_available(self):
         response = self.get_list()

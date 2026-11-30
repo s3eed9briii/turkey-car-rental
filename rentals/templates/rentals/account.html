@@ -42,22 +42,47 @@
     {% endif %}
   </section>
 
-  <section class="account-section" aria-labelledby="details-heading">
-    <h2 id="details-heading">My details</h2>
-    <p class="hint">We fill these in for you when you book.</p>
-    <form method="post" novalidate class="booking-form">
-      {% csrf_token %}
-      {% include "rentals/field.html" with field=form.name type="text" autocomplete="name" focus=focus_field %}
-      {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=focus_field %}
-      <button type="submit" class="button">Save details</button>
-    </form>
-    {% if details %}
+  {% comment %}
+  No details yet: "Create your account" with the form. With details: the account (name, email)
+  and Edit (the same form, folded away) and Sign out. All of it stays on this phone; no password.
+  {% endcomment %}
+  {% if details %}
+    <section class="account-section account-card" aria-labelledby="details-heading">
+      <h2 id="details-heading">Your account</h2>
+      <dl class="account-rows">
+        <div><dt>Name</dt><dd>{{ details.name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ details.email }}</dd></div>
+      </dl>
+      <p class="hint">We fill these in for you when you book.</p>
+      <details class="account-edit"{% if form.is_bound and form.errors %} open{% endif %}>
+        <summary class="account-edit-button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
+          Edit details
+        </summary>
+        <form method="post" novalidate class="booking-form">
+          {% csrf_token %}
+          {% include "rentals/field.html" with field=form.name type="text" autocomplete="name" focus=focus_field %}
+          {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=focus_field %}
+          <button type="submit" class="button">Save changes</button>
+        </form>
+      </details>
       <form method="post" class="forget-form">
         {% csrf_token %}
-        <button type="submit" name="action" value="forget" class="link-button">Remove my details from this phone</button>
+        <button type="submit" name="action" value="forget" class="link-button">Sign out on this phone</button>
       </form>
-    {% endif %}
-  </section>
+    </section>
+  {% else %}
+    <section class="account-section" aria-labelledby="details-heading">
+      <h2 id="details-heading">Create your account</h2>
+      <p class="hint">Just your name and email: we fill them in when you book, so it takes one tap. No password.</p>
+      <form method="post" novalidate class="booking-form">
+        {% csrf_token %}
+        {% include "rentals/field.html" with field=form.name type="text" autocomplete="name" focus=focus_field %}
+        {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=focus_field %}
+        <button type="submit" class="button">Create account</button>
+      </form>
+    </section>
+  {% endif %}
 
 </div>
 {% endblock %}

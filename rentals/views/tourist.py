@@ -384,12 +384,12 @@ def account(request):
     if request.method == "POST":
         if request.POST.get("action") == "forget":
             request.session.pop("my_details", None)
-            messages.success(request, "Your details are removed from this phone.")
+            messages.success(request, "You're signed out on this phone.")
             return redirect("account")
         form = DetailsForm(request.POST)
         if form.is_valid():
             request.session["my_details"] = {"name": form.cleaned_data["name"], "email": form.cleaned_data["email"]}
-            messages.success(request, "Your details are saved.")
+            messages.success(request, "Your details are saved." if details else "Your account is ready.")
             return redirect("account")
     else:
         form = DetailsForm(initial=details)

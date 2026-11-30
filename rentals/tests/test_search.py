@@ -160,6 +160,15 @@ class CarListNeedsDatesTests(TestCase):
         self.assertTrue(quote["available"])
         self.assertEqual(quote["total"], "2,900 TRY")
         self.assertIn("2 days", quote["summary"])
+        from rentals.booking import add_block
+        from datetime import date
+        add_block(car, date(2030, 1, 11), date(2030, 1, 11))
+        taken = self.client.get(url, {"pickup_date": "2030-01-10", "return_date": "2030-01-12"}).json()
+        self.assertFalse(taken["available"])
+        self.assertEqual(taken["taken"], ["Closed by the office: Fri 11 Jan → Fri 11 Jan"])
+        page = self.client.get(reverse("car_detail", args=[car.pk]), {"pickup_date": "2030-01-10", "return_date": "2030-01-12"})
+        self.assertContains(page, "Closed by the office: Fri 11 Jan → Fri 11 Jan")
+        self.assertContains(page, 'class="unavailable-badge"')
         bad = self.client.get(url, {"pickup_date": "2030-01-12", "return_date": "2030-01-10"}).json()
         self.assertFalse(bad["ok"])
         self.assertIn("return date", bad["error"])

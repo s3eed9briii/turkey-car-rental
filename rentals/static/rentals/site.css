@@ -1398,4 +1398,14 @@ body.map-page { padding-bottom: 0 !important; overflow: hidden; height: 100vh; h
 /* Car page: message under the dates (e.g. booked on those days) */
 .quote-message { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--text-muted); }
 .quote-message:empty { display: none; }
+.quote-message:not(.page-message) { display: none; }
 .quote-message.is-error { color: var(--danger); }
+
+/* Car page: which days are taken, and a clear "Not available" badge in the price bar */
+.quote-message.page-message { margin: 14px 0 0; text-align: left; font-weight: 600; }
+.taken-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.taken-list li { padding: 6px 10px; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 700; color: var(--danger); }
+.unavailable-badge { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 10px 14px 10px 10px; border-radius: 14px;
+  background: #FBEDEC; color: var(--danger); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.unavailable-badge::before { content: ""; width: 20px; height: 20px; border-radius: 50%; background: var(--danger) no-repeat center / 12px 12px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E"); }

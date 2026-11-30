@@ -11,7 +11,7 @@ from django.views.decorators.cache import never_cache
 
 from ..booking import (
     BookingUnavailable, CarNotListed, PriceChanged, TooLateToCancel,
-    cancel_reservation, create_reservation, is_available, with_availability,
+    cancel_reservation, create_reservation, is_available, taken_periods, with_availability,
 )
 from ..districts import AIRPORTS, ASIAN_SIDE, DISTRICT_CENTRES, DISTRICT_NAMES, DISTRICTS, POPULAR
 from ..forms import DetailsForm, ReservationForm, SearchForm
@@ -425,6 +425,14 @@ def brands_of(cars):
     return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
 
 
+def taken_lines(car, pickup_date, return_date):
+    """["Booked: Thu 10 Dec → Sun 13 Dec", "Closed by the office: …"] for the car page."""
+    def day(d):
+        return f"{d:%a} {d.day} {d:%b}"
+    return [f"{'Booked' if kind == 'booked' else 'Closed by the office'}: {day(first)} → {day(last)}"
+            for kind, first, last in taken_periods(car, pickup_date, return_date)]
+
+
 def car_quote(request, car_id):
     """The car page asks this when the tourist picks dates: price and availability, as JSON,
     so the page updates without reloading."""
@@ -438,6 +446,7 @@ def car_quote(request, car_id):
     days = rental_days(pickup_date, return_date)
     return JsonResponse({
         "ok": True,
+        "taken": taken_lines(car, pickup_date, return_date),
         "total": f"{car.total_try:,} TRY",
         "summary": f"{days} day{'s' if days != 1 else ''} · {pickup_date.day} {pickup_date:%b} → {return_date.day} {return_date:%b}",
         "available": is_available(car, pickup_date, return_date),
@@ -462,6 +471,7 @@ def car_detail(request, car_id):
             "days": rental_days(pickup_date, return_date),
             "available": is_available(car, pickup_date, return_date),
             "reserve_url": f"{reverse('reserve', args=[car.id])}?{query}",
+            "taken": taken_lines(car, pickup_date, return_date),
         })
     # Where to pick the car up, for Google Maps: the office's address in its district.
     place = ", ".join(x for x in (car.office.address, short_district(car.office.get_district_display()), "İstanbul") if x)

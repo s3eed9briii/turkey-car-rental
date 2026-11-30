@@ -106,7 +106,7 @@
       </div>
       <button type="submit" class="button" data-no-js-only>See the price</button>
     </form>
-    <p class="quote-message" id="quote-message" role="status" aria-live="polite"></p>
+    <div class="quote-message{% if taken %} page-message page-message-error{% endif %}" id="quote-message" role="status" aria-live="polite">{% if taken %}<p><strong>Not free on all your days.</strong> Pick dates outside these:</p><ul class="taken-list">{% for t in taken %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}</div>
     <script>
       /* Picking both dates updates the price bar at once (no page reload);
          without JavaScript the "See the price" button does the same with a reload. */
@@ -124,12 +124,17 @@
                 {headers: {"Accept": "application/json"}})
             .then(function (r) { return r.json(); })
             .then(function (q) {
-              if (!q.ok) { message.textContent = q.error; message.className = "quote-message is-error"; return; }
-              message.textContent = q.available ? "" : "This car is booked on some of these days. Try other dates.";
-              message.className = "quote-message" + (q.available ? "" : " is-error");
+              if (!q.ok) { message.innerHTML = "<p>" + esc(q.error) + "</p>"; message.className = "quote-message page-message page-message-error"; return; }
+              if (q.available) {
+                message.innerHTML = ""; message.className = "quote-message";
+              } else {
+                message.className = "quote-message page-message page-message-error";
+                message.innerHTML = "<p><strong>Not free on all your days.</strong> Pick dates outside these:</p>" +
+                  "<ul class=\"taken-list\">" + q.taken.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+              }
               bar.innerHTML = '<div><strong>' + esc(q.total) + '</strong><span>' + esc(q.summary) + '</span></div>' +
                 (q.available ? '<a class="button button-inline" href="' + esc(q.reserve_url) + '">Rent now <span aria-hidden="true">›</span></a>'
-                             : '<span class="unavailable-message">Not available for these dates</span>');
+                             : '<span class="unavailable-badge">Not available</span>');
               history.replaceState(null, "", location.pathname + "?" + q.query + "#dates");
             })
             .catch(function () { form.querySelector("[data-no-js-only]").style.display = ""; });
@@ -151,7 +156,7 @@
     {% if available %}
       <a class="button button-inline" href="{{ reserve_url }}">Rent now <span aria-hidden="true">›</span></a>
     {% else %}
-      <span class="unavailable-message">Not available for these dates</span>
+      <span class="unavailable-badge">Not available</span>
     {% endif %}
   {% else %}
     <div>

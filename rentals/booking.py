@@ -49,6 +49,14 @@ def overlapping_blocks(car, pickup_date, return_date):
     return Block.objects.filter(_block_overlaps(pickup_date, return_date), car=car)
 
 
+def taken_periods(car, pickup_date, return_date):
+    """Why the car isn't free for these dates, in date order: ("booked", pickup, return) for
+    each booking and ("closed", first_day, last_day) for each block the office set."""
+    periods = [("booked", r.pickup_date, r.return_date) for r in overlapping(car, pickup_date, return_date)]
+    periods += [("closed", b.first_day, b.last_day) for b in overlapping_blocks(car, pickup_date, return_date)]
+    return sorted(periods, key=lambda p: p[1])
+
+
 def is_available(car, pickup_date, return_date):
     """No booking and no block overlaps these dates: the one check pages and bookings use."""
     return not (overlapping(car, pickup_date, return_date).exists()

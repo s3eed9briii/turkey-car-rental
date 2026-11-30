@@ -186,7 +186,8 @@ class CarPageTests(PinnedTodayMixin, TestCase):
         from .helpers import book
         book(self.car, FRI_4, SUN_6)
         page = self.client.get(self.url + f"?pickup_date={FRI_4}&return_date={SUN_6}")
-        self.assertContains(page, "Not available for these dates")
+        self.assertContains(page, "Not available")
+        self.assertContains(page, "Booked: Fri 4 Dec → Sun 6 Dec")  # which days exactly
         self.assertNotContains(page, ">Rent now</a>")
 
     def test_an_unlisted_car_is_404(self):

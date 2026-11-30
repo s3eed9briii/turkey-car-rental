@@ -1,0 +1,66 @@
+{% extends "rentals/base.html" %}
+{% load rentals_extras %}
+
+{% block title %}My account · Rota{% endblock %}
+
+{% block site_header %}{% include "rentals/topbar.html" %}{% endblock %}
+
+{% block content %}
+<div class="narrow-page account-page">
+  {% for message in messages %}
+    <div class="page-message" role="status"><p>{{ message }}</p></div>
+  {% endfor %}
+
+  <div class="account-head">
+    <span class="avatar" aria-hidden="true">{% if details.name %}{{ details.name|slice:":1"|upper }}{% else %}
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>{% endif %}</span>
+    <div>
+      <h1>{% if details.name %}{{ details.name }}{% else %}My account{% endif %}</h1>
+      <p class="hint">{% if details.email %}{{ details.email }}{% else %}No password needed: your details stay on this phone.{% endif %}</p>
+    </div>
+  </div>
+
+  <section class="account-section" aria-labelledby="trips-heading">
+    <h2 id="trips-heading">My trips</h2>
+    {% if upcoming or past %}
+      {% if upcoming %}
+        <h3 class="trips-heading">Upcoming</h3>
+        <ul class="trip-list">{% for r in upcoming %}{% include "rentals/trip_card.html" %}{% endfor %}</ul>
+      {% endif %}
+      {% if past %}
+        <h3 class="trips-heading">Past</h3>
+        <ul class="trip-list">{% for r in past %}{% include "rentals/trip_card.html" %}{% endfor %}</ul>
+      {% endif %}
+      <p class="hint trips-note">Bookings made on this phone. Booked somewhere else? Open the link in your confirmation email and it shows up here.</p>
+    {% else %}
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+        <p class="empty-title">No trips yet</p>
+        <p class="hint">When you book a car on this phone, it shows up here. Booked somewhere else? Open the link in your confirmation email.</p>
+        <a class="button button-inline" href="{% url 'search' %}">Find a car</a>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="account-section" aria-labelledby="details-heading">
+    <h2 id="details-heading">My details</h2>
+    <p class="hint">We fill these in for you when you book.</p>
+    <form method="post" novalidate class="booking-form">
+      {% csrf_token %}
+      {% include "rentals/field.html" with field=form.name type="text" autocomplete="name" focus=focus_field %}
+      {% include "rentals/field.html" with field=form.email type="email" autocomplete="email" focus=focus_field %}
+      <button type="submit" class="button">Save details</button>
+    </form>
+    {% if details %}
+      <form method="post" class="forget-form">
+        {% csrf_token %}
+        <button type="submit" name="action" value="forget" class="link-button">Remove my details from this phone</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <ul class="help-links account-links">
+    <li><a href="{% url 'contact' %}"><strong>Help</strong><span>Contact us, privacy and terms</span></a></li>
+  </ul>
+</div>
+{% endblock %}

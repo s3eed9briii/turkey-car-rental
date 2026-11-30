@@ -75,10 +75,25 @@
       {% if not read_only and photos|length < max_photos %}
         <form method="post" action="{% url 'office:photo_add' car.pk %}" enctype="multipart/form-data" class="photo-upload">
           {% csrf_token %}
-          <label class="label" for="id_photos">Add photos (1–5)</label>
-          <input class="input" type="file" name="photos" id="id_photos" accept="image/jpeg,image/png,image/webp" multiple>
-          <p class="hint">JPG, PNG or WebP, under 5 MB each.</p>
-          <button type="submit" class="button-secondary">Upload</button>
+          <input class="file-input" type="file" name="photos" id="id_photos" accept="image/jpeg,image/png,image/webp" multiple>
+          <label class="file-drop" for="id_photos">
+            <span class="file-drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            </span>
+            <strong>Add photos</strong>
+            <span class="file-drop-names" id="photo-names">Tap to choose up to 5 · JPG, PNG or WebP, under 5 MB each</span>
+          </label>
+          <button type="submit" class="button">Upload photos</button>
+          <script>
+            (function () {
+              var input = document.getElementById("id_photos");
+              var names = document.getElementById("photo-names");
+              input.addEventListener("change", function () {
+                var files = Array.prototype.map.call(input.files, function (f) { return f.name; });
+                if (files.length) names.textContent = files.length + (files.length === 1 ? " photo: " : " photos: ") + files.join(", ");
+              });
+            })();
+          </script>
         </form>
       {% endif %}
     </section>

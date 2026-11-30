@@ -24,17 +24,19 @@ class LegalPagesTests(PinnedTodayMixin, TestCase):
         self.assertContains(page, "hello@cars.example.com")
         self.assertContains(page, "Saeed Cars")
 
-    def test_help_holds_privacy_terms_and_office_links(self):
+    def test_help_holds_privacy_and_terms_but_not_office_links(self):
         help_page = self.client.get(reverse("contact"))
-        for name in ("privacy", "terms", "office:apply", "office:login"):
+        for name in ("privacy", "terms"):
             self.assertContains(help_page, f'href="{reverse(name)}"')
+        for name in ("office:apply", "office:login"):  # offices find these on the home page
+            self.assertNotContains(help_page, f'href="{reverse(name)}"')
 
     def test_every_page_reaches_help_from_its_menu_bar(self):
         create_sample_office()
         car = Car.objects.first()
         office = office_with_user("o@example.com")
         urls = [reverse("search"), car_list_url(), reverse("reserve", args=[car.pk]) + "?pickup_date=2026-12-04&return_date=2026-12-06",
-                reverse("privacy"), reverse("trips"), reverse("map")]
+                reverse("privacy"), reverse("account"), reverse("map")]
         for url in urls:
             self.assertContains(self.client.get(url), f'href="{reverse("contact")}"', msg_prefix=url)
         self.client.force_login(office.user)

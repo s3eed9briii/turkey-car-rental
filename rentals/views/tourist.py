@@ -13,7 +13,7 @@ from ..booking import (
     cancel_reservation, create_reservation, is_available, with_availability,
 )
 from ..districts import DISTRICT_CENTRES, DISTRICT_NAMES
-from ..forms import ReservationForm, SearchForm
+from ..forms import DetailsForm, ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
 
@@ -204,6 +204,7 @@ def reserve(request, car_id):
                 # redirect so a reload never books twice.
                 request.session["reservation_id"] = reservation.id
                 remember_trip(request, reservation)
+                request.session["my_details"] = {"name": reservation.name, "email": reservation.email}
                 return redirect("confirmation")
         else:
             # Also say if the price changed meanwhile, then carry the current one.
@@ -213,7 +214,8 @@ def reserve(request, car_id):
             # A field error: also say if the car is taken, so Anna isn't sent to fix a form that can't succeed.
             unavailable = "" if is_available(car, pickup_date, return_date) else DATES_TAKEN
     else:
-        form = ReservationForm(initial={"shown_total_try": car.total_try})
+        # Saved details (My account) fill the form in, so a returning tourist books in one tap.
+        form = ReservationForm(initial={**request.session.get("my_details", {}), "shown_total_try": car.total_try})
         # Opened for a car that's already taken (e.g. an old link): show the same message.
         unavailable = "" if is_available(car, pickup_date, return_date) else DATES_TAKEN
 
@@ -309,14 +311,39 @@ def remember_trip(request, reservation):
 
 
 @never_cache
-def trips(request):
-    """The tourist's bookings made or opened on this phone: upcoming first, then past."""
+def account(request):
+    """My account: the tourist's details and trips, kept on this phone (its session, 30 days).
+
+    Tourists have no password: the details only fill in the booking form next time.
+    """
+    details = request.session.get("my_details", {})
+    if request.method == "POST":
+        if request.POST.get("action") == "forget":
+            request.session.pop("my_details", None)
+            messages.success(request, "Your details are removed from this phone.")
+            return redirect("account")
+        form = DetailsForm(request.POST)
+        if form.is_valid():
+            request.session["my_details"] = {"name": form.cleaned_data["name"], "email": form.cleaned_data["email"]}
+            messages.success(request, "Your details are saved.")
+            return redirect("account")
+    else:
+        form = DetailsForm(initial=details)
+
     tokens = request.session.get("my_trips", [])
     today = timezone.localdate()
     mine = Reservation.objects.filter(cancel_token__in=tokens).select_related("car")
     upcoming = sorted((r for r in mine if r.return_date >= today), key=lambda r: r.pickup_date)
     past = sorted((r for r in mine if r.return_date < today), key=lambda r: r.pickup_date, reverse=True)
-    return render(request, "rentals/trips.html", {"upcoming": upcoming, "past": past})
+    return render(request, "rentals/account.html", {
+        "form": form, "details": details, "upcoming": upcoming, "past": past,
+        "focus_field": form.first_error_field if form.is_bound else None,
+    })
+
+
+def trips(request):
+    """Old "My trips" address: the trips are on My account now."""
+    return redirect("account")
 
 
 def brand_of(name):

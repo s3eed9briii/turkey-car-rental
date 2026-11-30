@@ -183,7 +183,7 @@ class MyTripsTests(TestCase):
 
     def test_a_booking_made_here_shows_in_my_trips(self):
         self.book(self.client)
-        page = self.client.get(reverse("trips"))
+        page = self.client.get(reverse("account"))
         self.assertContains(page, "Toyota Corolla")
         self.assertContains(page, "Upcoming")
         from rentals.models import Reservation
@@ -192,7 +192,7 @@ class MyTripsTests(TestCase):
     def test_another_phone_sees_nothing(self):
         from django.test import Client
         self.book(self.client)
-        page = Client().get(reverse("trips"))
+        page = Client().get(reverse("account"))
         self.assertContains(page, "No trips yet")
         self.assertNotContains(page, "Toyota Corolla")
 
@@ -202,12 +202,38 @@ class MyTripsTests(TestCase):
         self.book(Client())
         token = Reservation.objects.get().cancel_token
         self.client.get(reverse("booking", args=[token]))
-        self.assertContains(self.client.get(reverse("trips")), "Toyota Corolla")
+        self.assertContains(self.client.get(reverse("account")), "Toyota Corolla")
+
+    def test_old_trips_address_goes_to_my_account(self):
+        self.assertRedirects(self.client.get("/trips/"), reverse("account"))
+
+    def test_booking_saves_details_and_fills_the_next_booking_form(self):
+        self.book(self.client)
+        page = self.client.get(reverse("account"))
+        self.assertContains(page, "anna@example.com")
+        form = self.client.get(reverse("reserve", args=[self.car.pk]) + "?pickup_date=2030-02-10&return_date=2030-02-12")
+        self.assertContains(form, 'value="Anna"')
+        self.assertContains(form, 'value="anna@example.com"')
+
+    def test_details_can_be_saved_and_removed(self):
+        response = self.client.post(reverse("account"), {"name": "Lena", "email": "lena@example.com"})
+        self.assertRedirects(response, reverse("account"))
+        self.assertContains(self.client.get(reverse("account")), "lena@example.com")
+        self.client.post(reverse("account"), {"action": "forget"})
+        self.assertNotContains(self.client.get(reverse("account")), "lena@example.com")
+
+    def test_bad_email_is_not_saved(self):
+        page = self.client.post(reverse("account"), {"name": "Lena", "email": "nope"})
+        self.assertContains(page, "Please enter a valid email")
+        self.assertNotIn("my_details", self.client.session)
+
+    def test_the_logo_opens_my_account(self):
+        self.assertContains(self.client.get("/"), f'class="wordmark" href="{reverse("account")}"')
 
     def test_the_menu_bar_is_on_tourist_pages(self):
         page = self.client.get("/")
         self.assertContains(page, 'class="tab-bar"')
-        self.assertContains(page, f'href="{reverse("trips")}"')
+        self.assertContains(page, f'href="{reverse("account")}"')
 
 
 class MapTests(TestCase):

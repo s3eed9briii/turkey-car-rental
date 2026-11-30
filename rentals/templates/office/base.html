@@ -6,7 +6,7 @@ paused banner while the office is suspended. Pages fill the office_content block
 
 {% block site_header %}
 <header class="app-top">
-  {% block office_left %}{% include "rentals/logo_tile.html" %}{% endblock %}
+  {% block office_left %}{% url 'office:home' as office_home %}{% include "rentals/logo_tile.html" with logo_href=office_home logo_label="Office home" %}{% endblock %}
   <p class="app-top-title">{% block office_title %}Office{% endblock %}</p>
   <form method="post" action="{% url 'office:logout' %}" class="logout-form">
     {% csrf_token %}

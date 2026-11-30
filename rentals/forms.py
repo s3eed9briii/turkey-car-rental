@@ -102,6 +102,13 @@ class ReservationForm(FirstErrorMixin, forms.Form):
     shown_total_try = forms.IntegerField(required=False, widget=forms.HiddenInput)
 
 
+class DetailsForm(FirstErrorMixin, forms.Form):
+    """The tourist's name and email, kept on this phone to fill in the booking form."""
+
+    name = ReservationForm.base_fields["name"]
+    email = ReservationForm.base_fields["email"]
+
+
 DUPLICATE_EMAIL = "An account with this email already exists. Log in instead."
 
 

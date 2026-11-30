@@ -12,7 +12,8 @@ urlpatterns = [
     # The tourist's private link from the confirmation email (AD-9).
     path("booking/<str:token>/", views.booking, name="booking"),
     path("booking/<str:token>/cancel/", views.booking_cancel, name="booking_cancel"),
-    path("trips/", views.trips, name="trips"),
+    path("account/", views.account, name="account"),
+    path("trips/", views.trips, name="trips"),  # old address: goes to My account
     path("map/", views.map_page, name="map"),
     path("privacy/", views.legal_page, {"page": "privacy"}, name="privacy"),
     path("terms/", views.legal_page, {"page": "terms"}, name="terms"),

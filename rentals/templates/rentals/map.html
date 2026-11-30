@@ -31,14 +31,23 @@
   </div>
   {# The car card at the bottom; map.js fills it for the pin you tap. #}
   <div class="map-car-card" id="map-car-card" hidden>
-    <div class="car-tile-head">
-      <div class="car-tile-name"><h3 data-field="name"></h3><p data-field="district"></p></div>
-      <img class="car-tile-photo" data-field="photo" alt="" hidden>
-      <span class="car-tile-photo is-placeholder" data-field="placeholder" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</span>
+    <button type="button" class="mcc-close" aria-label="Close" data-field="close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+    </button>
+    <p class="mcc-place">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+      <span data-field="district"></span>
+    </p>
+    <div class="mcc-body">
+      <img class="mcc-photo" data-field="photo" alt="" hidden>
+      <span class="mcc-photo is-placeholder" data-field="placeholder" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</span>
+      <div class="mcc-text">
+        <h3 data-field="name"></h3>
+        <ul class="mcc-specs"><li data-field="transmission"></li><li data-field="seats"></li></ul>
+        <p class="mcc-price">from <strong data-field="price"></strong> / day</p>
+      </div>
     </div>
-    <ul class="car-tile-specs"><li data-field="transmission"></li><li data-field="seats"></li><li data-field="count"></li></ul>
-    <p class="car-tile-price"><strong data-field="price"></strong> / day</p>
-    <a class="button" data-field="link" href="#">See cars here</a>
+    <a class="button mcc-button" data-field="link" href="#"><span data-field="count"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
   </div>
 </div>
 {% endblock %}

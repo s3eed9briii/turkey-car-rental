@@ -1182,3 +1182,26 @@ main { padding-top: 4px; }
 .place-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .button.place-button svg { stroke: var(--accent); }
 .place-note { margin: 8px 0 0; text-align: center; font-size: 13px; }
+
+/* ---- Map car card, v2: compact, with a close button ---- */
+.map-car-card { gap: 10px; padding: 16px 16px 14px; text-align: center; box-shadow: 0 12px 32px rgba(30, 34, 38, 0.16); max-width: 440px; margin-inline: auto; }
+.mcc-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: #F2F3F1; color: var(--text); cursor: pointer; }
+.mcc-close:hover { background: #E6E8E4; }
+.mcc-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.mcc-place { justify-self: center; display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 12px 5px 8px;
+  border-radius: 999px; background: #EEF5D2; font-size: 13px; font-weight: 700; color: var(--text); }
+.mcc-place svg { width: 16px; height: 16px; fill: none; stroke: var(--text); stroke-width: 2; }
+.mcc-body { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.mcc-photo { flex: none; width: 104px; height: 68px; border-radius: 14px; object-fit: cover; display: block; background: #F2F3F1; overflow: hidden; }
+.mcc-photo[hidden] { display: none; }
+.mcc-photo.is-placeholder { display: grid; place-items: center; }
+.mcc-photo.is-placeholder .placeholder-car { position: static; transform: none; width: 92%; }
+.mcc-text { min-width: 0; display: grid; gap: 4px; justify-items: center; }
+.mcc-text h3 { margin: 0; font-size: 19px; font-weight: 800; }
+.mcc-specs { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; }
+.mcc-specs li { padding: 3px 10px; border-radius: 999px; background: #F2F3F1; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.mcc-price { margin: 0; font-size: 13px; color: var(--text-muted); }
+.mcc-price strong { font-size: 17px; font-weight: 800; color: var(--text); }
+.mcc-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; border-radius: 16px; }
+.mcc-button svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }

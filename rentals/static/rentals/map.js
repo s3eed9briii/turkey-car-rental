@@ -10,10 +10,10 @@
     if (!card || !p.car) return false;
     function field(name) { return card.querySelector('[data-field="' + name + '"]'); }
     field("name").textContent = p.car.name;
-    field("district").textContent = p.name;
+    field("district").textContent = p.name.split(" (")[0];
     field("transmission").textContent = p.car.transmission;
     field("seats").textContent = p.car.seats + " seats";
-    field("count").textContent = p.cars + (p.cars === 1 ? " car here" : " cars here");
+    field("count").textContent = p.cars === 1 ? "See the car here" : "See all " + p.cars + " cars here";
     field("price").textContent = p.car.price;
     field("link").href = p.url;
     var photo = field("photo");
@@ -21,6 +21,11 @@
     field("placeholder").hidden = !!p.car.photo;
     if (p.car.photo) { photo.src = p.car.photo; photo.alt = p.car.name; }
     card.hidden = false;
+    var close = field("close");
+    if (close && !close.dataset.ready) {
+      close.dataset.ready = "1";
+      close.addEventListener("click", function () { card.hidden = true; });
+    }
     return true;
   }
 

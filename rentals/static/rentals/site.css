@@ -1128,3 +1128,9 @@ main { padding-top: 4px; }
   font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .office-login-button:hover { background: #3A4046; }
 .office-login-button:visited { color: #FFFFFF; }
+
+/* Saeed's rule: text sits in the middle, not on the left or right. Help, privacy and terms pages. */
+.legal { text-align: center; }
+.legal ul:not(.help-links) { list-style: none; padding-left: 0; }
+.legal .help-links a { justify-items: center; }
+.legal ul.help-links { padding-left: 0; }

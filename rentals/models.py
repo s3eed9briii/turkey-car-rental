@@ -134,6 +134,8 @@ class CarPhoto(models.Model):
     car = models.ForeignKey(Car, on_delete=models.CASCADE, related_name="photos")
     image = models.ImageField(upload_to="cars/")
     position = models.PositiveSmallIntegerField()
+    # Who took it, when the licence asks for a credit (the demo photos); empty for offices' own photos.
+    credit = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ["position", "id"]

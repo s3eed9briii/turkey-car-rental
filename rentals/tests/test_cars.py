@@ -18,13 +18,20 @@ class FreshDatabaseTests(TestCase):
         # The v1 sample cars are deleted by migration 0011 (AD-13).
         self.assertEqual(Car.objects.count(), 0)
 
-    def test_seed_demo_adds_a_demo_office_with_five_cars_once(self):
-        with self.settings(DEBUG=True):
+    def test_seed_demo_adds_a_demo_office_with_five_cars_and_photos_once(self):
+        import shutil, tempfile
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media, ignore_errors=True)
+        with self.settings(DEBUG=True, MEDIA_ROOT=media):
             call_command("seed_demo", stdout=StringIO())
             call_command("seed_demo", stdout=StringIO())
         office = Office.objects.get(email="demo-office@example.com")
         self.assertEqual(office.status, Office.Status.APPROVED)
         self.assertEqual(office.cars.count(), 5)
+        # One free-licence photo per car, with its credit; running again adds none.
+        for car in office.cars.all():
+            self.assertEqual(car.photos.count(), 1, car.name)
+            self.assertIn("via Wikimedia Commons", car.photos.get().credit)
 
     def test_seed_demo_refuses_on_the_live_site(self):
         from django.core.management import CommandError

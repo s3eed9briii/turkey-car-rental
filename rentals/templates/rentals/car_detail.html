@@ -24,6 +24,7 @@
     {% endfor %}
   </div>
   {% if photos|length > 1 %}<p class="gallery-count">{{ photos|length }} photos · swipe</p>{% endif %}
+  {% for photo in photos %}{% if photo.credit %}<p class="photo-credit">{{ photo.credit }}</p>{% endif %}{% endfor %}
 </section>
 
 <div class="car-page-body">

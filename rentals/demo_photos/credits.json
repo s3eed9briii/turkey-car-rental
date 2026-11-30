@@ -1,0 +1,27 @@
+{
+  "Toyota Corolla": {
+    "file": "toyota-corolla.jpg",
+    "credit": "Photo: Matti Blume, CC BY-SA 4.0, via Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Toyota_Corolla_Hybrid_Sedan,_GIMS_2019,_Le_Grand-Saconnex_(GIMS1338).jpg"
+  },
+  "Renault Clio": {
+    "file": "renault-clio.jpg",
+    "credit": "Photo: Alexander Migl, CC BY-SA 4.0, via Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Renault_Clio_V_IMG_3694.jpg"
+  },
+  "Hyundai i20": {
+    "file": "hyundai-i20.jpg",
+    "credit": "Photo: Alexander Migl, CC BY-SA 4.0, via Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Hyundai_i20_(BC3)_IMG_3552.jpg"
+  },
+  "Fiat Egea": {
+    "file": "fiat-egea.jpg",
+    "credit": "Photo: Alexander Migl, CC BY-SA 4.0, via Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:Fiat_Tipo_Sedan_Facelift_Leonberg_2022_1X7A0412.jpg"
+  },
+  "Dacia Duster": {
+    "file": "dacia-duster.jpg",
+    "credit": "Photo: Calreyn88, CC BY-SA 4.0, via Wikimedia Commons",
+    "source": "https://commons.wikimedia.org/wiki/File:2022_Dacia_Duster_Extreme_SE_TC2_4X2_Auto.jpg"
+  }
+}

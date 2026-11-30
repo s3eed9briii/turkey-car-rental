@@ -54,7 +54,7 @@ def _jpeg(upload):
         raise PhotoError(WRONG_FILE) from None
 
 
-def save_photo(car, upload):
+def save_photo(car, upload, credit=""):
     """Add one photo at the end of the car's photos; returns the CarPhoto."""
     data = _jpeg(upload)  # the slow part, outside the lock
     with transaction.atomic():
@@ -62,7 +62,7 @@ def save_photo(car, upload):
         count = car.photos.count()
         if count >= MAX_PHOTOS:
             raise PhotoError(TOO_MANY)
-        photo = CarPhoto(car=car, position=count + 1)
+        photo = CarPhoto(car=car, position=count + 1, credit=credit)
         # upload_to="cars/" adds the folder: the file lands at cars/<car id>/<random>.jpg
         photo.image.save(f"{car.pk}/{secrets.token_hex(8)}.jpg", ContentFile(data), save=False)
         try:

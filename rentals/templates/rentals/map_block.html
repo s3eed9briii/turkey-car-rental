@@ -1,6 +1,6 @@
 {% load rentals_extras static %}
 {% comment %}
-Rota's own drawn map of Istanbul (no map service): land, sea and a pin per district with cars.
+Rota's own map of Istanbul (no map service): the real district shapes, lime where there are cars, with a pin each.
 Include with: map_points (list of dicts) and size ("full" or "small"). Each pin is a link to
 search that district; on the Map tab, map.js shows the car card instead.
 {% endcomment %}
@@ -9,11 +9,9 @@ search that district; on the Map tab, map.js shows the car card instead.
 {% istanbul_map map_points size as m %}
 <div class="map map-{{ size }}" data-map role="region" aria-label="Map of districts with cars">
   <svg class="rota-map" viewBox="{{ m.view_box }}" preserveAspectRatio="xMidYMid meet" overflow="visible" data-bounds="{{ m.bounds }}">
-    <path class="map-land" d="{{ m.europe }}"/>
-    <path class="map-land" d="{{ m.asia }}"/>
-    {% for e in m.islands %}<ellipse class="map-land" cx="{{ e.cx }}" cy="{{ e.cy }}" rx="{{ e.rx }}" ry="{{ e.ry }}"/>{% endfor %}
-    {% for e in m.lakes %}<ellipse class="map-water" cx="{{ e.cx }}" cy="{{ e.cy }}" rx="{{ e.rx }}" ry="{{ e.ry }}"/>{% endfor %}
-    <path class="map-horn" d="{{ m.golden_horn }}"/>
+    {% for d in m.districts %}
+      <path class="map-district{% if d.pin %} has-cars{% endif %}" d="{{ d.d }}"{% if d.pin %} data-index="{{ d.pin.index }}"{% endif %}/>
+    {% endfor %}
     {% if size != "small" %}
       {% for l in m.labels %}
         <g class="map-fixed" data-x="{{ l.x }}" data-y="{{ l.y }}" transform="translate({{ l.x }} {{ l.y }}) scale({{ m.scale }})" aria-hidden="true">
@@ -37,5 +35,6 @@ search that district; on the Map tab, map.js shows the car card instead.
       </a>
     {% endfor %}
   </svg>
+  <p class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</p>
   {% if not map_points %}<p class="map-empty">No cars on the map yet.</p>{% endif %}
 </div>

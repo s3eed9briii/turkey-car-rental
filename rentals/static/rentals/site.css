@@ -1159,3 +1159,14 @@ main { padding-top: 4px; }
 .map-pin-dot { fill: var(--accent); }
 .map-empty { position: absolute; inset: auto 0 16px; margin: 0; text-align: center; color: var(--text-muted); }
 .map-page .map-full { border-radius: 0; }
+
+/* ---- District map: real shapes from OpenStreetMap ---- */
+.map { background: #D3DEDD; }
+.map-district { fill: #FFFFFF; stroke: #D5DAD6; stroke-width: 1.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.map-district.has-cars { fill: #E4F0B4; stroke: #A9BF4A; cursor: pointer; }
+.map-district.has-cars:hover, .map-district.is-active { fill: #CFE477; }
+.map-label-strait { font-size: 11px; font-style: italic; font-weight: 600; fill: #7E8C8A; }
+.map-credit { position: absolute; right: 8px; bottom: 6px; margin: 0; padding: 2px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85); font-size: 10px; color: #5A6168; }
+.map-credit a { color: inherit; }
+.map-page .map-credit { bottom: auto; top: 76px; right: var(--gutter-phone); }

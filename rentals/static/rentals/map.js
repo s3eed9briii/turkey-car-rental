@@ -66,11 +66,21 @@
     function choose(pin) {
       if (!showCard(points[+pin.dataset.index])) return false;
       pins.forEach(function (other) { other.classList.toggle("is-active", other === pin); });
+      document.querySelectorAll(".map-district.has-cars").forEach(function (d) {
+        d.classList.toggle("is-active", d.dataset.index === pin.dataset.index);
+      });
       pin.parentNode.appendChild(pin);  // drawn last, so on top of its neighbours
       return true;
     }
     pins.forEach(function (pin) {
       pin.addEventListener("click", function (e) { if (choose(pin)) e.preventDefault(); });
+    });
+    // Tapping a lime district does the same as tapping its pin.
+    document.querySelectorAll(".map-district.has-cars").forEach(function (d) {
+      d.addEventListener("click", function () {
+        var pin = document.querySelector('.map-pin[data-index="' + d.dataset.index + '"]');
+        if (pin) choose(pin);
+      });
     });
     if (pins.length) choose(pins[0]);
     maps.forEach(resize);  // again, now the card's height is known

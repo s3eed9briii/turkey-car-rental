@@ -71,7 +71,7 @@ def map_points():
             car = (Car.objects.listed().filter(office__district=slug).prefetch_related("photos")
                    .order_by("daily_rate_try").first())  # the cheapest car there, shown on the card
             photo = car.photos.first() if car else None
-            points.append({"name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": row["cars"],
+            points.append({"slug": slug, "name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": row["cars"],
                            "url": f"{search}?change=1&district={slug}#search",
                            "car": {"name": car.name, "transmission": car.transmission, "seats": car.seats,
                                    "price": f"{car.daily_rate_try:,} TRY",
@@ -381,6 +381,6 @@ def car_detail(request, car_id):
     slug = car.office.district
     if slug in DISTRICT_CENTRES:
         lat, lng = DISTRICT_CENTRES[slug]
-        context["map_points"] = [{"name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": 1,
+        context["map_points"] = [{"slug": slug, "name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": 1,
                                   "url": f"{reverse('search')}?change=1&district={slug}#search"}]
     return render(request, "rentals/car_detail.html", context)

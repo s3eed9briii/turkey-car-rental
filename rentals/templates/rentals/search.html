@@ -72,7 +72,9 @@
     {% for name, count in brands %}
       <li>
         <a class="mini-card" href="{% url 'search' %}?change=1&amp;brand={{ name|urlencode }}#search">
-          <span class="brand-circle" aria-hidden="true">{{ name|first }}</span>
+          {% with logo=name|brand_logo %}
+            <span class="brand-circle{% if logo %} has-logo{% endif %}" aria-hidden="true">{% if logo %}<img src="{{ logo }}" alt="" width="30" height="30">{% else %}{{ name|first|upper }}{% endif %}</span>
+          {% endwith %}
           <strong>{{ name }}</strong>
           <span class="mini-count">{{ count }} car{{ count|pluralize }}</span>
         </a>

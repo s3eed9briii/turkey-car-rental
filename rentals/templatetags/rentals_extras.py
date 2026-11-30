@@ -35,3 +35,21 @@ def istanbul_map(points, size="full"):
     """Rota's drawn Istanbul map for these pins (see rentals/istanbul_map.py)."""
     from ..istanbul_map import map_svg
     return map_svg(points, size)
+
+
+BRAND_ALIASES = {"vw": "volkswagen", "ds": "dsautomobiles", "mercedesbenz": "mercedes"}
+
+
+@register.filter
+def brand_logo(brand):
+    """"Toyota" -> "/static/rentals/brands/toyota.svg", or "" when Rota has no logo for it."""
+    import unicodedata
+    from pathlib import Path
+    from django.templatetags.static import static
+
+    plain = unicodedata.normalize("NFKD", (brand or "").replace("ı", "i")).encode("ascii", "ignore").decode()
+    slug = "".join(ch for ch in plain.lower() if ch.isalnum())
+    slug = BRAND_ALIASES.get(slug, slug)
+    if slug and (Path(__file__).resolve().parent.parent / "static" / "rentals" / "brands" / f"{slug}.svg").exists():
+        return static(f"rentals/brands/{slug}.svg")
+    return ""

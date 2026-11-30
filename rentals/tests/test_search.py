@@ -270,6 +270,13 @@ class MapTests(TestCase):
         self.assertNotContains(page, "maps.googleapis.com")
         self.assertContains(page, 'class="rota-map"')
 
+    def test_brand_logo_or_first_letter(self):
+        from rentals.templatetags.rentals_extras import brand_logo
+        self.assertEqual(brand_logo("Toyota"), "/static/rentals/brands/toyota.svg")
+        self.assertEqual(brand_logo("Škoda"), "/static/rentals/brands/skoda.svg")
+        self.assertEqual(brand_logo("Citroën"), "/static/rentals/brands/citroen.svg")
+        self.assertEqual(brand_logo("Hunada"), "")  # unknown brand: the tile shows "H"
+
     def test_home_has_a_map_card_and_the_menu_has_a_map_tab(self):
         page = self.client.get("/")
         self.assertContains(page, "Pick-up places")

@@ -1262,3 +1262,7 @@ body.sheet-open { overflow: hidden; }
 .district-cars { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--primary); color: #FFFFFF; font-size: 12px; font-weight: 700; }
 .district-cars.is-none { background: transparent; color: #8A9097; font-weight: 600; }
 .district-none { margin: 8px 16px 20px; text-align: center; color: var(--text-muted); }
+
+/* Brand tiles: the maker's one-colour logo (static/rentals/brands) or its first letter */
+.brand-circle.has-logo img { display: block; width: 30px; height: 30px; object-fit: contain; }
+.mini-card .brand-circle.has-logo { background: #F2F3F1; }

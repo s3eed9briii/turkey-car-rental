@@ -495,10 +495,11 @@ h1 {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 40;
-  stroke-dashoffset: 40;
+  stroke-dashoffset: 0;  /* drawn by default: if the animation can't run, the tick still shows */
   animation: check-draw 0.45s ease-out 0.15s 1 forwards;
 }
 @keyframes check-draw {
+  from { stroke-dashoffset: 40; }
   to { stroke-dashoffset: 0; }
 }
 /* Reduced motion: no animation, just the finished check mark. */
@@ -1326,3 +1327,42 @@ body.sheet-open { overflow: hidden; }
     border: 0; border-radius: 22px; box-shadow: 0 2px 12px rgba(30, 34, 38, 0.06); }
   .car-page-body { padding-bottom: 0; }
 }
+
+/* ==== The new look for every remaining page: booking, confirmation, cancel, office forms ==== */
+/* Labels: short bold words, no small capitals */
+.field .label, .field > .label { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); }
+.field { gap: 6px; }
+/* Fields: soft rounded boxes; white on the grey page, grey inside white cards */
+.input, .select { min-height: 52px; border: 1.5px solid transparent; border-radius: 14px; background-color: #FFFFFF;
+  font-weight: 600; padding: 12px 14px; box-shadow: 0 1px 2px rgba(30, 34, 38, 0.04); }
+.select { padding-right: 40px; }
+.input:hover, .select:hover { background-color: #FAFBF8; }
+.input:focus, .select:focus { border-color: var(--primary); outline: none; background-color: #FFFFFF; }
+.input-error, .input-error:focus { border-color: var(--danger); }
+.input::placeholder { color: var(--text-muted); font-weight: 500; }
+.account-section .input, .office-section .input, .office-section .select, .search-card .input { background-color: #F2F3F1; box-shadow: none; }
+.account-section .input:focus, .office-section .input:focus, .office-section .select:focus { background-color: #FFFFFF; }
+/* Buttons: rounder and a little taller */
+.button, .button-secondary { border-radius: 16px; min-height: 52px; font-weight: 700; }
+.button-secondary { border-width: 1.5px; }
+/* Page titles and intro text in the middle (Saeed's rule) */
+.narrow-page > h1, .narrow-page > .lead, .narrow-page > p.hint, .office-page-title { text-align: center; }
+.narrow-page > h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.3px; margin-top: 6px; }
+/* Detail rows (booking, confirmation, your booking): one white card */
+.summary-rows { border: 0; background: #FFFFFF; border-radius: 22px; padding: 6px 18px; }
+.summary-rows > div { border-bottom: 1px solid #EEF0EC; padding: 12px 0; align-items: center; }
+.summary-rows > div:last-child { border-bottom: 0; }
+.summary-rows dt, .summary-rows .label { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
+.confirmation-subhead { text-align: center; margin: 22px 0 8px; font-size: 17px; font-weight: 800; }
+/* Confirmation: centred stamp with a green tick */
+.confirmation { border: 0; background: transparent; padding: 0; }
+.stamp-row { flex-direction: column; text-align: center; gap: 10px; }
+.check { width: 64px; height: 64px; }
+.confirmation .lead { text-align: center; }
+.photo-slot-small { margin: 0 auto 16px; border: 0; border-radius: 18px; overflow: hidden; }
+.usd-note { text-align: center; }
+.consent { text-align: center; }
+/* Reserve page photos: rounded */
+.reserve-photos img { border-radius: 18px; }
+.page-message { border-radius: 16px; }
+.narrow-page > .spec, .narrow-page > .office-line { text-align: center; }

@@ -25,11 +25,11 @@ class BaseDesignTests(TestCase):
     def test_header_has_the_rota_logo_and_its_name(self):
         response = self.client.get(car_list_url())
         html = response.content.decode()
-        start = html.index('<a class="wordmark" href="/account/"')
+        start = html.index('<a class="wordmark" href="/"')
         link = html[start:html.index("</a>", start)]
         self.assertIn('<svg class="logo logo-tile"', link)  # the wheel tile, like the app icon
         self.assertIn('aria-hidden="true"', link)
-        self.assertIn('<span class="visually-hidden">Rota · My account</span>', link)  # the name for screen readers
+        self.assertIn('<span class="visually-hidden">Rota</span>', link)  # the name for screen readers
 
     def test_page_links_the_stylesheet_and_django_finds_it(self):
         response = self.client.get(car_list_url())

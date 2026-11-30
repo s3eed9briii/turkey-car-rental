@@ -227,8 +227,10 @@ class MyTripsTests(TestCase):
         self.assertContains(page, "Please enter a valid email")
         self.assertNotIn("my_details", self.client.session)
 
-    def test_the_logo_opens_my_account(self):
-        self.assertContains(self.client.get("/"), f'class="wordmark" href="{reverse("account")}"')
+    def test_the_logo_refreshes_the_app(self):
+        page = self.client.get(reverse("map"))
+        self.assertContains(page, 'class="wordmark" href="/"')
+        self.assertContains(page, "sessionStorage.removeItem('rota-splash')")  # the welcome plays again
 
     def test_the_menu_bar_is_on_tourist_pages(self):
         page = self.client.get("/")
@@ -248,8 +250,9 @@ class MapTests(TestCase):
         points = page.context["map_points"]
         self.assertEqual({p["name"]: p["cars"] for p in points}, {"Beyoğlu (Taksim, Galata)": 5, "Kadıköy": 1})
         self.assertContains(page, 'id="map-points"')
-        self.assertContains(page, "/static/rentals/vendor/leaflet/leaflet.js")
-        self.assertContains(page, "Kadıköy</a> · 1 car")  # the list for phones without JavaScript
+        self.assertNotContains(page, "leaflet")  # our own drawn map: no map service
+        self.assertContains(page, 'class="rota-map"')
+        self.assertContains(page, 'aria-label="Kadıköy: 1 car"')  # each pin is a link, also without JavaScript
 
     def test_home_has_a_map_card_and_the_menu_has_a_map_tab(self):
         page = self.client.get("/")

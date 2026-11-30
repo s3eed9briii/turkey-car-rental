@@ -28,3 +28,10 @@ def static_v(path):
     except OSError:
         return static(path)
     return f"{static(path)}?v={version}"
+
+
+@register.simple_tag
+def istanbul_map(points, size="full"):
+    """Rota's drawn Istanbul map for these pins (see rentals/istanbul_map.py)."""
+    from ..istanbul_map import map_svg
+    return map_svg(points, size)

@@ -1,13 +1,13 @@
-/* Rota's map: a pin on each Istanbul district that has cars, with the number of cars.
-   Uses Leaflet (vendor/leaflet, BSD licence) and OpenStreetMap's map pictures.
-   The points come from the page (<script type="application/json" id="map-points">);
-   without JavaScript the page shows the same districts as a list. */
+/* Rota's drawn Istanbul map (rentals/istanbul_map.py draws it on the server).
+   This script keeps pins and labels the same size on every screen, and on the Map tab
+   a tapped pin fills the car card at the bottom instead of opening the search.
+   Without JavaScript the map still shows, and each pin is a plain link. */
 (function () {
   "use strict";
 
   function showCard(p) {
     var card = document.getElementById("map-car-card");
-    if (!card || !p.car) return;
+    if (!card || !p.car) return false;
     function field(name) { return card.querySelector('[data-field="' + name + '"]'); }
     field("name").textContent = p.car.name;
     field("district").textContent = p.name;
@@ -21,61 +21,58 @@
     field("placeholder").hidden = !!p.car.photo;
     if (p.car.photo) { photo.src = p.car.photo; photo.alt = p.car.name; }
     card.hidden = false;
+    return true;
+  }
+
+  // Fit the pins' box into the part of the map not covered by the top buttons or the car card.
+  function fit(svg) {
+    var b = svg.dataset.bounds.split(" ").map(Number);
+    var W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return;
+    var top = 16, bottom = 16, side = 20;
+    var card = document.getElementById("map-car-card");
+    if (svg.closest(".map-full")) {
+      top = 84;
+      bottom = card && !card.hidden ? card.offsetHeight + 34 : 30;
+    }
+    var safeW = Math.max(W - 2 * side, 50), safeH = Math.max(H - top - bottom, 50);
+    var bw = b[2] - b[0], bh = b[3] - b[1];
+    var k = Math.min(safeW / bw, safeH / bh);  // screen pixels per map unit
+    var x = b[0] - (side + (safeW - bw * k) / 2) / k;
+    var y = b[1] - (top + (safeH - bh * k) / 2) / k;
+    svg.setAttribute("viewBox", [x, y, W / k, H / k].join(" "));
+    svg.setAttribute("preserveAspectRatio", "none");
+  }
+
+  function resize(svg) {
+    fit(svg);
+    var ctm = svg.getScreenCTM();
+    if (!ctm || !ctm.a) return;
+    var s = 1 / ctm.a;  // map units per screen pixel
+    svg.querySelectorAll(".map-fixed").forEach(function (g) {
+      g.setAttribute("transform", "translate(" + g.dataset.x + " " + g.dataset.y + ") scale(" + s + ")");
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {
     var data = document.getElementById("map-points");
-    if (!data || !window.L) return;
-    var points = JSON.parse(data.textContent);
+    var points = data ? JSON.parse(data.textContent) : [];
+    var maps = document.querySelectorAll(".rota-map");
+    maps.forEach(resize);
+    window.addEventListener("resize", function () { maps.forEach(resize); });
 
-    document.querySelectorAll("[data-map]").forEach(function (box) {
-      box.classList.add("is-live");
-      var map = L.map(box, {scrollWheelZoom: false, zoomControl: true, attributionControl: true});
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        // OpenStreetMap refuses map pictures when it can't see which website asks. Our
-        // pages send no address to other sites, so the map sends just the site name
-        // (e.g. https://rota.com.tr), never the page or its private links.
-        referrerPolicy: "strict-origin-when-cross-origin",
-        attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>",
-      }).addTo(map);
-
-      var bounds = [];
-      points.forEach(function (p) {
-        var pin = L.divIcon({
-          className: "map-pin",
-          html: '<span class="map-pin-count">' + p.cars + "</span>",
-          iconSize: [36, 36],
-          iconAnchor: [18, 18],
-        });
-        var marker = L.marker([p.lat, p.lng], {icon: pin, title: p.name + ": " + p.cars + " cars"}).addTo(map);
-        var popup = document.createElement("div");
-        popup.className = "map-popup";
-        var name = document.createElement("strong");
-        name.textContent = p.name;
-        var cars = document.createElement("span");
-        cars.textContent = p.cars + (p.cars === 1 ? " car" : " cars");
-        var link = document.createElement("a");
-        link.href = p.url;
-        link.textContent = "Pick dates here";
-        popup.append(name, cars, link);
-        if (document.getElementById("map-car-card")) {
-          // Map tab: tapping a pin fills the car card at the bottom instead of a bubble.
-          marker.on("click", function () { showCard(p); });
-        } else {
-          marker.bindPopup(popup);
-        }
-        bounds.push([p.lat, p.lng]);
-      });
-      if (points.length && document.getElementById("map-car-card")) showCard(points[0]);
-
-      if (bounds.length > 1) {
-        map.fitBounds(bounds, {padding: [40, 40], maxZoom: 12});
-      } else if (bounds.length === 1) {
-        map.setView(bounds[0], 12);
-      } else {
-        map.setView([41.02, 28.98], 10);  // Istanbul
-      }
+    if (!document.getElementById("map-car-card")) return;
+    var pins = document.querySelectorAll(".map-pin");
+    function choose(pin) {
+      if (!showCard(points[+pin.dataset.index])) return false;
+      pins.forEach(function (other) { other.classList.toggle("is-active", other === pin); });
+      pin.parentNode.appendChild(pin);  // drawn last, so on top of its neighbours
+      return true;
+    }
+    pins.forEach(function (pin) {
+      pin.addEventListener("click", function (e) { if (choose(pin)) e.preventDefault(); });
     });
+    if (pins.length) choose(pins[0]);
+    maps.forEach(resize);  // again, now the card's height is known
   });
 })();

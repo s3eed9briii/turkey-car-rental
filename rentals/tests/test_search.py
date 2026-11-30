@@ -262,6 +262,9 @@ class MapTests(TestCase):
         self.assertContains(page, 'id="google-map-full"')
         self.assertContains(page, 'id="map-points"')
         self.assertNotContains(page, 'class="rota-map"')
+        with override_settings(GOOGLE_MAPS_JS_KEY="test-key"):
+            page = self.client.get(reverse("map") + "?map=rota")  # Google refused the key
+        self.assertNotContains(page, "maps.googleapis.com")
         with override_settings(GOOGLE_MAPS_JS_KEY=""):
             page = self.client.get(reverse("map"))
         self.assertNotContains(page, "maps.googleapis.com")

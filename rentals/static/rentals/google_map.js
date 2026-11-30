@@ -34,6 +34,13 @@
     };
   }
 
+  // Google calls this when it refuses the key (wrong key, no billing, over the limit):
+  // show Rota's own district map instead of Google's "Oops" box.
+  window.gm_authFailure = function () {
+    if (window.console) console.warn("Google Maps refused the key; showing Rota's own map.");
+    location.replace(location.pathname + "?map=rota");
+  };
+
   window.rotaGoogleMap = function () {
     var box = document.getElementById("google-map-full");
     var data = document.getElementById("map-points");

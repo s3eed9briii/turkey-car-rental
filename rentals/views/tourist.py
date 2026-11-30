@@ -82,7 +82,9 @@ def map_points():
 def map_page(request):
     """The Map tab: every district with cars on a full-screen map."""
     return render(request, "rentals/map.html", {"map_points": map_points(),
-                                                "google_js_key": settings.GOOGLE_MAPS_JS_KEY})
+                                                # ?map=rota: Google refused (key, billing), so Rota's own map
+                                                "google_js_key": "" if request.GET.get("map") == "rota"
+                                                else settings.GOOGLE_MAPS_JS_KEY})
 
 
 def home_page(request, form):

@@ -1289,3 +1289,26 @@ body.sheet-open { overflow: hidden; }
 .trip-change:hover { background: #3A4046; }
 .trip-change svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
 .trip-note { text-align: center; margin: 6px 0 14px; }
+
+/* The calendar sits above the price bar (25) and the menu bar (30). */
+.calendar { z-index: 40; border-radius: 18px; box-shadow: 0 12px 32px rgba(30, 34, 38, 0.16); }
+
+/* Car page "Your dates": the same soft fields with a calendar icon as the home search */
+.car-dates { display: grid; gap: 14px; }
+.car-dates .label { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text); }
+.car-dates .field { gap: 6px; }
+.car-dates .input { min-height: 52px; border: 1.5px solid transparent; border-radius: 14px; background-color: #FFFFFF;
+  padding: 12px 14px 12px 44px; font-weight: 600; background-repeat: no-repeat; background-position: 14px center; background-size: 20px 20px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2323272B' stroke-width='2' stroke-linecap='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='2'/%3E%3Cpath d='M4 10h16M9 3v4M15 3v4'/%3E%3C/svg%3E"); }
+.car-dates .input:hover { background-color: #F7F8F5; }
+.car-dates .input:focus { border-color: var(--primary); outline: none; }
+.car-dates .input-error { border-color: var(--danger); }
+.car-dates .input::placeholder { color: var(--text-muted); font-weight: 500; }
+.car-dates .field-row { gap: 10px; }
+.car-dates .button { min-height: 54px; border-radius: 16px; }
+@media (max-width: 480px) {
+  .car-dates .field-row { grid-template-columns: 1fr; }
+  .car-dates .field-row .field:last-child .calendar { left: 0; right: auto; }
+}
+.calendar.calendar-up { top: auto; bottom: 100%; margin: 0 0 6px; }
+.field .calendar.calendar-up { bottom: calc(100% - 22px); }  /* the label sits above the field: open just above the box */

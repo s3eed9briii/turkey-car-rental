@@ -78,6 +78,7 @@
   function close() {
     if (!openPicker) return;
     openPicker.panel.remove();
+    document.body.style.paddingBottom = "";
     openPicker.panel = null;
     openPicker.input.setAttribute("aria-expanded", "false");
     openPicker = null;
@@ -97,6 +98,25 @@
     picker.input.setAttribute("aria-expanded", "true");
     openPicker = picker;
     draw(picker, chosen || (start ? new Date(start.getTime() + 86400000) : null) || today());
+    // Near the bottom of the screen the price bar and menu would hide part of it:
+    // open it above the field when there is room there, otherwise scroll it into view.
+    var box = picker.panel.getBoundingClientRect();
+    var limit = window.innerHeight;
+    document.querySelectorAll(".price-bar, .tab-bar").forEach(function (bar) {
+      var top = bar.getBoundingClientRect().top;
+      if (top > 0 && top < limit) limit = top;  // stay clear of the bars fixed at the bottom
+    });
+    var over = box.bottom - (limit - 12);
+    if (over > 0) {
+      var field = picker.input.getBoundingClientRect();
+      if (field.top - box.height - 12 > 80) {
+        picker.panel.classList.add("calendar-up");
+      } else {
+        // Give the page room below for a moment, so it can scroll the whole calendar into view.
+        document.body.style.paddingBottom = over + 120 + "px";
+        window.scrollBy(0, over);
+      }
+    }
   }
 
   function draw(picker, focusDay) {

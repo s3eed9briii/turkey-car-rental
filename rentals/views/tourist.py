@@ -12,7 +12,7 @@ from ..booking import (
     BookingUnavailable, CarNotListed, PriceChanged, TooLateToCancel,
     cancel_reservation, create_reservation, is_available, with_availability,
 )
-from ..districts import DISTRICT_CENTRES, DISTRICT_NAMES
+from ..districts import AIRPORTS, ASIAN_SIDE, DISTRICT_CENTRES, DISTRICT_NAMES, DISTRICTS, POPULAR
 from ..forms import DetailsForm, ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -87,6 +87,29 @@ def map_page(request):
                                                 else settings.GOOGLE_MAPS_JS_KEY})
 
 
+def district_picker_data():
+    """What the district picker sheet lists: groups of districts with how many cars each has."""
+    counts = dict(Car.objects.listed().exclude(office__district="").values("office__district")
+                  .annotate(n=Count("id")).values_list("office__district", "n"))
+
+    def row(slug, name=None, sub=None):
+        label = DISTRICT_NAMES[slug]
+        main, _, extra = label.partition(" (")
+        return {"value": slug, "name": name or main, "sub": sub if sub is not None else extra.rstrip(")"),
+                "cars": counts.get(slug, 0)}
+
+    others = [slug for slug, _ in DISTRICTS]
+    return {
+        "all": {"value": "", "name": "All of Istanbul", "sub": "Every district", "cars": sum(counts.values())},
+        "groups": [
+            {"title": "Airports", "rows": [row(s, n, sub) for s, n, sub in AIRPORTS]},
+            {"title": "Popular", "rows": [row(s) for s in POPULAR]},
+            {"title": "European side", "rows": [row(s) for s in others if s not in ASIAN_SIDE]},
+            {"title": "Asian side", "rows": [row(s) for s in others if s in ASIAN_SIDE]},
+        ],
+    }
+
+
 def home_page(request, form):
     """The home page: search card, quick districts and a few of the cars on Rota."""
     listed = Car.objects.listed()
@@ -99,6 +122,7 @@ def home_page(request, form):
         "pickup_tiles": PICKUP_TILES,
         "map_points": map_points(),
         "brands": brands_of(listed),
+        "district_picker": district_picker_data(),
     })
 
 

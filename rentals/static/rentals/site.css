@@ -1205,3 +1205,60 @@ main { padding-top: 4px; }
 .mcc-price strong { font-size: 17px; font-weight: 800; color: var(--text); }
 .mcc-button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; border-radius: 16px; }
 .mcc-button svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- District picker: a field that opens a sheet (district_picker.js) ---- */
+.has-district-picker .select { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.has-district-picker::after { display: none; }
+.district-field { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 12px 14px;
+  border: 1.5px solid transparent; border-radius: 14px; background: #F2F3F1; color: var(--text);
+  font: inherit; font-size: 16px; font-weight: 600; text-align: left; cursor: pointer; }
+.district-field:hover { background: #ECEEEA; }
+.district-field:focus-visible { outline: none; border-color: var(--primary); background: #FFFFFF; }
+.district-field svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.district-field-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.input-error + .district-field, .has-district-picker .input-error ~ .district-field { border-color: var(--danger); }
+
+body.sheet-open { overflow: hidden; }
+.district-sheet { position: fixed; inset: 0; z-index: 1000; }
+.district-sheet[hidden] { display: none; }
+.district-sheet-backdrop { position: absolute; inset: 0; background: rgba(30, 34, 38, 0.45); animation: sheet-fade 0.2s ease; }
+.district-sheet-panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; display: flex; flex-direction: column;
+  background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -10px 40px rgba(30, 34, 38, 0.2);
+  padding-bottom: env(safe-area-inset-bottom); animation: sheet-up 0.25s ease; font-family: var(--sans); }
+@media (min-width: 768px) {
+  .district-sheet-panel { left: 50%; right: auto; top: 50%; bottom: auto; width: 480px; max-height: 80vh;
+    transform: translate(-50%, -50%); border-radius: 26px; animation: sheet-fade 0.2s ease; }
+}
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .district-sheet-panel, .district-sheet-backdrop { animation: none; } }
+.district-sheet-head { position: relative; padding: 10px 56px 4px; text-align: center; }
+.district-sheet-grip { display: block; width: 40px; height: 5px; margin: 0 auto 10px; border-radius: 999px; background: #DADDD9; }
+.district-sheet-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
+.district-sheet-close { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px;
+  padding: 0; border: 0; border-radius: 50%; background: #F2F3F1; color: var(--text); cursor: pointer; }
+.district-sheet-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.district-search { display: flex; align-items: center; gap: 8px; margin: 12px 16px 6px; padding: 0 14px; border-radius: 14px; background: #F2F3F1; }
+.district-search:focus-within { box-shadow: inset 0 0 0 1.5px var(--primary); background: #FFFFFF; }
+.district-search svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linecap: round; }
+.district-search input { flex: 1; min-width: 0; height: 46px; border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--text); outline: none; }
+.district-sheet-list { overflow-y: auto; padding: 4px 12px 16px; overscroll-behavior: contain; }
+.district-group { margin-top: 8px; }
+.district-group[hidden] { display: none; }
+.district-group h3 { margin: 10px 6px 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
+.district-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border: 0; border-radius: 14px;
+  background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.district-row[hidden] { display: none; }
+.district-row:hover { background: #F7F8F5; }
+.district-row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.district-row[aria-pressed="true"] { background: #EEF5D2; }
+.district-row-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #F2F3F1; }
+.district-row[aria-pressed="true"] .district-row-icon { background: var(--primary); }
+.district-row-icon svg { width: 20px; height: 20px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.district-row[aria-pressed="true"] .district-row-icon svg { stroke: var(--accent); }
+.district-row-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.district-row-text strong { font-size: 15px; font-weight: 700; }
+.district-row-text span { font-size: 13px; color: var(--text-muted); }
+.district-cars { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--primary); color: #FFFFFF; font-size: 12px; font-weight: 700; }
+.district-cars.is-none { background: transparent; color: #8A9097; font-weight: 600; }
+.district-none { margin: 8px 16px 20px; text-align: center; color: var(--text-muted); }

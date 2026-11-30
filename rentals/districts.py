@@ -65,3 +65,11 @@ DISTRICT_CENTRES = {
     "sile": (41.176, 29.612), "sisli": (41.060, 28.987), "tuzla": (40.816, 29.300),
     "umraniye": (41.016, 29.124), "uskudar": (41.023, 29.015), "zeytinburnu": (40.994, 28.903),
 }
+
+
+# Districts on the Asian side of the Bosphorus (the rest are on the European side).
+ASIAN_SIDE = {"adalar", "atasehir", "beykoz", "cekmekoy", "kadikoy", "kartal", "maltepe", "pendik",
+              "sancaktepe", "sile", "sultanbeyli", "tuzla", "umraniye", "uskudar"}
+AIRPORTS = [("arnavutkoy", "Istanbul Airport", "IST · Arnavutköy"),
+            ("pendik", "Sabiha Gökçen Airport", "SAW · Pendik")]
+POPULAR = ["beyoglu", "fatih", "kadikoy", "besiktas", "uskudar", "sisli"]

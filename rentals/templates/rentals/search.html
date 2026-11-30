@@ -21,7 +21,7 @@
         <div class="field">
           <label class="label" for="{{ form.district.id_for_label }}">{{ form.district.label }}</label>
           <div class="select-wrap with-icon icon-pin">
-            <select class="select{% if form.district.errors %} input-error{% endif %}" name="{{ form.district.html_name }}"
+            <select class="select{% if form.district.errors %} input-error{% endif %}" name="{{ form.district.html_name }}" data-district-picker
                     id="{{ form.district.id_for_label }}"
                     aria-describedby="{% if form.district.errors %}id_district-error{% else %}district-hint{% endif %}">
               {% for value, label in form.district.field.choices %}
@@ -58,6 +58,8 @@
 {% endblock %}
 
 {% block content %}
+{{ district_picker|json_script:"district-picker-data" }}
+<script src="{% static_v 'rentals/district_picker.js' %}" defer></script>
 <p class="home-hello">Merhaba! Welcome to Istanbul</p>
 
 {% if brands %}

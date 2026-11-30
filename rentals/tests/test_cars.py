@@ -3,7 +3,7 @@ from io import StringIO
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from rentals.booking import BookingUnavailable, create_reservation
@@ -144,6 +144,23 @@ class CarPageTests(PinnedTodayMixin, TestCase):
         super().setUp()  # today is 1 Dec 2026
         self.car = create_sample_office().cars.get(name="Toyota Corolla")
         self.url = reverse("car_detail", args=[self.car.pk])
+
+    @override_settings(GOOGLE_MAPS_EMBED_KEY="")
+    def test_directions_link_but_no_google_map_without_a_key(self):
+        page = self.client.get(reverse("car_detail", args=[self.car.pk]))
+        self.assertContains(page, "https://www.google.com/maps/dir/?api=1&amp;destination=")
+        self.assertNotContains(page, "maps/embed")
+        self.assertNotContains(page, "Show on Google Maps")
+
+    @override_settings(GOOGLE_MAPS_EMBED_KEY="test-key")
+    def test_google_map_loads_only_on_tap(self):
+        page = self.client.get(reverse("car_detail", args=[self.car.pk]))
+        html = page.content.decode()
+        self.assertIn("Show on Google Maps", html)
+        # The iframe sits in a <template>: the browser loads nothing from Google until the tap.
+        start = html.index('<template id="google-map">')
+        self.assertIn("https://www.google.com/maps/embed/v1/place?key=test-key", html[start:html.index("</template>", start)])
+        self.assertEqual(html.count("maps/embed"), 1)
 
     def test_without_dates_shows_the_daily_price_and_asks_for_dates(self):
         page = self.client.get(self.url)

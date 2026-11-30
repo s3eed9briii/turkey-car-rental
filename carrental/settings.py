@@ -256,6 +256,9 @@ MEDIA_ROOT = Path(os.environ.get('DJANGO_MEDIA_ROOT', BASE_DIR / 'media'))
 # Shown on the privacy notice and contact page. Set them on the live site.
 SITE_OPERATOR = os.environ.get('DJANGO_SITE_OPERATOR', 'the site owner')
 CONTACT_EMAIL = os.environ.get('DJANGO_CONTACT_EMAIL', OWNER_EMAIL)
+# Google Maps Embed API key (free, unlimited). Empty: the car page shows only Rota's own map
+# and the "Directions" link. Restrict the key to the Maps Embed API and to your domain.
+GOOGLE_MAPS_EMBED_KEY = os.environ.get('GOOGLE_MAPS_EMBED_KEY', '')
 # The privacy notice and terms say "Draft" until the lawyer has checked them.
 LEGAL_TEXT_FINAL = os.environ.get('DJANGO_LEGAL_TEXT_FINAL', '').lower() in ('true', '1', 'yes')
 

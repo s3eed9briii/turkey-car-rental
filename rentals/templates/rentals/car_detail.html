@@ -54,7 +54,46 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
     <span><strong>{{ car.office.address }}</strong><span class="hint">{{ car.office.name }} · Rental permit {{ car.office.permit_number }}</span></span>
   </div>
-  {% if map_points %}{% include "rentals/map_block.html" with size="small" %}{% endif %}
+  {% comment %}
+  Rota's own map first. Google's map loads only when the tourist taps "Show on Google Maps",
+  so Google sees nobody who doesn't ask for it (privacy notice).
+  {% endcomment %}
+  <div class="place-map" id="place-map">
+    {% if map_points %}{% include "rentals/map_block.html" with size="small" %}{% endif %}
+    {% if google_embed_url %}
+      <template id="google-map">
+        <iframe class="google-map" src="{{ google_embed_url }}" title="Google map of {{ car.office.address }}"
+                loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </template>
+    {% endif %}
+  </div>
+  <div class="place-actions">
+    {% if google_embed_url %}
+      <button type="button" class="button-outline place-button" id="show-google-map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+        Show on Google Maps
+      </button>
+    {% endif %}
+    <a class="button place-button" href="{{ directions_url }}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 9-9 9-9-9z"/><path d="M9 13v-2h5V9l3 3-3 3v-2"/></svg>
+      Directions
+    </a>
+  </div>
+  {% if google_embed_url %}
+    <p class="hint place-note">Google's map loads only when you tap it; Google then sees your visit.</p>
+    <script>
+      (function () {
+        var button = document.getElementById("show-google-map");
+        button.addEventListener("click", function () {
+          var box = document.getElementById("place-map");
+          box.innerHTML = "";
+          box.appendChild(document.getElementById("google-map").content.cloneNode(true));
+          box.classList.add("is-google");
+          button.hidden = true;
+        });
+      })();
+    </script>
+  {% endif %}
 
   {% if not pickup_date %}
     <h2 class="car-section-title" id="dates">Your dates</h2>

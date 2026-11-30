@@ -1170,3 +1170,15 @@ main { padding-top: 4px; }
   background: rgba(255, 255, 255, 0.85); font-size: 10px; color: #5A6168; }
 .map-credit a { color: inherit; }
 .map-page .map-credit { bottom: auto; top: 76px; right: var(--gutter-phone); }
+
+/* ---- Car page: Google map on tap + Directions ---- */
+.place-map { border-radius: 20px; overflow: hidden; }
+.place-map.is-google { height: 260px; background: #D3DEDD; }
+.google-map { display: block; width: 100%; height: 100%; border: 0; }
+.place-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
+.place-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 14px;
+  text-decoration: none; font-weight: 700; cursor: pointer; }
+.place-button[hidden] { display: none; }
+.place-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.button.place-button svg { stroke: var(--accent); }
+.place-note { margin: 8px 0 0; text-align: center; font-size: 13px; }

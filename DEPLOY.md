@@ -87,6 +87,7 @@ os.environ["DJANGO_OWNER_EMAIL"] = "YOUR-OWN-EMAIL"
 os.environ["DJANGO_CONTACT_EMAIL"] = "hello@<domain>"
 os.environ["DJANGO_SITE_OPERATOR"] = "YOUR NAME OR BUSINESS NAME"
 os.environ["DJANGO_MEDIA_ROOT"] = "/home/<username>/turkey-car-rental/media"
+os.environ["GOOGLE_MAPS_EMBED_KEY"] = "YOUR-GOOGLE-MAPS-KEY"   # optional, see "Google Maps" below
 # os.environ["DJANGO_LEGAL_TEXT_FINAL"] = "true"   # only after the lawyer approved the texts
 ```
 
@@ -100,6 +101,22 @@ source ~/.cars-env
 ```
 
 Run `source ~/.cars-env` at the start of every Bash console session. Never commit these values to GitHub.
+
+### Google Maps on the car page (optional, free)
+
+Without a key the car page shows Rota's own map and a **Directions** button (opens Google Maps).
+With a key it also offers **Show on Google Maps** (the office's street, zoom, Street View).
+
+1. `https://console.cloud.google.com` → create a project (Google asks for a card, but the
+   **Maps Embed API is free with no limit**).
+2. **APIs & Services → Library** → enable **Maps Embed API** (only this one).
+3. **APIs & Services → Credentials → Create credentials → API key**. Then edit the key:
+   - *Application restrictions*: **Websites** → add `https://<domain>/*` and `https://www.<domain>/*`.
+   - *API restrictions*: **Restrict key** → only **Maps Embed API**.
+4. Put the key in `GOOGLE_MAPS_EMBED_KEY` above (and in `~/.cars-env`), then reload the web app.
+
+The key is visible in the page (that's how Google's embed works); the two restrictions are what
+keep anyone else from using it.
 
 ## 6. Set up the database and files
 

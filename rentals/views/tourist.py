@@ -346,6 +346,11 @@ def trips(request):
     return redirect("account")
 
 
+def short_district(label):
+    """ "Beyoğlu (Taksim, Galata)" -> "Beyoğlu" """
+    return label.split(" (")[0]
+
+
 def brand_of(name):
     """A car's brand: the first word of its name ("Toyota Corolla" -> "Toyota")."""
     return name.split()[0] if name.split() else ""
@@ -378,6 +383,12 @@ def car_detail(request, car_id):
             "available": is_available(car, pickup_date, return_date),
             "reserve_url": f"{reverse('reserve', args=[car.id])}?{query}",
         })
+    # Where to pick the car up, for Google Maps: the office's address in its district.
+    place = ", ".join(x for x in (car.office.address, short_district(car.office.get_district_display()), "İstanbul") if x)
+    context["directions_url"] = "https://www.google.com/maps/dir/?" + urlencode({"api": 1, "destination": place})
+    if settings.GOOGLE_MAPS_EMBED_KEY:
+        context["google_embed_url"] = "https://www.google.com/maps/embed/v1/place?" + urlencode(
+            {"key": settings.GOOGLE_MAPS_EMBED_KEY, "q": place, "language": "en"})
     slug = car.office.district
     if slug in DISTRICT_CENTRES:
         lat, lng = DISTRICT_CENTRES[slug]

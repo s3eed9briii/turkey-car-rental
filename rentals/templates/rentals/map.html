@@ -4,11 +4,25 @@
 {% block title %}Map · Rota{% endblock %}
 {% block body_class %}map-page{% endblock %}
 {% block site_header %}{% endblock %}
+{% block extra_head %}{% if google_js_key %}
+  {# Google checks its key against the site's name, so tell Google which site asks (never the page). #}
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+{% endif %}{% endblock %}
 
 {% block content %}
 <h1 class="visually-hidden">Map</h1>
 <div class="map-screen">
-  {% include "rentals/map_block.html" with size="full" %}
+  {% if google_js_key %}
+    {# Google Maps: the same pins and car card; without the key, Rota's own district map. #}
+    {{ map_points|json_script:"map-points" }}
+    <div class="map map-full google-map-full" id="google-map-full" role="region" aria-label="Map of districts with cars"></div>
+    <script src="{% static_v 'rentals/map.js' %}" defer></script>
+    <script src="{% static_v 'rentals/google_map.js' %}"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_js_key|urlencode }}&amp;callback=rotaGoogleMap&amp;loading=async&amp;language=en&amp;region=TR"
+            async referrerpolicy="strict-origin-when-cross-origin"></script>
+  {% else %}
+    {% include "rentals/map_block.html" with size="full" %}
+  {% endif %}
   <div class="map-overlay-top">
     <a class="round-button" href="/" onclick="if (history.length > 1) { history.back(); return false; }" aria-label="Back">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>

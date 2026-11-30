@@ -44,6 +44,8 @@
     svg.setAttribute("preserveAspectRatio", "none");
   }
 
+  window.rotaShowCard = showCard;  // google_map.js uses the same card
+
   function resize(svg) {
     fit(svg);
     var ctm = svg.getScreenCTM();

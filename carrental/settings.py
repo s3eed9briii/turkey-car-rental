@@ -259,6 +259,10 @@ CONTACT_EMAIL = os.environ.get('DJANGO_CONTACT_EMAIL', OWNER_EMAIL)
 # Google Maps Embed API key (free, unlimited). Empty: the car page shows only Rota's own map
 # and the "Directions" link. Restrict the key to the Maps Embed API and to your domain.
 GOOGLE_MAPS_EMBED_KEY = os.environ.get('GOOGLE_MAPS_EMBED_KEY', '')
+# Google Maps JavaScript API key for the Map tab (free up to Google's monthly limit, then paid).
+# By default the same key; it then needs "Maps JavaScript API" enabled and allowed too.
+# Empty: the Map tab shows Rota's own district map.
+GOOGLE_MAPS_JS_KEY = os.environ.get('GOOGLE_MAPS_JS_KEY', GOOGLE_MAPS_EMBED_KEY)
 # The privacy notice and terms say "Draft" until the lawyer has checked them.
 LEGAL_TEXT_FINAL = os.environ.get('DJANGO_LEGAL_TEXT_FINAL', '').lower() in ('true', '1', 'yes')
 

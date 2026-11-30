@@ -254,6 +254,19 @@ class MapTests(TestCase):
         self.assertContains(page, 'class="rota-map"')
         self.assertContains(page, 'aria-label="Kadıköy: 1 car"')  # each pin is a link, also without JavaScript
 
+    def test_map_tab_uses_google_maps_when_there_is_a_key(self):
+        from django.test import override_settings
+        with override_settings(GOOGLE_MAPS_JS_KEY="test-key"):
+            page = self.client.get(reverse("map"))
+        self.assertContains(page, "https://maps.googleapis.com/maps/api/js?key=test-key")
+        self.assertContains(page, 'id="google-map-full"')
+        self.assertContains(page, 'id="map-points"')
+        self.assertNotContains(page, 'class="rota-map"')
+        with override_settings(GOOGLE_MAPS_JS_KEY=""):
+            page = self.client.get(reverse("map"))
+        self.assertNotContains(page, "maps.googleapis.com")
+        self.assertContains(page, 'class="rota-map"')
+
     def test_home_has_a_map_card_and_the_menu_has_a_map_tab(self):
         page = self.client.get("/")
         self.assertContains(page, "Pick-up places")

@@ -81,7 +81,8 @@ def map_points():
 
 def map_page(request):
     """The Map tab: every district with cars on a full-screen map."""
-    return render(request, "rentals/map.html", {"map_points": map_points()})
+    return render(request, "rentals/map.html", {"map_points": map_points(),
+                                                "google_js_key": settings.GOOGLE_MAPS_JS_KEY})
 
 
 def home_page(request, form):

@@ -49,6 +49,7 @@
     var map = new google.maps.Map(box, {
       center: {lat: 41.02, lng: 28.98}, zoom: 11, styles: STYLE,
       disableDefaultUI: true, zoomControl: true, gestureHandling: "greedy", clickableIcons: false,
+      keyboardShortcuts: false,  // removes "Keyboard shortcuts" from the bottom line
     });
     var markers = [];
     var bounds = new google.maps.LatLngBounds();

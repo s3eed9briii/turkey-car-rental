@@ -27,7 +27,7 @@ class BaseDesignTests(TestCase):
         html = response.content.decode()
         start = html.index('<a class="wordmark" href="/">')
         link = html[start:html.index("</a>", start)]
-        self.assertIn('<svg class="logo"', link)
+        self.assertIn('<svg class="logo logo-tile"', link)  # the wheel tile, like the app icon
         self.assertIn('aria-hidden="true"', link)
         self.assertIn('<span class="visually-hidden">Rota</span>', link)  # the name for screen readers
 

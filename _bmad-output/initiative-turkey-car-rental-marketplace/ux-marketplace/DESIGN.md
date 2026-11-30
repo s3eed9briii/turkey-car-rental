@@ -94,6 +94,7 @@ Flat. Borders and white cards on the light grey page; no shadows.
 ## Components
 
 - **Header:** white, the Rota logo (Saeed's choice, 2026-11-29: "r", a lime steering wheel as the "o", "ta"; favicon = the wheel on a graphite tile), 3px lime bottom rule.
+- **App layout (Saeed's choice, 2026-11-30, from a Figma community car-rental app):** light grey canvas, white cards with 20–24px corners, round 48px buttons, a top bar with back button, page name and the wheel tile; home = search pill, Brands row, Pick-up places row, Popular cars cards (name, photo, specs, price, Rent now / Details); car page = grey top panel with photos, spec boxes, price cards, location, price bar; Map = full screen with a car card at the bottom; icon tab bar with a lime dot.
 - **Calendar:** date fields open Rota's own calendar (calendar.js): Monday first, past days greyed, chosen days graphite, the days between pickup and return lime-tinted; plain date fields without JavaScript.
 - **Confirmation check:** a green circle whose tick draws itself once (0.45s), no pixel art; still with reduced motion. Office pages add "Office" and a Log out button at the right.
 - **Car card (tourist):** photo, name, "Available", spec line with office name and permit number, price block (daily rate, total, ≈ USD), terms line, Reserve button.

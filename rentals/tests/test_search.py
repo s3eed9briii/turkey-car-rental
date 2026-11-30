@@ -28,10 +28,9 @@ class SearchPageTests(TestCase):
         self.assertContains(response, '<option value="pendik">Pendik (Sabiha Gökçen Airport)</option>', html=True)
         self.assertContains(response, "Where you'll collect the car in Istanbul. Airports included.")
         self.assertContains(response, "Search cars")
-        self.assertContains(response, "How it works")
-        self.assertContains(response, "Choose a car and reserve. No payment is needed to reserve.")
-        self.assertContains(response, "Free cancellation")
-        self.assertContains(response, "Where do you want the car?")
+        self.assertContains(response, "Where and when?")
+        self.assertContains(response, "Pick-up places")
+        self.assertContains(response, "Popular cars")
         self.assertContains(response, "List your cars")
         self.assertNotContains(response, "field-error")
 
@@ -155,7 +154,7 @@ class HomeScreenTests(TestCase):
         from rentals.samples import create_sample_office
         create_sample_office()
         page = self.client.get("/")
-        self.assertContains(page, "Cars on Rota")
+        self.assertContains(page, "Popular cars")
         self.assertContains(page, "Toyota Corolla")
         self.assertContains(page, "1,450 TRY")
         self.assertContains(page, "?change=1&amp;district=pendik#search")
@@ -166,7 +165,9 @@ class HomeScreenTests(TestCase):
         self.assertNotContains(page, "field-error")
 
     def test_no_cars_yet_hides_the_strip(self):
-        self.assertNotContains(self.client.get("/"), "Cars on Rota")
+        page = self.client.get("/")
+        self.assertContains(page, "Cars appear here as soon as rental offices add them.")
+        self.assertNotContains(page, 'class="car-tile"')
 
 
 class MyTripsTests(TestCase):
@@ -226,5 +227,5 @@ class MapTests(TestCase):
 
     def test_home_has_a_map_card_and_the_menu_has_a_map_tab(self):
         page = self.client.get("/")
-        self.assertContains(page, "Cars around Istanbul")
+        self.assertContains(page, "Pick-up places")
         self.assertContains(page, f'href="{reverse("map")}"')

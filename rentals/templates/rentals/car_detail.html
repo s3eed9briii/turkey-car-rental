@@ -3,43 +3,56 @@
 
 {% block title %}{{ car.name }} · Rota{% endblock %}
 {% block body_class %}car-page{% endblock %}
-
-{% block header_left %}
-  <a class="header-back" href="javascript:history.back()" aria-label="Back">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-  </a>
-{% endblock %}
+{% block site_header %}{% endblock %}
 
 {% block content %}
-<div class="car-page-body">
-  {# Photos: swipe sideways; the grey car when the office has no photo yet. #}
+{# The grey panel at the top, like the Figma car page: buttons, name, photos. #}
+<section class="car-hero">
+  <div class="car-hero-buttons">
+    <a class="round-button" href="/" onclick="if (history.length > 1) { history.back(); return false; }" aria-label="Back">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </a>
+    {% include "rentals/logo_tile.html" %}
+  </div>
+  <h1 class="car-title">{{ car.name }}</h1>
+  <p class="car-sub">{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %}</p>
   <div class="gallery" aria-label="Photos of {{ car.name }}">
     {% for photo in photos %}
       <img src="{{ photo.image.url }}" alt="{{ car.name }}, photo {{ forloop.counter }}"{% if not forloop.first %} loading="lazy"{% endif %}>
     {% empty %}
-      <div class="photo-slot gallery-empty" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</div>
+      <div class="gallery-empty" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</div>
     {% endfor %}
   </div>
   {% if photos|length > 1 %}<p class="gallery-count">{{ photos|length }} photos · swipe</p>{% endif %}
+</section>
 
-  <h1 class="car-title">{{ car.name }}</h1>
-  <p class="car-sub">{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %}</p>
-
+<div class="car-page-body">
   <h2 class="car-section-title">Specs</h2>
   <ul class="spec-boxes">
-    <li><span class="label">Gearbox</span><strong>{{ car.transmission }}</strong></li>
-    <li><span class="label">Seats</span><strong>{{ car.seats }}</strong></li>
-    <li><span class="label">Fuel</span><strong>{{ car.fuel_policy }}</strong></li>
-    <li><span class="label">Mileage</span><strong>{{ car.mileage_limit }}</strong></li>
-    <li><span class="label">Deposit</span><strong>{{ car.deposit_display }}</strong></li>
-    <li><span class="label">Included</span><strong>{{ car.included }}</strong></li>
+    <li><strong>Gearbox</strong><span>{{ car.transmission }}</span></li>
+    <li><strong>Seats</strong><span>{{ car.seats }}</span></li>
+    <li><strong>Fuel</strong><span>{{ car.fuel_policy }}</span></li>
+    <li><strong>Mileage</strong><span>{{ car.mileage_limit }}</span></li>
+    <li><strong>Deposit</strong><span>{{ car.deposit_display }}</span></li>
+    <li><strong>Included</strong><span>{{ car.included }}</span></li>
   </ul>
 
-  <h2 class="car-section-title">Pick up</h2>
-  <div class="office-box">
-    <strong>{{ car.office.name }}</strong>
-    <span>{{ car.office.address }}</span>
-    <span class="hint">Rental permit {{ car.office.permit_number }}</span>
+  <h2 class="car-section-title">Price</h2>
+  <ul class="plan-row">
+    <li class="plan is-chosen">
+      <span class="plan-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>{{ car.daily_rate_try|thousands }}</span>
+      <span><strong>Daily rent</strong><span>{{ car.daily_rate_try|thousands }} TRY a day · ≈ ${{ car.daily_usd }}</span></span>
+    </li>
+    <li class="plan">
+      <span class="plan-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>TRY</span>
+      <span><strong>Pay at pickup</strong><span>No card needed to reserve</span></span>
+    </li>
+  </ul>
+
+  <h2 class="car-section-title">Location</h2>
+  <div class="location-row">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+    <span><strong>{{ car.office.address }}</strong><span class="hint">{{ car.office.name }} · Rental permit {{ car.office.permit_number }}</span></span>
   </div>
   {% if map_points %}{% include "rentals/map_block.html" with size="small" %}{% endif %}
 
@@ -55,7 +68,7 @@
   {% endif %}
 </div>
 
-{# The price bar stays at the bottom while you scroll, like in the apps. #}
+{# Price and the main button stay at the bottom, like the Figma "$80 / hour  Pick Up". #}
 <div class="price-bar">
   {% if pickup_date %}
     <div>
@@ -63,7 +76,7 @@
       <span>{{ days }} day{{ days|pluralize }} · {{ pickup_date|date:"j M" }} → {{ return_date|date:"j M" }}</span>
     </div>
     {% if available %}
-      <a class="button button-inline" href="{{ reserve_url }}">Rent now</a>
+      <a class="button button-inline" href="{{ reserve_url }}">Rent now <span aria-hidden="true">›</span></a>
     {% else %}
       <span class="unavailable-message">Not available for these dates</span>
     {% endif %}
@@ -72,7 +85,7 @@
       <strong>{{ car.daily_rate_try|thousands }} TRY <small>/ day</small></strong>
       <span>≈ ${{ car.daily_usd }} a day</span>
     </div>
-    <a class="button button-inline" href="#dates">Pick dates</a>
+    <a class="button button-inline" href="#dates">Pick dates <span aria-hidden="true">›</span></a>
   {% endif %}
 </div>
 {% endblock %}

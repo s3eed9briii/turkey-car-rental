@@ -4,14 +4,30 @@ Logged-in office pages: "Office" and Log out at the right of the header, and the
 paused banner while the office is suspended. Pages fill the office_content block.
 {% endcomment %}
 
-{% block header_extra %}
-  <span class="header-side">
-    <span class="label">Office</span>
-    <form method="post" action="{% url 'office:logout' %}">
-      {% csrf_token %}
-      <button type="submit" class="button-secondary">Log out</button>
-    </form>
-  </span>
+{% block site_header %}
+  <header class="site-header">
+    <div class="header-left"></div>
+    <a class="wordmark" href="/">
+      {# The Rota logo: "r", a lime steering wheel as the "o", "ta". #}
+      <svg class="logo" viewBox="0 0 95 52" width="73" height="40" aria-hidden="true" focusable="false">
+        <text x="0" y="40" class="logo-letters">r</text>
+        <circle cx="37" cy="26" r="13" fill="none" stroke="#B5D334" stroke-width="5"/>
+        <circle cx="37" cy="26" r="3" fill="#FFFFFF"/>
+        <path d="M37 13 V23 M26 33 L34 28 M48 33 L40 28" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="53" y="40" class="logo-letters">ta</text>
+      </svg>
+      <span class="visually-hidden">Rota</span>
+    </a>
+    <div class="header-right">
+      <span class="header-side">
+        <span class="label">Office</span>
+        <form method="post" action="{% url 'office:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="button-secondary">Log out</button>
+        </form>
+      </span>
+    </div>
+  </header>
 {% endblock %}
 
 {% block bottom_nav %}{% endblock %}

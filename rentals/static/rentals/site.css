@@ -864,3 +864,151 @@ body:has(.tab-bar) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 .brand span:last-child { font-size: 11px; color: var(--text-muted); }
 @media (min-width: 768px) { .brand-row { justify-content: center; margin: 0; padding: 2px 0 6px; } }
 .gallery { align-items: flex-start; } .gallery img { width: 100%; height: auto; max-height: 60vh; }  /* keep each photo 16:10, never taller */
+
+/* ====================================================================
+   App redesign (Saeed's Figma reference, in Graphite & Lime): light grey
+   canvas, white cards with big round corners, round buttons, icon tab bar.
+   ==================================================================== */
+body { background: #F2F3F1; }
+main { padding-top: 4px; }
+
+/* Top bar */
+.app-top { display: flex; align-items: center; gap: 12px; padding: 14px var(--gutter-phone) 8px; max-width: 1080px; margin-inline: auto; }
+.app-top-title { flex: 1; margin: 0; text-align: center; font-weight: 800; font-size: 17px; }
+.round-button, .round-spacer { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px;
+  background: #FFFFFF; color: var(--text); box-shadow: 0 2px 10px rgba(30, 34, 38, 0.06); }
+.round-spacer { visibility: hidden; }
+.round-button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.app-top .wordmark, .car-hero-buttons .wordmark, .map-overlay-top .wordmark { flex: none; display: block; line-height: 0; }
+.logo-tile { border-radius: 16px; box-shadow: 0 2px 10px rgba(30, 34, 38, 0.12); }
+
+/* Home: search pill that opens */
+.home-top { align-items: flex-start; }
+.search-sheet { flex: 1; min-width: 0; }
+.search-pill { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 18px; border-radius: 16px; background: #FFFFFF;
+  color: var(--text-muted); font-size: 16px; cursor: pointer; list-style: none; box-shadow: 0 2px 10px rgba(30, 34, 38, 0.06); }
+.search-pill::-webkit-details-marker { display: none; }
+.search-pill svg { width: 22px; height: 22px; fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; }
+.search-sheet[open] .search-pill { border-radius: 16px 16px 0 0; box-shadow: none; }
+.search-sheet .search-card { margin: 0; max-width: none; border: 0; border-radius: 0 0 16px 16px; padding: 4px 18px 18px;
+  box-shadow: 0 10px 24px rgba(30, 34, 38, 0.10); }
+.search-card-title { font-size: 18px; font-weight: 800; margin: 6px 0 12px; }
+.home-hello { margin: 10px 0 0; font-size: 14px; color: var(--text-muted); }
+.home .home-section { margin-top: 22px; max-width: 1080px; }
+
+/* Section heads: "Brands      See all >" */
+.row-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.row-head h2 { margin: 0; font-size: 22px; font-weight: 800; }
+.row-head a { color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none; }
+
+/* Brand and place cards in a sideways row */
+.card-row { list-style: none; margin: 0 calc(-1 * var(--gutter-phone)); padding: 4px var(--gutter-phone) 10px; display: flex; gap: 12px;
+  overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.mini-card { display: grid; justify-items: center; align-content: center; gap: 6px; width: 92px; min-height: 112px; padding: 12px 8px;
+  border-radius: 20px; background: #FFFFFF; color: var(--text); text-decoration: none; text-align: center; scroll-snap-align: start; }
+.mini-card-wide { width: 128px; }
+.mini-card strong { font-size: 14px; font-weight: 700; line-height: 1.2; }
+.mini-count { font-size: 12px; font-weight: 700; color: #6E8A12; }
+.mini-card .brand-circle { width: 52px; height: 52px; border: 0; background: #F2F3F1; font-size: 22px; }
+.place-icon { width: 40px; height: 40px; padding: 8px; border-radius: 50%; background: #F2F3F1; fill: var(--primary); stroke: var(--primary); stroke-width: 0; }
+.place-icon path { fill: var(--primary); }
+
+/* Car cards (home, map) */
+.tile-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.car-tile, .map-car-card { display: grid; gap: 12px; padding: 18px; border-radius: 24px; background: #FFFFFF; }
+.car-tile-head { display: grid; grid-template-columns: 1fr 150px; align-items: center; gap: 8px; }
+.car-tile-name h3 { margin: 0; font-size: 20px; font-weight: 800; }
+.car-tile-name p { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+.car-tile-photo { width: 150px; height: 92px; object-fit: cover; border-radius: 14px; display: block; position: relative; }
+.car-tile-photo.is-placeholder .placeholder-car { position: static; transform: none; width: 100%; }
+.car-tile-specs { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; color: var(--text-muted); font-size: 14px; }
+.car-tile-specs li + li { border-left: 1px solid var(--line); }
+.car-tile-specs li { padding: 0 12px; }
+.car-tile-price { margin: 0; text-align: center; color: var(--text-muted); font-size: 14px; }
+.car-tile-price strong { color: var(--text); font-size: 18px; font-weight: 800; }
+.car-tile-price span { margin-left: 6px; }
+.car-tile-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.car-tile-actions .button, .button-outline { min-height: 44px; padding: 10px; border-radius: 12px; }
+.button-outline { display: grid; place-items: center; border: 1.5px solid var(--primary); color: var(--primary); background: #FFFFFF;
+  font-weight: 600; text-decoration: none; }
+.button-outline:hover { background: #F2F3F1; }
+@media (min-width: 768px) { .tile-list { grid-template-columns: repeat(2, 1fr); } .row-head h2 { font-size: 24px; } }
+
+/* Office card on home */
+.office-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px; border-radius: 24px;
+  background: var(--primary); color: #FFFFFF; text-decoration: none; }
+.office-card strong { display: block; font-size: 16px; }
+.office-card span span { color: #D9DCD7; font-size: 14px; }
+.office-card-go { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--accent);
+  color: var(--primary); font-size: 22px; font-weight: 800; }
+.office-login-line { margin: 10px 0 0; text-align: center; font-size: 14px; color: var(--text-muted); }
+.office-login-line a { color: var(--text); }
+
+/* Car list cards: the same look (photo to the right of the name) */
+.car-card { border: 0; border-radius: 24px; display: grid; grid-template-columns: 1fr 140px; column-gap: 8px; padding: 18px; }
+.car-card > .photo-slot { grid-column: 2; grid-row: 1; margin: 0; width: 140px; height: 88px; aspect-ratio: auto; border-radius: 14px; border: 0; }
+.car-card > .card-head { grid-column: 1; grid-row: 1; align-self: center; }
+.car-card > .card-head h2 { font-size: 20px; }
+.car-card > :not(.photo-slot):not(.card-head) { grid-column: 1 / -1; }
+.car-card .card-actions .button, .car-card .card-actions .button-secondary { border-radius: 12px; }
+.car-card .card-actions .button-secondary { border: 1.5px solid var(--primary); font-weight: 600; }
+.car-card-unavailable { border: 1px dashed var(--unavailable-border); }
+
+/* Car page like the Figma one */
+.car-page main { padding: 0; max-width: 760px; }
+.car-hero { padding: 14px var(--gutter-phone) 18px; background: #E6E8E4; border-radius: 0 0 32px 32px; }
+.car-hero-buttons { display: flex; justify-content: space-between; align-items: center; }
+.car-hero .car-title { margin: 16px 0 2px; font-size: 28px; }
+.car-hero .gallery { margin-top: 10px; background: transparent; }
+.car-hero .gallery img { border-radius: 16px; background: transparent; }
+.gallery-empty { flex: 0 0 100%; display: grid; place-items: center; aspect-ratio: 16 / 9; }
+.gallery-empty .placeholder-car { position: static; transform: none; width: 86%; }
+.car-page-body { padding: 4px var(--gutter-phone) 110px; }
+.car-page .car-section-title { font-size: 20px; margin: 22px 0 10px; }
+.spec-boxes { display: flex; overflow-x: auto; gap: 10px; margin: 0 calc(-1 * var(--gutter-phone)); padding: 0 var(--gutter-phone) 4px; }
+.spec-boxes li { flex: 0 0 auto; min-width: 128px; padding: 12px 14px; border-radius: 16px; background: #FFFFFF; border: 1px solid var(--line); gap: 2px; }
+.spec-boxes strong { font-size: 14px; }
+.spec-boxes span { font-size: 14px; color: var(--text-muted); }
+.plan-row { list-style: none; margin: 0 calc(-1 * var(--gutter-phone)); padding: 0 var(--gutter-phone) 4px; display: flex; gap: 12px; overflow-x: auto; }
+.plan { flex: 0 0 auto; display: flex; align-items: stretch; gap: 12px; width: 250px; padding: 8px 14px 8px 8px; border-radius: 18px;
+  background: #FFFFFF; border: 1.5px solid var(--line); color: var(--text-muted); }
+.plan.is-chosen { border: 2px solid var(--primary); color: var(--text); }
+.plan-icon { display: grid; justify-items: center; align-content: center; gap: 2px; width: 56px; border-radius: 12px; background: #F2F3F1;
+  font-size: 11px; font-weight: 800; color: var(--primary); }
+.plan.is-chosen .plan-icon { background: #F0F6D6; }
+.plan-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.plan > span:last-child { display: grid; align-content: center; gap: 2px; }
+.plan strong { font-size: 15px; }
+.plan > span:last-child > span { font-size: 13px; }
+.location-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 10px; border-radius: 16px; background: #FFFFFF; border: 1px solid var(--line); }
+.location-row svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--text); stroke-width: 2; }
+.location-row > span { display: grid; }
+.price-bar strong { font-size: 24px; }
+.price-bar .button { border-radius: 14px; padding: 12px 22px; }
+
+/* Map tab like the Figma "Pick up" */
+.map-page main { max-width: none; padding: 0; }
+.map-screen { position: relative; }
+.map-page .map-full { height: calc(100vh - 70px - env(safe-area-inset-bottom)); border: 0; border-radius: 0; }
+.map-overlay-top { position: absolute; top: 14px; left: var(--gutter-phone); right: var(--gutter-phone); z-index: 500;
+  display: flex; justify-content: space-between; pointer-events: none; }
+.map-overlay-top > * { pointer-events: auto; }
+.map-page .leaflet-top.leaflet-left { top: 70px; }
+.map-car-card { position: absolute; left: var(--gutter-phone); right: var(--gutter-phone); bottom: 18px; z-index: 500;
+  max-width: 420px; margin-inline: auto; box-shadow: 0 10px 30px rgba(30, 34, 38, 0.18); }
+.map-car-card[hidden] { display: none; }
+.map-car-card .button { border-radius: 14px; }
+.map-page .site-footer { display: none; }
+@media (min-width: 768px) { .map-page .map-full { height: calc(100vh - 110px); } .map-car-card { bottom: 100px; } }
+
+/* Tab bar: icons, a dot under the active one (like the Figma bar) */
+.tab-bar a { position: relative; padding: 8px 0 12px; }
+.tab-bar .tab-label { font-size: 11px; }
+.tab-bar svg { width: 26px; height: 26px; }
+.tab-bar a[aria-current="page"]::after { content: ""; position: absolute; bottom: 2px; left: 50%; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--accent); }
+.tab-bar a[aria-current="page"] svg { fill: var(--primary); stroke: var(--primary); }
+.tab-bar a[aria-current="page"] svg path, .tab-bar a[aria-current="page"] svg rect, .tab-bar a[aria-current="page"] svg circle { stroke: #FFFFFF; }
+.tab-bar a[aria-current="page"] svg path:first-child { stroke: var(--primary); }
+.card-row, .spec-boxes, .plan-row, .gallery { scrollbar-width: none; } .card-row::-webkit-scrollbar, .spec-boxes::-webkit-scrollbar, .plan-row::-webkit-scrollbar, .gallery::-webkit-scrollbar { display: none; }
+.car-tile-photo[hidden] { display: none; }  /* the map card shows either the photo or the grey car */

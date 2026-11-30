@@ -5,6 +5,24 @@
 (function () {
   "use strict";
 
+  function showCard(p) {
+    var card = document.getElementById("map-car-card");
+    if (!card || !p.car) return;
+    function field(name) { return card.querySelector('[data-field="' + name + '"]'); }
+    field("name").textContent = p.car.name;
+    field("district").textContent = p.name;
+    field("transmission").textContent = p.car.transmission;
+    field("seats").textContent = p.car.seats + " seats";
+    field("count").textContent = p.cars + (p.cars === 1 ? " car here" : " cars here");
+    field("price").textContent = p.car.price;
+    field("link").href = p.url;
+    var photo = field("photo");
+    photo.hidden = !p.car.photo;
+    field("placeholder").hidden = !!p.car.photo;
+    if (p.car.photo) { photo.src = p.car.photo; photo.alt = p.car.name; }
+    card.hidden = false;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     var data = document.getElementById("map-points");
     if (!data || !window.L) return;
@@ -41,9 +59,15 @@
         link.href = p.url;
         link.textContent = "Pick dates here";
         popup.append(name, cars, link);
-        marker.bindPopup(popup);
+        if (document.getElementById("map-car-card")) {
+          // Map tab: tapping a pin fills the car card at the bottom instead of a bubble.
+          marker.on("click", function () { showCard(p); });
+        } else {
+          marker.bindPopup(popup);
+        }
         bounds.push([p.lat, p.lng]);
       });
+      if (points.length && document.getElementById("map-car-card")) showCard(points[0]);
 
       if (bounds.length > 1) {
         map.fitBounds(bounds, {padding: [40, 40], maxZoom: 12});

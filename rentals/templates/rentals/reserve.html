@@ -3,6 +3,8 @@
 
 {% block title %}Reserve {{ car.name }} · Rota{% endblock %}
 
+{% block site_header %}{% include "rentals/topbar.html" with title="Reserve" %}{% endblock %}
+
 {% block content %}
 <div class="narrow-page">
   {% if unavailable %}

@@ -2,6 +2,8 @@
 
 {% block title %}Your booking · Rota{% endblock %}
 
+{% block site_header %}{% include "rentals/topbar.html" with title="Your booking" %}{% endblock %}
+
 {% block content %}
 <div class="narrow-page">
   {% for message in messages %}

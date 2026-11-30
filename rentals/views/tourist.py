@@ -68,8 +68,14 @@ def map_points():
         slug = row["office__district"]
         if slug in DISTRICT_CENTRES:
             lat, lng = DISTRICT_CENTRES[slug]
+            car = (Car.objects.listed().filter(office__district=slug).prefetch_related("photos")
+                   .order_by("daily_rate_try").first())  # the cheapest car there, shown on the card
+            photo = car.photos.first() if car else None
             points.append({"name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": row["cars"],
-                           "url": f"{search}?change=1&district={slug}#search"})
+                           "url": f"{search}?change=1&district={slug}#search",
+                           "car": {"name": car.name, "transmission": car.transmission, "seats": car.seats,
+                                   "price": f"{car.daily_rate_try:,} TRY",
+                                   "photo": photo.image.url if photo else ""} if car else None})
     return points
 
 

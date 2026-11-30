@@ -1,0 +1,26 @@
+{% load rentals_extras %}
+{% comment %}A car card in the Figma style: name and photo, specs, price, Rent now and Details.
+Include with: car (with daily_usd), rent_url, detail_url.{% endcomment %}
+<article class="car-tile">
+  <div class="car-tile-head">
+    <div class="car-tile-name">
+      <h3>{{ car.name }}</h3>
+      <p>{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %}</p>
+    </div>
+    {% with photo=car.photos.all|first %}
+      {% if photo %}
+        <img class="car-tile-photo" src="{{ photo.image.url }}" alt="{{ car.name }}, photo 1" loading="lazy">
+      {% else %}
+        <span class="car-tile-photo is-placeholder" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</span>
+      {% endif %}
+    {% endwith %}
+  </div>
+  <ul class="car-tile-specs">
+    <li>{{ car.transmission }}</li><li>{{ car.seats }} seats</li><li>{{ car.fuel_policy }}</li>
+  </ul>
+  <p class="car-tile-price"><strong>{{ car.daily_rate_try|thousands }} TRY</strong> / day <span>≈ ${{ car.daily_usd }}</span></p>
+  <div class="car-tile-actions">
+    <a class="button" href="{{ rent_url }}">Rent now</a>
+    <a class="button-outline" href="{{ detail_url }}">Details</a>
+  </div>
+</article>

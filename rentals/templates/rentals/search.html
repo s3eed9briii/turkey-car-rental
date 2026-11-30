@@ -111,9 +111,13 @@
   </ol>
 </section>
 
-<section class="office-band" aria-labelledby="offices-heading">
-  <h2 id="offices-heading">Do you run a rental office?</h2>
-  <p>List your cars on Rota for free and get bookings from tourists.</p>
-  <a class="button button-inline button-lime" href="{% url 'office:apply' %}">List your cars</a>
+<section class="office-band" id="offices" aria-labelledby="offices-heading">
+  <p class="hero-kicker office-kicker">For rental offices</p>
+  <h2 id="offices-heading">Do you run a rental office in Istanbul?</h2>
+  <p>List your cars on Rota for free, set your own prices and dates, and get bookings from tourists.</p>
+  <div class="office-actions">
+    <a class="button button-inline button-lime" href="{% url 'office:apply' %}">List your cars</a>
+    <a class="button button-inline button-ghost" href="{% url 'office:login' %}">Office login</a>
+  </div>
 </section>
 {% endblock %}

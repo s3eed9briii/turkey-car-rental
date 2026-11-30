@@ -708,4 +708,37 @@ h1 {
 @keyframes splash-in-left { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
 @keyframes splash-in-right { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
 @keyframes splash-out { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
-@media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  /* No spinning or sliding: the logo is simply there, then fades. */
+  .splash-wheel, .splash-r, .splash-ta, .splash-ring { animation: none; }
+  .splash-letters { opacity: 1; }
+  .splash-ring { stroke-dashoffset: 0; }
+}
+
+/* ---- Dark header, like the admin and the app icon ---- */
+.site-header { background: var(--primary); border-bottom: 3px solid var(--accent); }
+.site-header .logo-letters { fill: #FFFFFF; }
+.site-header .label { color: #D9DCD7; }
+.site-header .button-secondary { background: transparent; color: #FFFFFF; border-color: #5A6168; }
+.site-header .button-secondary:hover { border-color: var(--accent); }
+.site-header .wordmark:focus-visible { outline-color: var(--accent); }
+
+/* ---- Home screen, centred ---- */
+.home main { max-width: 1080px; margin-inline: auto; }
+.hero { text-align: center; padding: 12px 0 22px; }
+.hero-lead { margin-inline: auto; }
+.search-card { margin-inline: auto; max-width: 560px; }
+.home-section { max-width: 960px; margin-inline: auto; margin-top: 32px; }
+.home-section > h2, .home-section .section-head { text-align: center; justify-content: center; }
+.home-section .section-head { gap: 14px; }
+.chips { justify-content: center; }
+.steps { max-width: 520px; margin-inline: auto; }
+.how.home-section h2 { text-align: center; }
+.office-band { max-width: 960px; margin-inline: auto; text-align: center; }
+.office-band .office-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.button-ghost { background: transparent; color: #FFFFFF; border: 1px solid #5A6168; }
+.button-ghost:hover { border-color: var(--accent); }
+@media (min-width: 768px) {
+  .car-strip { justify-content: center; flex-wrap: wrap; overflow: visible; }
+}
+.office-kicker { color: #D9DCD7; }

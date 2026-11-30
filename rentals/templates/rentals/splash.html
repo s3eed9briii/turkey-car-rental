@@ -1,7 +1,7 @@
 {% comment %}
 The welcome animation when Rota opens: the lime wheel draws itself and turns, the name
 slides in, then it all fades into the home page (about 1.5 s; a tap skips it). Shown once
-per visit, never with "reduce motion", and never without JavaScript.
+per visit; with "reduce motion" switched on it only fades, without the spin.
 {% endcomment %}
 <div class="splash" id="splash" aria-hidden="true" hidden>
   <svg class="splash-logo" viewBox="0 0 95 52" width="190" height="104">
@@ -19,7 +19,7 @@ per visit, never with "reduce motion", and never without JavaScript.
     var splash = document.getElementById("splash");
     var seen = false;
     try { seen = sessionStorage.getItem("rota-splash") === "1"; sessionStorage.setItem("rota-splash", "1"); } catch (e) {}
-    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { splash.remove(); return; }
+    if (seen) { splash.remove(); return; }
     splash.hidden = false;
     function done() { if (splash.parentNode) splash.remove(); }
     splash.addEventListener("animationend", function (e) { if (e.animationName === "splash-out") done(); });

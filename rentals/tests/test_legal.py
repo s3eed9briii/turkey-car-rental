@@ -46,8 +46,8 @@ class LegalPagesTests(PinnedTodayMixin, TestCase):
 
     def test_offices_can_find_their_way_in_from_the_home_page(self):
         page = self.client.get(reverse("search"))
-        self.assertContains(page, f'<a class="header-link" href="{reverse("office:login")}">For rental offices</a>',
-                            html=True)
+        self.assertContains(page, "Do you run a rental office in Istanbul?")
+        self.assertContains(page, f'href="{reverse("office:login")}">Office login</a>')
         self.assertContains(page, f'href="{reverse("office:apply")}">List your cars</a>')
         login = self.client.get(reverse("office:login"))
         self.assertContains(login, f'href="{reverse("office:apply")}"')

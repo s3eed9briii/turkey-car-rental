@@ -15,7 +15,7 @@
     <p class="spec">{{ car.transmission }} · {{ car.seats }} seats</p>
     <p class="spec office-line">{{ car.office.name }}{% if car.office.district %} · {{ car.office.get_district_display }}{% endif %} · <span class="nowrap">Permit {{ car.office.permit_number }}</span></p>
   </div>
-  {% if car.available %}
+  {% if car.available and days %}
     <span class="status"><span class="status-dot" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 8.3l2.3 2.2 4.7-5"/></svg></span>Available</span>
   {% endif %}
 </div>
@@ -26,11 +26,13 @@
     <p class="amount">{{ car.daily_rate_try|thousands }} <small>TRY / day</small></p>
     <p class="usd">≈ ${{ car.daily_usd|thousands }}</p>
   </div>
+  {% if days %}
   <div>
     <p class="label">Total · {{ days }} day{{ days|pluralize }}</p>
     <p class="amount">{{ car.total_try|thousands }} <small>TRY</small></p>
     <p class="usd">≈ ${{ car.total_usd|thousands }}</p>
   </div>
+  {% endif %}
 </div>
 
 <div class="terms">

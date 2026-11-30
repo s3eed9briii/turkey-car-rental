@@ -134,9 +134,35 @@ class SearchPageTests(TestCase):
 
 
 class CarListNeedsDatesTests(TestCase):
-    def test_car_list_without_dates_goes_back_to_search(self):
-        response = self.client.get(reverse("car_list"))
-        self.assertRedirects(response, reverse("search"))
+    def test_car_list_without_dates_shows_every_car_to_browse(self):
+        from rentals.samples import create_sample_office
+        create_sample_office()
+        page = self.client.get(reverse("car_list"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "All cars")
+        self.assertContains(page, "Toyota Corolla")
+        self.assertContains(page, "Pick dates")
+        self.assertNotContains(page, "Total ·")  # no dates, no total
+        brand = self.client.get(reverse("car_list") + "?brand=Toyota&district=nowhere")
+        self.assertContains(brand, "Toyota cars")
+        self.assertNotContains(brand, "Renault Clio")
+
+    def test_only_one_date_still_goes_back_to_search(self):
+        response = self.client.get(reverse("car_list"), {"pickup_date": "2030-01-10"})
+        self.assertEqual(response.status_code, 302)
+
+    def test_car_page_quote_gives_price_and_availability(self):
+        from rentals.samples import create_sample_office
+        car = create_sample_office().cars.get(name="Toyota Corolla")
+        url = reverse("car_quote", args=[car.pk])
+        quote = self.client.get(url, {"pickup_date": "2030-01-10", "return_date": "2030-01-12"}).json()
+        self.assertTrue(quote["ok"])
+        self.assertTrue(quote["available"])
+        self.assertEqual(quote["total"], "2,900 TRY")
+        self.assertIn("2 days", quote["summary"])
+        bad = self.client.get(url, {"pickup_date": "2030-01-12", "return_date": "2030-01-10"}).json()
+        self.assertFalse(bad["ok"])
+        self.assertIn("return date", bad["error"])
 
     def test_car_list_with_bad_dates_shows_their_errors_on_search(self):
         today = timezone.localdate()
@@ -157,7 +183,7 @@ class HomeScreenTests(TestCase):
         self.assertContains(page, "Popular cars")
         self.assertContains(page, "Toyota Corolla")
         self.assertContains(page, "1,450 TRY")
-        self.assertContains(page, "?change=1&amp;district=pendik#search")
+        self.assertContains(page, 'href="/cars/?district=pendik"')
 
     def test_a_district_shortcut_fills_in_the_search(self):
         page = self.client.get("/", {"change": "1", "district": "kadikoy"})

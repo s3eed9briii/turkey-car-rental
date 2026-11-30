@@ -7,6 +7,7 @@ urlpatterns = [
     path("cars/", views.car_list, name="car_list"),
     path("cars/<int:car_id>/", views.car_detail, name="car_detail"),
     path("cars/<int:car_id>/reserve/", views.reserve, name="reserve"),
+    path("cars/<int:car_id>/quote/", views.car_quote, name="car_quote"),
     # No id in this address: the visitor's own booking is found through their session.
     path("reservation/confirmed/", views.confirmation, name="confirmation"),
     # The tourist's private link from the confirmation email (AD-9).

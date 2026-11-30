@@ -61,6 +61,8 @@
   function choose(picker, d) {
     picker.hidden.value = iso(d);
     show(picker);
+    // Tell the page (e.g. the car page's live price) that a date was picked.
+    picker.hidden.dispatchEvent(new Event("change", {bubbles: true}));
     close();
     // Picking the start of a range: move the end on if it no longer fits, then ask for it.
     if (picker.partner && !picker.isEnd) {

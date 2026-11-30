@@ -202,7 +202,7 @@ class BrandTests(PinnedTodayMixin, TestCase):
     def test_home_shows_brands_with_counts(self):
         page = self.client.get("/")
         self.assertContains(page, "Brands")
-        self.assertContains(page, "?change=1&amp;brand=Toyota#search")
+        self.assertContains(page, 'href="/cars/?brand=Toyota"')  # straight to the cars, no dates needed
 
     def test_brand_search_lists_only_that_brand(self):
         page = self.client.get(car_list_url() + "&brand=Toyota")

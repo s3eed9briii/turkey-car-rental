@@ -98,20 +98,51 @@
     </script>
   {% endif %}
 
-  {% if not pickup_date %}
     <h2 class="car-section-title" id="dates">Your dates</h2>
     <form method="get" action="" novalidate class="search-form car-dates">
       <div class="field-row">
         {% include "rentals/field.html" with field=form.pickup_date type="date" focus=form.first_error_field %}
         {% include "rentals/field.html" with field=form.return_date type="date" focus=form.first_error_field %}
       </div>
-      <button type="submit" class="button">See the price</button>
+      <button type="submit" class="button" data-no-js-only>See the price</button>
     </form>
-  {% endif %}
+    <p class="quote-message" id="quote-message" role="status" aria-live="polite"></p>
+    <script>
+      /* Picking both dates updates the price bar at once (no page reload);
+         without JavaScript the "See the price" button does the same with a reload. */
+      (function () {
+        var form = document.querySelector(".car-dates");
+        var message = document.getElementById("quote-message");
+        form.querySelector("[data-no-js-only]").style.display = "none";
+        function esc(t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; }
+        function update() {
+          var pick = form.querySelector('[name="pickup_date"]').value;
+          var ret = form.querySelector('[name="return_date"]').value;
+          if (!pick || !ret) return;
+          var bar = document.getElementById("price-bar");  // further down the page: look it up now
+          fetch(bar.dataset.quoteUrl + "?pickup_date=" + encodeURIComponent(pick) + "&return_date=" + encodeURIComponent(ret),
+                {headers: {"Accept": "application/json"}})
+            .then(function (r) { return r.json(); })
+            .then(function (q) {
+              if (!q.ok) { message.textContent = q.error; message.className = "quote-message is-error"; return; }
+              message.textContent = q.available ? "" : "This car is booked on some of these days. Try other dates.";
+              message.className = "quote-message" + (q.available ? "" : " is-error");
+              bar.innerHTML = '<div><strong>' + esc(q.total) + '</strong><span>' + esc(q.summary) + '</span></div>' +
+                (q.available ? '<a class="button button-inline" href="' + esc(q.reserve_url) + '">Rent now <span aria-hidden="true">›</span></a>'
+                             : '<span class="unavailable-message">Not available for these dates</span>');
+              history.replaceState(null, "", location.pathname + "?" + q.query + "#dates");
+            })
+            .catch(function () { form.querySelector("[data-no-js-only]").style.display = ""; });
+        }
+        form.addEventListener("change", update);
+        form.addEventListener("rota:date", update);
+      })();
+    </script>
+
 </div>
 
 {# Price and the main button stay at the bottom, like the Figma "$80 / hour  Pick Up". #}
-<div class="price-bar">
+<div class="price-bar" id="price-bar" data-quote-url="{% url 'car_quote' car.pk %}">
   {% if pickup_date %}
     <div>
       <strong>{{ car.total_try|thousands }} TRY</strong>

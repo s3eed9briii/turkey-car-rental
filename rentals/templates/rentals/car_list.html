@@ -12,8 +12,13 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
       {% if district_name %}{{ district_name }}{% else %}All of Istanbul{% endif %}
     </p>
-    <h1 class="trip-dates">{{ pickup_date|date:"D j M" }} <span aria-hidden="true">→</span><span class="visually-hidden">to</span> {{ return_date|date:"D j M" }}</h1>
-    <p class="trip-days">{{ days }} day{{ days|pluralize }}</p>
+    {% if browsing %}
+      <h1 class="trip-dates">{% if brand %}{{ brand }} cars{% else %}All cars{% endif %}</h1>
+      <p class="trip-days">{{ cars|length }} car{{ cars|length|pluralize }} · pick dates to see the total and book</p>
+    {% else %}
+      <h1 class="trip-dates">{{ pickup_date|date:"D j M" }} <span aria-hidden="true">→</span><span class="visually-hidden">to</span> {{ return_date|date:"D j M" }}</h1>
+      <p class="trip-days">{{ days }} day{{ days|pluralize }}</p>
+    {% endif %}
     <div class="trip-actions">
       {% if brand %}
         <span class="brand-chip">
@@ -25,7 +30,7 @@
       {% endif %}
       <a class="trip-change" href="{{ change_dates_url }}">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
-        Change search
+        {% if browsing %}Pick dates{% else %}Change search{% endif %}
       </a>
     </div>
   </section>
@@ -33,13 +38,21 @@
 
   {% if not cars %}
     <div class="page-message page-message-error" role="status">
-      <p>No cars {% if district_name %}in {{ district_name }} {% endif %}for these dates yet.</p>
+      <p>No cars {% if district_name %}in {{ district_name }} {% endif %}{% if not browsing %}for these dates {% endif %}yet.</p>
       {% if district_name %}<a href="{{ all_istanbul_url }}">See all of Istanbul</a>{% endif %}
     </div>
   {% endif %}
   <ul class="car-list">
     {% for car in cars %}
-      {% if car.available %}
+      {% if browsing %}
+        <li class="car-card">
+          {% include "rentals/car_card_body.html" %}
+          <div class="card-actions">
+            <a class="button" href="{{ car.detail_url }}#dates">Pick dates</a>
+            <a class="button-secondary button-link" href="{{ car.detail_url }}">Details</a>
+          </div>
+        </li>
+      {% elif car.available %}
         <li class="car-card">
           {% include "rentals/car_card_body.html" %}
           <div class="card-actions">

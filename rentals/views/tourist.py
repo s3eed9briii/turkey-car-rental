@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib import messages
 from django.db.models import Count
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -72,7 +73,7 @@ def map_points():
                    .order_by("daily_rate_try").first())  # the cheapest car there, shown on the card
             photo = car.photos.first() if car else None
             points.append({"slug": slug, "name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": row["cars"],
-                           "url": f"{search}?change=1&district={slug}#search",
+                           "url": f"{reverse('car_list')}?district={slug}",
                            "car": {"name": car.name, "transmission": car.transmission, "seats": car.seats,
                                    "price": f"{car.daily_rate_try:,} TRY",
                                    "photo": photo.image.url if photo else ""} if car else None})
@@ -147,8 +148,39 @@ def search(request):
     return home_page(request, form)
 
 
+def browse_cars(request):
+    """The car list without dates (from See all, a brand, a place or the map): every listed
+    car with its daily price; the tourist picks dates on the car's page."""
+    district = request.GET.get("district", "")
+    district = district if district in DISTRICT_NAMES else ""
+    brand = request.GET.get("brand", "").strip()[:40]
+    listed = Car.objects.listed().select_related("office").prefetch_related("photos").order_by("daily_rate_try")
+    if district:
+        listed = listed.filter(office__district=district)
+    if brand:
+        listed = listed.filter(name__istartswith=f"{brand} ")
+    cars = []
+    for car in listed:
+        car.daily_usd = try_to_usd(car.daily_rate_try)
+        car.detail_url = reverse("car_detail", args=[car.id])
+        cars.append(car)
+    keep = {k: v for k, v in (("district", district), ("brand", brand)) if v}
+    return render(request, "rentals/car_list.html", {
+        "cars": cars,
+        "browsing": True,
+        "change_dates_url": f"{reverse('search')}?{urlencode({'change': 1, **keep})}#search",
+        "district_name": DISTRICT_NAMES.get(district, ""),
+        "all_istanbul_url": f"{reverse('car_list')}?{urlencode({'brand': brand})}" if brand else reverse("car_list"),
+        "brand": brand,
+        "all_brands_url": f"{reverse('car_list')}?{urlencode({'district': district})}" if district else reverse("car_list"),
+    })
+
+
 def car_list(request):
-    """Every car for the chosen dates, each marked available or not (R3)."""
+    """Every car for the chosen dates, each marked available or not (R3).
+    Without any dates it shows every car to browse (browse_cars)."""
+    if not request.GET.get("pickup_date") and not request.GET.get("return_date"):
+        return browse_cars(request)
     form = SearchForm(request.GET)
     if not form.is_valid():
         # No dates, or bad ones: back to Search, which shows any errors.
@@ -393,6 +425,27 @@ def brands_of(cars):
     return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
 
 
+def car_quote(request, car_id):
+    """The car page asks this when the tourist picks dates: price and availability, as JSON,
+    so the page updates without reloading."""
+    car = get_object_or_404(Car.objects.listed(), pk=car_id)
+    dates = SearchForm(request.GET)
+    if not dates.is_valid():
+        errors = [e for field in ("pickup_date", "return_date") for e in dates.errors.get(field, [])]
+        return JsonResponse({"ok": False, "error": errors[0] if errors else "Please pick your dates"})
+    pickup_date, return_date = dates.cleaned_data["pickup_date"], dates.cleaned_data["return_date"]
+    add_prices(car, pickup_date, return_date)
+    days = rental_days(pickup_date, return_date)
+    return JsonResponse({
+        "ok": True,
+        "total": f"{car.total_try:,} TRY",
+        "summary": f"{days} day{'s' if days != 1 else ''} · {pickup_date.day} {pickup_date:%b} → {return_date.day} {return_date:%b}",
+        "available": is_available(car, pickup_date, return_date),
+        "reserve_url": f"{reverse('reserve', args=[car.id])}?{dates_query(pickup_date, return_date)}",
+        "query": dates_query(pickup_date, return_date),
+    })
+
+
 def car_detail(request, car_id):
     """One car: photos, specs, the office and where it is, and the price for the chosen dates."""
     car = get_object_or_404(Car.objects.listed().select_related("office").prefetch_related("photos"), pk=car_id)
@@ -420,5 +473,5 @@ def car_detail(request, car_id):
     if slug in DISTRICT_CENTRES:
         lat, lng = DISTRICT_CENTRES[slug]
         context["map_points"] = [{"slug": slug, "name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": 1,
-                                  "url": f"{reverse('search')}?change=1&district={slug}#search"}]
+                                  "url": f"{reverse('car_list')}?district={slug}"}]
     return render(request, "rentals/car_detail.html", context)

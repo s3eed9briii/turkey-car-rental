@@ -1385,3 +1385,17 @@ body.sheet-open { overflow: hidden; }
 .page-message p { margin: 0; line-height: 1.4; }
 .page-message a { font-weight: 700; color: var(--text); margin-top: 0; }
 .page-message:focus { outline: none; }
+
+/* Map tab: exactly the screen above the menu bar; the page itself never scrolls,
+   so the car card stays put (100dvh = the visible height on phones, without the address bar). */
+body.map-page { padding-bottom: 0 !important; overflow: hidden; height: 100vh; height: 100dvh; }
+.map-page main { height: 100%; }
+.map-page .map-screen { height: calc(100vh - 72px - env(safe-area-inset-bottom)); height: calc(100dvh - 72px - env(safe-area-inset-bottom)); overflow: hidden; }
+.map-page .map-full, .map-page .google-map-full { height: 100% !important; min-height: 0; }
+@media (min-width: 768px) {
+  .map-page .map-screen { height: 100vh; height: 100dvh; }
+}
+/* Car page: message under the dates (e.g. booked on those days) */
+.quote-message { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 600; color: var(--text-muted); }
+.quote-message:empty { display: none; }
+.quote-message.is-error { color: var(--danger); }

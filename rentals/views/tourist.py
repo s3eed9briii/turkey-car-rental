@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib import messages
+from django.db.models import Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -11,7 +12,7 @@ from ..booking import (
     BookingUnavailable, CarNotListed, PriceChanged, TooLateToCancel,
     cancel_reservation, create_reservation, is_available, with_availability,
 )
-from ..districts import DISTRICT_NAMES
+from ..districts import DISTRICT_CENTRES, DISTRICT_NAMES
 from ..forms import ReservationForm, SearchForm
 from ..models import Car, Reservation
 from ..pricing import rental_days, trip_total_try, try_to_usd
@@ -55,6 +56,26 @@ PICKUP_TILES = [
 HOME_CARS = 8
 
 
+def map_points():
+    """One map pin per district with bookable cars: where, how many, and a link to search there."""
+    counts = (Car.objects.listed().exclude(office__district="")
+              .values("office__district").annotate(cars=Count("id")).order_by("office__district"))
+    search = reverse("search")
+    points = []
+    for row in counts:
+        slug = row["office__district"]
+        if slug in DISTRICT_CENTRES:
+            lat, lng = DISTRICT_CENTRES[slug]
+            points.append({"name": DISTRICT_NAMES[slug], "lat": lat, "lng": lng, "cars": row["cars"],
+                           "url": f"{search}?change=1&district={slug}#search"})
+    return points
+
+
+def map_page(request):
+    """The Map tab: every district with cars on a full-screen map."""
+    return render(request, "rentals/map.html", {"map_points": map_points()})
+
+
 def home_page(request, form):
     """The home page: search card, quick districts and a few of the cars on Rota."""
     cars = list(Car.objects.listed().select_related("office").prefetch_related("photos").order_by("-id")[:HOME_CARS])
@@ -64,6 +85,7 @@ def home_page(request, form):
         "form": form,
         "cars": cars,
         "pickup_tiles": PICKUP_TILES,
+        "map_points": map_points(),
     })
 
 

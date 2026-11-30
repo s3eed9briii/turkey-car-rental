@@ -1,0 +1,10 @@
+{% extends "rentals/base.html" %}
+
+{% block title %}Map · Rota{% endblock %}
+{% block body_class %}map-page{% endblock %}
+
+{% block content %}
+<h1 class="visually-hidden">Map</h1>
+<p class="map-hint">Tap a pin to pick dates there. Pins show areas, not exact offices.</p>
+{% include "rentals/map_block.html" with size="full" %}
+{% endblock %}

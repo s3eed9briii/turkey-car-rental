@@ -207,3 +207,24 @@ class MyTripsTests(TestCase):
         page = self.client.get("/")
         self.assertContains(page, 'class="tab-bar"')
         self.assertContains(page, f'href="{reverse("trips")}"')
+
+
+class MapTests(TestCase):
+    def test_pins_for_districts_with_bookable_cars_only(self):
+        from rentals.samples import create_sample_office
+        from rentals.models import Office
+        create_sample_office()  # Beyoğlu, 5 cars
+        create_sample_office(name="Moda", email="m@example.com", district="kadikoy",
+                             cars=[("Seat Leon", "Manual", 5, 1600, 5000, "F", "U", "I")])
+        create_sample_office(name="Paused", email="p@example.com", district="sile", status=Office.Status.SUSPENDED)
+        page = self.client.get(reverse("map"))
+        points = page.context["map_points"]
+        self.assertEqual({p["name"]: p["cars"] for p in points}, {"Beyoğlu (Taksim, Galata)": 5, "Kadıköy": 1})
+        self.assertContains(page, 'id="map-points"')
+        self.assertContains(page, "/static/rentals/vendor/leaflet/leaflet.js")
+        self.assertContains(page, "Kadıköy</a> · 1 car")  # the list for phones without JavaScript
+
+    def test_home_has_a_map_card_and_the_menu_has_a_map_tab(self):
+        page = self.client.get("/")
+        self.assertContains(page, "Cars around Istanbul")
+        self.assertContains(page, f'href="{reverse("map")}"')

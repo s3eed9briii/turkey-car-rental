@@ -66,6 +66,14 @@
   </ul>
 </section>
 
+<section class="home-section" aria-labelledby="map-heading">
+  <div class="section-head">
+    <h2 id="map-heading">Cars around Istanbul</h2>
+    <a class="link-quiet" href="{% url 'map' %}">Open map</a>
+  </div>
+  {% include "rentals/map_block.html" with size="card" %}
+</section>
+
 <section class="home-section why" aria-labelledby="why-heading">
   <h2 id="why-heading" class="visually-hidden">Why Rota</h2>
   <ul class="why-list">

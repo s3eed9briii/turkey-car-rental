@@ -1,0 +1,20 @@
+{% load static rentals_extras %}
+{% comment %}
+The map of districts with cars. Include with: map_points (list of dicts) and size ("card" or "full").
+Without JavaScript the list below stays visible instead of the map.
+{% endcomment %}
+<link rel="stylesheet" href="{% static_v 'rentals/vendor/leaflet/leaflet.css' %}">
+<script src="{% static_v 'rentals/vendor/leaflet/leaflet.js' %}" defer></script>
+<script src="{% static_v 'rentals/map.js' %}" defer></script>
+{{ map_points|json_script:"map-points" }}
+<div class="map map-{{ size }}" data-map role="region" aria-label="Map of districts with cars">
+  {% if map_points %}
+    <ul class="map-fallback">
+      {% for p in map_points %}
+        <li><a href="{{ p.url }}">{{ p.name }}</a> · {{ p.cars }} car{{ p.cars|pluralize }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="map-fallback">No cars on the map yet.</p>
+  {% endif %}
+</div>

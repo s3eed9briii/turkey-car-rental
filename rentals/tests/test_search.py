@@ -31,7 +31,7 @@ class SearchPageTests(TestCase):
         self.assertContains(response, "How it works")
         self.assertContains(response, "Choose a car and reserve. No payment is needed to reserve.")
         self.assertContains(response, "Free cancellation")
-        self.assertContains(response, "Popular pickup places")
+        self.assertContains(response, "Where do you want the car?")
         self.assertContains(response, "List your cars")
         self.assertNotContains(response, "field-error")
 
@@ -167,3 +167,43 @@ class HomeScreenTests(TestCase):
 
     def test_no_cars_yet_hides_the_strip(self):
         self.assertNotContains(self.client.get("/"), "Cars on Rota")
+
+
+class MyTripsTests(TestCase):
+    def setUp(self):
+        from rentals.samples import create_sample_office
+        from rentals.models import Car
+        create_sample_office()
+        self.car = Car.objects.get(name="Toyota Corolla")
+
+    def book(self, client, pickup="2030-01-10", return_date="2030-01-12"):
+        url = reverse("reserve", args=[self.car.pk]) + f"?pickup_date={pickup}&return_date={return_date}"
+        return client.post(url, {"name": "Anna", "email": "anna@example.com", "shown_total_try": "2900"})
+
+    def test_a_booking_made_here_shows_in_my_trips(self):
+        self.book(self.client)
+        page = self.client.get(reverse("trips"))
+        self.assertContains(page, "Toyota Corolla")
+        self.assertContains(page, "Upcoming")
+        from rentals.models import Reservation
+        self.assertContains(page, reverse("booking", args=[Reservation.objects.get().cancel_token]))
+
+    def test_another_phone_sees_nothing(self):
+        from django.test import Client
+        self.book(self.client)
+        page = Client().get(reverse("trips"))
+        self.assertContains(page, "No trips yet")
+        self.assertNotContains(page, "Toyota Corolla")
+
+    def test_opening_the_email_link_adds_it_to_my_trips(self):
+        from django.test import Client
+        from rentals.models import Reservation
+        self.book(Client())
+        token = Reservation.objects.get().cancel_token
+        self.client.get(reverse("booking", args=[token]))
+        self.assertContains(self.client.get(reverse("trips")), "Toyota Corolla")
+
+    def test_the_menu_bar_is_on_tourist_pages(self):
+        page = self.client.get("/")
+        self.assertContains(page, 'class="tab-bar"')
+        self.assertContains(page, f'href="{reverse("trips")}"')

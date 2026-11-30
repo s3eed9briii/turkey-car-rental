@@ -1,4 +1,4 @@
 """Views, one module per side: tourist.py (/) and office.py (/office/).
 
 The office views are imported by office_urls.py directly."""
-from .tourist import back_to_search, booking, booking_cancel, car_list, legal_page, confirmation, reserve, search  # noqa: F401
+from .tourist import back_to_search, booking, booking_cancel, car_list, legal_page, trips, confirmation, reserve, search  # noqa: F401

@@ -1,0 +1,11 @@
+{% load rentals_extras %}
+<li>
+  <a class="trip-card{% if r.status == "cancelled" %} is-cancelled{% endif %}" href="{% url 'booking' r.cancel_token %}">
+    <span class="trip-top">
+      <strong>{{ r.car_name }}</strong>
+      <span class="status-tag status-{{ r.status }}">{{ r.get_status_display }}</span>
+    </span>
+    <span class="trip-dates">{{ r.pickup_date|date:"D j M" }} → {{ r.return_date|date:"D j M Y" }}</span>
+    <span class="trip-office">{{ r.office_name }} · {{ r.total_try|thousands }} TRY</span>
+  </a>
+</li>

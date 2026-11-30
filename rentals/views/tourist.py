@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
 from ..booking import (
@@ -41,8 +42,16 @@ def add_prices(car, pickup_date, return_date):
     return car
 
 
-# Shown as quick picks on the home page: where most tourists start.
-POPULAR_DISTRICTS = ["arnavutkoy", "pendik", "beyoglu", "fatih", "kadikoy", "besiktas"]
+# Shown as picture tiles on the home page: where most tourists start.
+# (district, tile title, small line, picture: "plane" or "car")
+PICKUP_TILES = [
+    ("arnavutkoy", "Istanbul Airport", "IST · Arnavutköy", "plane"),
+    ("pendik", "Sabiha Gökçen", "SAW airport · Pendik", "plane"),
+    ("beyoglu", "Taksim · Galata", "Beyoğlu", "car"),
+    ("fatih", "Sultanahmet", "Old city · Fatih", "car"),
+    ("kadikoy", "Kadıköy", "Asian side", "car"),
+    ("besiktas", "Beşiktaş", "By the Bosphorus", "car"),
+]
 HOME_CARS = 8
 
 
@@ -54,7 +63,7 @@ def home_page(request, form):
     return render(request, "rentals/search.html", {
         "form": form,
         "cars": cars,
-        "popular_districts": [(slug, DISTRICT_NAMES[slug]) for slug in POPULAR_DISTRICTS],
+        "pickup_tiles": PICKUP_TILES,
     })
 
 
@@ -156,6 +165,7 @@ def reserve(request, car_id):
                 # Remember the booking in this visitor's session only, then
                 # redirect so a reload never books twice.
                 request.session["reservation_id"] = reservation.id
+                remember_trip(request, reservation)
                 return redirect("confirmation")
         else:
             # Also say if the price changed meanwhile, then carry the current one.
@@ -215,6 +225,7 @@ def booking(request, token):
     Never cached, and search engines are told not to index it.
     """
     reservation = get_object_or_404(Reservation, cancel_token=token)
+    remember_trip(request, reservation)  # opened from the email: it shows in My trips too
     response = render(request, "rentals/booking.html", {
         "reservation": reservation,
         "days": rental_days(reservation.pickup_date, reservation.return_date),
@@ -248,3 +259,23 @@ def legal_page(request, page):
         "contact_email": settings.CONTACT_EMAIL,
         "legal_draft": not settings.LEGAL_TEXT_FINAL,
     })
+
+
+MAX_TRIPS = 20
+
+
+def remember_trip(request, reservation):
+    """Keep this booking in "My trips" for this phone or browser (its session, 30 days)."""
+    tokens = [t for t in request.session.get("my_trips", []) if t != reservation.cancel_token]
+    request.session["my_trips"] = [reservation.cancel_token, *tokens][:MAX_TRIPS]
+
+
+@never_cache
+def trips(request):
+    """The tourist's bookings made or opened on this phone: upcoming first, then past."""
+    tokens = request.session.get("my_trips", [])
+    today = timezone.localdate()
+    mine = Reservation.objects.filter(cancel_token__in=tokens).select_related("car")
+    upcoming = sorted((r for r in mine if r.return_date >= today), key=lambda r: r.pickup_date)
+    past = sorted((r for r in mine if r.return_date < today), key=lambda r: r.pickup_date, reverse=True)
+    return render(request, "rentals/trips.html", {"upcoming": upcoming, "past": past})

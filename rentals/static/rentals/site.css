@@ -742,3 +742,51 @@ h1 {
   .car-strip { justify-content: center; flex-wrap: wrap; overflow: visible; }
 }
 .office-kicker { color: #D9DCD7; }
+
+/* ---- App feel: centred logo, bottom menu bar, tiles, trips ---- */
+.site-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.header-left { justify-self: start; }
+.header-right { justify-self: end; display: flex; align-items: center; }
+.site-header .header-side { margin-left: 0; }
+.header-trips { display: none; color: #FFFFFF; font-weight: 600; font-size: 14px; text-decoration: none;
+  padding: 8px 14px; border: 1px solid #5A6168; border-radius: 999px; }
+.header-trips:hover { border-color: var(--accent); }
+
+.tab-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--surface); border-top: 1px solid var(--line); padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); }
+.tab-bar a { display: grid; justify-items: center; gap: 2px; padding: 4px 0; color: var(--text-muted); font-size: 12px;
+  font-weight: 600; text-decoration: none; }
+.tab-bar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab-bar a[aria-current="page"] { color: var(--primary); }
+.tab-bar a[aria-current="page"] svg { stroke: var(--primary); fill: #F0F6D6; }
+body:has(.tab-bar) { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) {
+  .tab-bar { display: none; }
+  body:has(.tab-bar) { padding-bottom: 0; }
+  .header-trips { display: inline-block; }
+}
+
+.tiles { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 640px; }
+.tile { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 14px 10px 12px; border-radius: 12px;
+  background: #ECEDEA; color: var(--text); text-decoration: none; min-height: 132px; align-content: center; }
+.tile:hover { background: #E2E4E0; }
+.tile strong { font-size: 15px; }
+.tile span:last-child { font-size: 12px; color: var(--text-muted); }
+.tile-picture { display: block; width: 92px; height: 52px; position: relative; margin-bottom: 6px; }
+.tile-picture .placeholder-car { position: static; transform: none; width: 100%; }
+.tile-plane { width: 44px; height: 44px; fill: var(--primary); margin: 4px 0 10px; }
+@media (min-width: 768px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+
+.trips-heading { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 22px 0 8px; }
+.trip-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.trip-card { display: grid; gap: 4px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  color: var(--text); text-decoration: none; }
+.trip-card:hover { border-color: var(--primary); }
+.trip-card.is-cancelled { opacity: 0.7; }
+.trip-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.trip-dates { font-weight: 600; }
+.trip-office { font-size: 14px; color: var(--text-muted); }
+.trips-note { margin-top: 18px; }
+.empty-state { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 40px 16px; }
+.empty-state svg { width: 56px; height: 56px; fill: #F0F6D6; stroke: var(--primary); stroke-width: 1.5; stroke-linecap: round; }
+.empty-title { margin: 0; font-size: 18px; font-weight: 800; }

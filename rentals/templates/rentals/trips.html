@@ -1,0 +1,28 @@
+{% extends "rentals/base.html" %}
+{% load rentals_extras %}
+
+{% block title %}My trips · Rota{% endblock %}
+
+{% block content %}
+<div class="narrow-page">
+  <h1>My trips</h1>
+  {% if upcoming or past %}
+    {% if upcoming %}
+      <h2 class="trips-heading">Upcoming</h2>
+      <ul class="trip-list">{% for r in upcoming %}{% include "rentals/trip_card.html" %}{% endfor %}</ul>
+    {% endif %}
+    {% if past %}
+      <h2 class="trips-heading">Past</h2>
+      <ul class="trip-list">{% for r in past %}{% include "rentals/trip_card.html" %}{% endfor %}</ul>
+    {% endif %}
+    <p class="hint trips-note">Bookings made on this phone. Booked somewhere else? Open the link in your confirmation email and it shows up here.</p>
+  {% else %}
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+      <p class="empty-title">No trips yet</p>
+      <p class="hint">When you book a car on this phone, it shows up here. Booked somewhere else? Open the link in your confirmation email.</p>
+      <a class="button button-inline" href="{% url 'search' %}">Find a car</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

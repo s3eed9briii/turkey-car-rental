@@ -14,6 +14,8 @@ paused banner while the office is suspended. Pages fill the office_content block
   </span>
 {% endblock %}
 
+{% block bottom_nav %}{% endblock %}
+
 {% block content %}
   {% if office.status == "suspended" %}
     <div class="page-message page-message-error" role="status">

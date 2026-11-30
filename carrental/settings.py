@@ -258,3 +258,6 @@ SITE_OPERATOR = os.environ.get('DJANGO_SITE_OPERATOR', 'the site owner')
 CONTACT_EMAIL = os.environ.get('DJANGO_CONTACT_EMAIL', OWNER_EMAIL)
 # The privacy notice and terms say "Draft" until the lawyer has checked them.
 LEGAL_TEXT_FINAL = os.environ.get('DJANGO_LEGAL_TEXT_FINAL', '').lower() in ('true', '1', 'yes')
+
+# A visitor's "My trips" and an office's login last 30 days on the same phone or browser.
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 30

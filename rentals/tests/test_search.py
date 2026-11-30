@@ -29,7 +29,10 @@ class SearchPageTests(TestCase):
         self.assertContains(response, "Where you'll collect the car in Istanbul. Airports included.")
         self.assertContains(response, "Search cars")
         self.assertContains(response, "How it works")
-        self.assertContains(response, "Pick your dates, choose a car, and reserve. No payment is needed to reserve.")
+        self.assertContains(response, "Choose a car and reserve. No payment is needed to reserve.")
+        self.assertContains(response, "Free cancellation")
+        self.assertContains(response, "Popular pickup places")
+        self.assertContains(response, "List your cars")
         self.assertNotContains(response, "field-error")
 
     def test_unrelated_query_parameters_show_no_errors(self):
@@ -145,3 +148,22 @@ class CarListNeedsDatesTests(TestCase):
         )
         self.assertTemplateUsed(response, "rentals/search.html")
         self.assertContains(response, "Please pick a return date after the pickup date")
+
+
+class HomeScreenTests(TestCase):
+    def test_home_shows_cars_on_rota_and_district_shortcuts(self):
+        from rentals.samples import create_sample_office
+        create_sample_office()
+        page = self.client.get("/")
+        self.assertContains(page, "Cars on Rota")
+        self.assertContains(page, "Toyota Corolla")
+        self.assertContains(page, "1,450 TRY")
+        self.assertContains(page, "?change=1&amp;district=pendik#search")
+
+    def test_a_district_shortcut_fills_in_the_search(self):
+        page = self.client.get("/", {"change": "1", "district": "kadikoy"})
+        self.assertContains(page, '<option value="kadikoy" selected>Kadıköy</option>', html=True)
+        self.assertNotContains(page, "field-error")
+
+    def test_no_cars_yet_hides_the_strip(self):
+        self.assertNotContains(self.client.get("/"), "Cars on Rota")

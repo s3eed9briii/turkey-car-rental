@@ -3,6 +3,7 @@ import re
 
 from django.contrib.staticfiles import finders
 from django.test import TestCase
+from django.urls import reverse
 
 from .helpers import car_list_url
 
@@ -66,3 +67,18 @@ class BaseDesignTests(TestCase):
         css = read_css()
         self.assertIn('"Plus Jakarta Sans"', css)
         self.assertIn("plus-jakarta-sans-latin-ext.woff2", css)  # ş, ğ, İ
+
+    def test_rota_can_be_installed_as_an_app(self):
+        import json
+        page = self.client.get("/")
+        self.assertContains(page, 'rel="manifest" href="/static/rentals/manifest.webmanifest"')
+        self.assertContains(page, 'rel="apple-touch-icon"')
+        with open(finders.find("rentals/manifest.webmanifest"), encoding="utf-8") as f:
+            manifest = json.load(f)
+        self.assertEqual((manifest["short_name"], manifest["display"]), ("Rota", "standalone"))
+        for icon in manifest["icons"]:
+            self.assertIsNotNone(finders.find("rentals/" + icon["src"]), icon["src"])
+
+    def test_welcome_animation_only_on_the_home_page(self):
+        self.assertContains(self.client.get("/"), 'id="splash"')
+        self.assertNotContains(self.client.get(reverse("privacy")), 'id="splash"')

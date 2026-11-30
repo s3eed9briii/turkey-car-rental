@@ -1,0 +1,29 @@
+{% comment %}
+The welcome animation when Rota opens: the lime wheel draws itself and turns, the name
+slides in, then it all fades into the home page (about 1.5 s; a tap skips it). Shown once
+per visit, never with "reduce motion", and never without JavaScript.
+{% endcomment %}
+<div class="splash" id="splash" aria-hidden="true" hidden>
+  <svg class="splash-logo" viewBox="0 0 95 52" width="190" height="104">
+    <text x="0" y="40" class="splash-letters splash-r">r</text>
+    <g class="splash-wheel">
+      <circle class="splash-ring" cx="37" cy="26" r="13" fill="none" stroke="#B5D334" stroke-width="5"/>
+      <circle cx="37" cy="26" r="3" fill="#FFFFFF"/>
+      <path d="M37 13 V23 M26 33 L34 28 M48 33 L40 28" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <text x="53" y="40" class="splash-letters splash-ta">ta</text>
+  </svg>
+</div>
+<script>
+  (function () {
+    var splash = document.getElementById("splash");
+    var seen = false;
+    try { seen = sessionStorage.getItem("rota-splash") === "1"; sessionStorage.setItem("rota-splash", "1"); } catch (e) {}
+    if (seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { splash.remove(); return; }
+    splash.hidden = false;
+    function done() { if (splash.parentNode) splash.remove(); }
+    splash.addEventListener("animationend", function (e) { if (e.animationName === "splash-out") done(); });
+    splash.addEventListener("click", done);
+    setTimeout(done, 2500);  // never stuck, whatever happens
+  })();
+</script>

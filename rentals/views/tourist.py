@@ -41,16 +41,34 @@ def add_prices(car, pickup_date, return_date):
     return car
 
 
+# Shown as quick picks on the home page: where most tourists start.
+POPULAR_DISTRICTS = ["arnavutkoy", "pendik", "beyoglu", "fatih", "kadikoy", "besiktas"]
+HOME_CARS = 8
+
+
+def home_page(request, form):
+    """The home page: search card, quick districts and a few of the cars on Rota."""
+    cars = list(Car.objects.listed().select_related("office").prefetch_related("photos").order_by("-id")[:HOME_CARS])
+    for car in cars:
+        car.daily_usd = try_to_usd(car.daily_rate_try)
+    return render(request, "rentals/search.html", {
+        "form": form,
+        "cars": cars,
+        "popular_districts": [(slug, DISTRICT_NAMES[slug]) for slug in POPULAR_DISTRICTS],
+    })
+
+
 def search(request):
     """The home page: choose a district and dates (R9)."""
     if request.GET.get("change"):
-        # "Change search" from the car list: show it filled in, without checking it yet.
+        # "Change search" from the car list, or a district picked on the home page:
+        # show it filled in, without checking it yet.
         initial = {key: request.GET.get(key, "") for key in SearchForm.KEYS}
-        return render(request, "rentals/search.html", {"form": SearchForm(initial=initial)})
+        return home_page(request, SearchForm(initial=initial))
 
     if not any(key in request.GET for key in SearchForm.KEYS):
         # First visit (even with unrelated links like ?utm_source=): an empty form, no errors.
-        return render(request, "rentals/search.html", {"form": SearchForm()})
+        return home_page(request, SearchForm())
 
     form = SearchForm(request.GET)
     if form.is_valid():
@@ -58,7 +76,7 @@ def search(request):
                             form.cleaned_data["district"])
         return redirect(f"{reverse('car_list')}?{query}")
     # Show the page again with the friendly errors and the dates kept.
-    return render(request, "rentals/search.html", {"form": form})
+    return home_page(request, form)
 
 
 def car_list(request):

@@ -1,11 +1,19 @@
 {% extends "rentals/base.html" %}
+{% load rentals_extras %}
 
-{% block title %}Find a car · Rota{% endblock %}
+{% block title %}Rota · Rent a car in Istanbul{% endblock %}
+{% block body_class %}home{% endblock %}
+{% block splash %}{% include "rentals/splash.html" %}{% endblock %}
 
 {% block content %}
-<div class="search-page">
-  <h1>Find a car for your trip</h1>
+<section class="hero" aria-labelledby="hero-heading">
+  <p class="hero-kicker">Istanbul car rental</p>
+  <h1 id="hero-heading">Your car in Istanbul, <span class="hero-mark">ready when you land.</span></h1>
+  <p class="hero-lead">Compare cars from local offices, book in a minute and pay when you collect the car.</p>
+</section>
 
+<div class="search-card" id="search">
+  <h2 class="search-card-title">Find a car for your trip</h2>
   {# novalidate: we show our own friendly messages instead of the browser's. #}
   <form method="get" action="{% url 'search' %}" novalidate class="search-form">
     <div class="field">
@@ -37,10 +45,75 @@
 
     <button type="submit" class="button">Search cars</button>
   </form>
-
-  <div class="how">
-    <p class="label">How it works</p>
-    <p>Pick your dates, choose a car, and reserve. No payment is needed to reserve.</p>
-  </div>
 </div>
+
+<section class="home-section" aria-labelledby="districts-heading">
+  <h2 id="districts-heading">Popular pickup places</h2>
+  <ul class="chips">
+    {% for slug, name in popular_districts %}
+      <li><a class="chip" href="{% url 'search' %}?change=1&amp;district={{ slug }}#search">{{ name }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="home-section why" aria-labelledby="why-heading">
+  <h2 id="why-heading" class="visually-hidden">Why Rota</h2>
+  <ul class="why-list">
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+      <div><strong>Free cancellation</strong><span>Until the end of the day before pickup.</span></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>
+      <div><strong>No card needed</strong><span>Pay the office when you collect the car.</span></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>
+      <div><strong>Local offices</strong><span>Every car shows its office and rental permit.</span></div>
+    </li>
+  </ul>
+</section>
+
+{% if cars %}
+<section class="home-section" aria-labelledby="cars-heading">
+  <div class="section-head">
+    <h2 id="cars-heading">Cars on Rota</h2>
+    <a class="link-quiet" href="#search">Pick dates</a>
+  </div>
+  <ul class="car-strip">
+    {% for car in cars %}
+      <li class="strip-card">
+        <a href="{% url 'search' %}?change=1&amp;district={{ car.office.district }}#search">
+          {% with photo=car.photos.all|first %}
+            {% if photo %}
+              <div class="photo-slot has-photo"><img src="{{ photo.image.url }}" alt="{{ car.name }}, photo 1" loading="lazy"></div>
+            {% else %}
+              <div class="photo-slot" aria-hidden="true">{% include "rentals/car_placeholder.html" %}</div>
+            {% endif %}
+          {% endwith %}
+          <strong>{{ car.name }}</strong>
+          <span class="strip-meta">{{ car.transmission }} · {{ car.seats }} seats</span>
+          <span class="strip-price">{{ car.daily_rate_try|thousands }} TRY <small>/ day · ≈ ${{ car.daily_usd }}</small></span>
+          {% if car.office.district %}<span class="strip-meta">{{ car.office.get_district_display }}</span>{% endif %}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="home-section how" aria-labelledby="how-heading">
+  <h2 id="how-heading" class="label">How it works</h2>
+  <ol class="steps">
+    <li><span>1</span>Pick your dates and where you'll collect the car.</li>
+    <li><span>2</span>Choose a car and reserve. No payment is needed to reserve.</li>
+    <li><span>3</span>Collect it at the office and pay there.</li>
+  </ol>
+</section>
+
+<section class="office-band" aria-labelledby="offices-heading">
+  <h2 id="offices-heading">Do you run a rental office?</h2>
+  <p>List your cars on Rota for free and get bookings from tourists.</p>
+  <a class="button button-inline button-lime" href="{% url 'office:apply' %}">List your cars</a>
+</section>
 {% endblock %}

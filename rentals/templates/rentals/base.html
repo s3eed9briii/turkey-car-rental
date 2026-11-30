@@ -5,10 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Rota{% endblock %}</title>
   <link rel="icon" href="{% static 'rentals/favicon.svg' %}" type="image/svg+xml">
+  {# "Add to Home screen" makes Rota an app: its name, icon and splash colour. #}
+  <link rel="manifest" href="{% static 'rentals/manifest.webmanifest' %}">
+  <meta name="theme-color" content="#23272B">
+  <link rel="apple-touch-icon" href="{% static 'rentals/icons/apple-touch-icon.png' %}">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Rota">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="stylesheet" href="{% static 'rentals/site.css' %}">
   <script src="{% static 'rentals/calendar.js' %}" defer></script>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+  {% block splash %}{% endblock %}
   <header class="site-header">
     <a class="wordmark" href="/">
       {# The Rota logo: "r", a lime steering wheel as the "o", "ta". #}
